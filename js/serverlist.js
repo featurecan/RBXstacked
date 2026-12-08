@@ -30,38 +30,19 @@
 
   const joinServer = async (placeId, jobId, btn) => {
     btn.textContent = "...";
-    const resp = await getTicket();
-    const ticket = resp?.ticket;
-    const panel = btn.closest("#rbxs-server-panel");
-    const errEl = panel?.querySelector(".rbxs-sl-err");
-    if (!ticket) {
-      const detail = "status: " + (resp?.status ?? "yok") + " err: " + (resp?.error ?? chrome.runtime.lastError?.message ?? "bilinmiyor");
-      if (errEl) errEl.textContent = "Ticket hatası — " + detail;
-      // yedek: roblox:// deep link
-      const proto2 = "roblox://experiences/start?placeId=" + placeId + "&gameInstanceId=" + jobId;
-      const ifr2 = document.createElement("iframe");
-      ifr2.style.display = "none";
-      ifr2.src = proto2;
-      document.body.append(ifr2);
-      setTimeout(() => ifr2.remove(), 5000);
-      btn.textContent = "Denendi";
-      setTimeout(() => (btn.textContent = "Katıl"), 3000);
-      return;
-    }
-    if (errEl) errEl.textContent = "";
-    const placeLauncher = `https://assetgame.roblox.com/game/join.ashx?placeId=${placeId}&jobId=${jobId}`;
-    const proto =
-      "roblox-player:1+launchmode:play+gameinfo:" + ticket +
-      "+launchtime:" + Date.now() +
-      "+placelauncherurl:" + encodeURIComponent(placeLauncher) +
-      "+browsertrackerid:0+robloxLocale:en_us+gameLocale:en_us";
+    const proto2 = "roblox://experiences/start?placeId=" + placeId + "&gameInstanceId=" + jobId;
     const ifr = document.createElement("iframe");
     ifr.style.display = "none";
-    ifr.src = proto;
+    ifr.src = proto2;
     document.body.append(ifr);
     setTimeout(() => ifr.remove(), 5000);
     btn.textContent = "Katıldın";
-    setTimeout(() => (btn.textContent = "Katıl"), 4000);
+    setTimeout(() => (btn.textContent = "Katıl"), 3000);
+    getTicket().then((resp) => {
+      const errEl = btn.closest("#rbxs-server-panel")?.querySelector(".rbxs-sl-err");
+      if (!errEl) return;
+      errEl.textContent = resp?.ticket ? "ticket OK" : "ticket debug — status: " + (resp?.status ?? "yok");
+    });
   };
 
   const state = { page: 1, servers: [], cursor: "", cursors: [], loading: false, placeId: null, ended: false, sort: "full" };
@@ -107,9 +88,12 @@
     const list = panel.querySelector(".rbxs-sl-list");
     const pager = panel.querySelector(".rbxs-sl-pager");
     sortServers();
+    const hideFull = panel.querySelector(".rbxs-sl-hidefull")?.checked;
+    const visible = hideFull ? state.servers.filter((x) => x.playing < x.maxPlayers) : state.servers;
     const start = (state.page - 1) * PAGE;
-    const slice = state.servers.slice(start, start + PAGE);
-    const maxPage = Math.max(1, Math.ceil(state.servers.length / PAGE)) + (state.ended ? 0 : 1);
+    const slice = visible.slice(start, start + PAGE);
+    const totalNow = panel.querySelector(".rbxs-sl-hidefull")?.checked ? state.servers.filter((x) => x.playing < x.maxPlayers).length : state.servers.length;
+    const maxPage = Math.max(1, Math.ceil(totalNow / PAGE)) + (state.ended ? 0 : 1);
 
     list.innerHTML = "";
     if (state.loading && !slice.length) {
@@ -158,6 +142,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #393b3d;cursor:pointer" class="rbxs-sl-head">
         <span style="font-weight:700">Servers (Paged) — RBXstacked</span>
         <span style="display:flex;gap:8px;align-items:center">
+          <label style="font-size:11px;opacity:.8;display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" class="rbxs-sl-hidefull"> Dolu gizle</label>
           <select class="rbxs-sl-sort" style="background:#242729;color:#fff;border:1px solid #393b3d;border-radius:5px;padding:3px 6px;font-size:12px">
             <option value="full">En dolu</option>
             <option value="empty">En boş</option>
@@ -181,6 +166,11 @@
     };
     panel.querySelector(".rbxs-sl-sort").onchange = (e) => {
       state.sort = e.target.value;
+      state.page = 1;
+      render(panel);
+    };
+    panel.querySelector(".rbxs-sl-hidefull").onchange = () => {
+      state.page = 1;
       render(panel);
     };
     load(panel, 1);

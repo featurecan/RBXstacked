@@ -39,10 +39,12 @@ async function rbxPost(url) {
       headers: { "Content-Type": "application/json", "x-csrf-token": cachedCsrf },
     });
   let res = await send();
+  const first = res.status + (res.headers.get("x-csrf-token") ? "+token" : "-token");
   if (res.status === 403 && res.headers.get("x-csrf-token")) {
     cachedCsrf = res.headers.get("x-csrf-token");
     res = await send();
   }
+  res.firstAttempt = first;
   return res;
 }
 
@@ -52,7 +54,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     try {
       const res = await rbxPost("https://auth.roblox.com/v1/authentication-ticket");
       const ticket = res.headers.get("rbx-authentication-ticket");
-      sendResponse({ ticket, status: res.status });
+      sendResponse({ ticket, status: res.status + " ilk:" + (res.firstAttempt || "-") });
     } catch (e) {
       sendResponse({ ticket: null, error: e.message });
     }
