@@ -32,12 +32,23 @@
     btn.textContent = "...";
     const resp = await getTicket();
     const ticket = resp?.ticket;
+    const panel = btn.closest("#rbxs-server-panel");
+    const errEl = panel?.querySelector(".rbxs-sl-err");
     if (!ticket) {
-      btn.title = "ticket yok, status: " + (resp?.status ?? chrome.runtime.lastError?.message ?? "bilinmiyor");
+      const detail = "status: " + (resp?.status ?? "yok") + " err: " + (resp?.error ?? chrome.runtime.lastError?.message ?? "bilinmiyor");
+      if (errEl) errEl.textContent = "Ticket hatası — " + detail;
+      // yedek: roblox:// deep link
+      const proto2 = "roblox://experiences/start?placeId=" + placeId + "&gameInstanceId=" + jobId;
+      const ifr2 = document.createElement("iframe");
+      ifr2.style.display = "none";
+      ifr2.src = proto2;
+      document.body.append(ifr2);
+      setTimeout(() => ifr2.remove(), 5000);
       btn.textContent = "Hata";
       setTimeout(() => (btn.textContent = "Katıl"), 3000);
       return;
     }
+    if (errEl) errEl.textContent = "";
     const placeLauncher = `https://assetgame.roblox.com/game/join.ashx?placeId=${placeId}&jobId=${jobId}`;
     const proto =
       "roblox-player:1+launchmode:play+gameinfo:" + ticket +
@@ -127,8 +138,8 @@
     pager.append(mkBtn("›", state.page + 1, false, state.ended && state.page >= Math.ceil(state.servers.length / PAGE)));
   };
 
-  const buildPanel = (anchor) => {
-    if (document.getElementById("rbxs-server-panel")) return;
+  const buildPanelGet = () => {
+    if (document.getElementById("rbxs-server-panel")) return document.getElementById("rbxs-server-panel");
     const panel = document.createElement("div");
     panel.id = "rbxs-server-panel";
     panel.style.cssText = "margin:16px 0;background:#191b1e;border:1px solid #393b3d;border-radius:8px;overflow:hidden";
@@ -140,6 +151,7 @@
       <div class="rbxs-sl-body">
         <div class="rbxs-sl-list"></div>
         <div class="rbxs-sl-pager" style="display:flex;gap:6px;padding:10px;justify-content:center"></div>
+        <div class="rbxs-sl-err" style="padding:4px 12px 10px;color:#f66;font-size:11px;min-height:14px"></div>
       </div>
     `;
     const head = panel.querySelector(".rbxs-sl-head");
@@ -147,8 +159,8 @@
     head.onclick = () => {
       body.style.display = body.style.display === "none" ? "" : "none";
     };
-    anchor.parentElement.insertBefore(panel, anchor.nextSibling);
     load(panel, 1);
+    return panel;
   };
 
   const run = () => {
@@ -159,12 +171,15 @@
     if (document.getElementById("rbxs-server-panel")) return;
     // oyun istatistik alaninin yanina yerlestir
     const anchor =
+      document.querySelector(".game-description-container") ||
+      document.querySelector("[class*='game-description']") ||
+      document.querySelector("#about") ||
       document.querySelector(".game-stats-container") ||
       document.querySelector("[class*='game-stats']") ||
-      document.querySelector(".game-calls-to-action") ||
       document.querySelector("[class*='game-detail']");
     if (!anchor) return;
-    buildPanel(anchor);
+    anchor.parentElement.insertBefore(buildPanelGet(), anchor);
+    return;
   };
 
   let t;
