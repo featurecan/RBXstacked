@@ -1,6 +1,6 @@
 const DEFAULTS = {
   avatarStack: true, hideAds: true, copyId: true, higherRobux: true,
-  fastSearch: true, sidebarOpen: false, robuxCash: false, cashRate: "499-500", showOwned: true, itemInfo: true, minimizeChat: false, embedInventory: true, compactBadges: true,
+  fastSearch: true, sidebarOpen: false, robuxCash: false, cashRate: "499-500", showOwned: true, itemInfo: true, minimizeChat: false, embedInventory: true, compactBadges: true, pagedServers: true,
 };
 const LABELS = {
   avatarStack: "Avatar Stacking",
@@ -15,6 +15,7 @@ const LABELS = {
   minimizeChat: "Chat'i Küçült",
   embedInventory: "Profilde Envanter",
   compactBadges: "Kompakt Rozet İstatistikleri",
+  pagedServers: "Sayfalı Server Listesi",
 };
 
 chrome.storage.sync.get(null, (stored) => {

@@ -43,7 +43,8 @@
         "js/iteminfo.js",
         "js/chat.js",
         "js/embedinv.js",
-        "js/badges.js"
+        "js/badges.js",
+        "js/serverlist.js"
       ],
       "run_at": "document_start"
     },
