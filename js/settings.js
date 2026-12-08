@@ -11,7 +11,6 @@ const RBX_DEFAULTS = {
   showOwned: true,
   itemInfo: true,
   minimizeChat: false,
-  embedInventory: false,
   compactBadges: true,
   pagedServers: true,
   cashRate: "499-500", // cent per robux paketi: 499 cent / 500 robux

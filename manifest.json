@@ -42,7 +42,6 @@
         "js/owned.js",
         "js/iteminfo.js",
         "js/chat.js",
-        "js/embedinv.js",
         "js/badges.js",
         "js/serverlist.js"
       ],
