@@ -28,25 +28,16 @@
   };
 
   // 2) Fiyatlarin yanina nakit karsiligi
-  const PRICE_RE = /^([\d,]+)\s*$/;
   const convertPrices = () => {
     if (!rbxGetSettings().robuxCash) return;
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    let n;
-    while ((n = walker.nextNode())) nodes.push(n);
-    for (const node of nodes) {
-      const parent = node.parentElement;
-      if (!parent || parent.dataset.rbxCash || !parent.matches("[class*='price'], [class*='Price'], .text-robux")) continue;
-      const m = node.textContent.match(PRICE_RE);
-      if (!m) continue;
-      const num = parseInt(m[1].replace(/,/g, ""), 10);
-      if (!num || num < 1 || num > 100000000) continue;
-      parent.dataset.rbxCash = "1";
+    for (const el of document.querySelectorAll(".text-robux-tile, .text-robux")) {
+      const num = parseInt(el.textContent.trim().replace(/,/g, ""), 10);
+      if (!num || num > 100000000 || el.parentElement.dataset.rbxCash) continue;
+      el.parentElement.dataset.rbxCash = "1";
       const span = document.createElement("span");
-      span.style.cssText = "opacity:.6;font-size:.85em;margin-left:4px";
+      span.style.cssText = "opacity:.6;font-size:.8em;margin-left:4px";
       span.textContent = `(${cash(num)})`;
-      parent.append(span);
+      el.after(span);
     }
   };
   let scanTimer;
