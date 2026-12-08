@@ -8,6 +8,11 @@ const RBX_DEFAULTS = {
   fastSearch: true,
   sidebarOpen: false,
   robuxCash: false,
+  showOwned: true,
+  itemInfo: true,
+  minimizeChat: false,
+  embedInventory: true,
+  compactBadges: true,
   cashRate: "499-500", // cent per robux paketi: 499 cent / 500 robux
 };
 

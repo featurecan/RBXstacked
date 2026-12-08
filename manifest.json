@@ -38,7 +38,12 @@
         "js/ads.js",
         "js/sidebar.js",
         "js/robux.js",
-        "js/search.js"
+        "js/search.js",
+        "js/owned.js",
+        "js/iteminfo.js",
+        "js/chat.js",
+        "js/embedinv.js",
+        "js/badges.js"
       ],
       "run_at": "document_start"
     },

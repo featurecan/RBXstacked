@@ -1,6 +1,6 @@
 const DEFAULTS = {
   avatarStack: true, hideAds: true, copyId: true, higherRobux: true,
-  fastSearch: true, sidebarOpen: false, robuxCash: false, cashRate: "499-500",
+  fastSearch: true, sidebarOpen: false, robuxCash: false, cashRate: "499-500", showOwned: true, itemInfo: true, minimizeChat: false, embedInventory: true, compactBadges: true,
 };
 const LABELS = {
   avatarStack: "Avatar Stacking",
@@ -10,6 +10,11 @@ const LABELS = {
   fastSearch: "Hızlı Kullanıcı Arama",
   sidebarOpen: "Sol Menü Hep Açık",
   robuxCash: "Robux → Nakit Göster",
+  showOwned: "Sahip Olduklarını İşaretle",
+  itemInfo: "İtem Satış/Tarih Bilgisi",
+  minimizeChat: "Chat'i Küçült",
+  embedInventory: "Profilde Envanter",
+  compactBadges: "Kompakt Rozet İstatistikleri",
 };
 
 chrome.storage.sync.get(null, (stored) => {
