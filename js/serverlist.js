@@ -29,6 +29,7 @@
     });
 
   const joinServer = async (placeId, jobId, btn) => {
+    btn = btn || { textContent: "", closest: () => document.getElementById("rbxs-server-panel") };
     btn.textContent = "...";
     const proto2 = "roblox://experiences/start?placeId=" + placeId + "&gameInstanceId=" + jobId;
     const ifr = document.createElement("iframe");
@@ -38,11 +39,6 @@
     setTimeout(() => ifr.remove(), 5000);
     btn.textContent = "Katıldın";
     setTimeout(() => (btn.textContent = "Katıl"), 3000);
-    getTicket().then((resp) => {
-      const errEl = btn.closest("#rbxs-server-panel")?.querySelector(".rbxs-sl-err");
-      if (!errEl) return;
-      errEl.textContent = resp?.ticket ? "ticket OK" : "ticket debug — status: " + (resp?.status ?? "yok");
-    });
   };
 
   const state = { page: 1, servers: [], cursor: "", cursors: [], loading: false, placeId: null, ended: false, sort: "full" };
@@ -142,6 +138,7 @@
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #393b3d;cursor:pointer" class="rbxs-sl-head">
         <span style="font-weight:700">Servers (Paged) — RBXstacked</span>
         <span style="display:flex;gap:8px;align-items:center">
+          <button class="rbxs-sl-random" style="background:#00b06f;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">🎲 Rastgele</button>
           <label style="font-size:11px;opacity:.8;display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" class="rbxs-sl-hidefull"> Dolu gizle</label>
           <select class="rbxs-sl-sort" style="background:#242729;color:#fff;border:1px solid #393b3d;border-radius:5px;padding:3px 6px;font-size:12px">
             <option value="full">En dolu</option>
@@ -172,6 +169,42 @@
     panel.querySelector(".rbxs-sl-hidefull").onchange = () => {
       state.page = 1;
       render(panel);
+    };
+    panel.querySelector(".rbxs-sl-random").onclick = async (e) => {
+      const btn = e.target;
+      const hideFull = panel.querySelector(".rbxs-sl-hidefull")?.checked;
+      let pool = state.servers.filter((x) => x.id);
+      if (hideFull) pool = pool.filter((x) => x.playing < x.maxPlayers);
+      pool = pool.filter((x) => x.playing < x.maxPlayers); // dolu servera zaten girilemez
+      if (!pool.length) {
+        btn.textContent = "Yükleniyor...";
+        await load(panel, state.page + 1);
+        pool = state.servers.filter((x) => x.playing < x.maxPlayers);
+      }
+      if (!pool.length) {
+        btn.textContent = "Server yok";
+        setTimeout(() => (btn.textContent = "🎲 Rastgele"), 2000);
+        return;
+      }
+      // siralama tercihine gore agirlik: full = en dolulardan, empty = en boslardan, digerleri esit
+      sortServers();
+      let pick;
+      if (state.sort === "full") {
+        pool = pool.filter((x) => state.servers.includes(x)).sort((a, b) => b.playing - a.playing);
+        pick = pool[Math.floor(Math.random() * Math.min(20, pool.length))];
+      } else if (state.sort === "empty") {
+        pool = pool.sort((a, b) => a.playing - b.playing);
+        pick = pool[Math.floor(Math.random() * Math.min(20, pool.length))];
+      } else if (state.sort === "ping") {
+        pool = pool.sort((a, b) => (a.ping ?? 9999) - (b.ping ?? 9999));
+        pick = pool[Math.floor(Math.random() * Math.min(20, pool.length))];
+      } else {
+        pool = pool.sort((a, b) => (b.fps ?? 0) - (a.fps ?? 0));
+        pick = pool[Math.floor(Math.random() * Math.min(20, pool.length))];
+      }
+      btn.textContent = "🎲 ...";
+      joinServer(state.placeId, pick.id, null);
+      setTimeout(() => (btn.textContent = "🎲 Rastgele"), 3000);
     };
     load(panel, 1);
     return panel;
