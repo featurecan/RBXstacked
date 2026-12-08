@@ -22,7 +22,7 @@
   const getTicket = () =>
     new Promise((resolve) => {
       try {
-        chrome.runtime.sendMessage({ type: "rbxs-join-ticket" }, (res) => resolve(res?.ticket || null));
+        chrome.runtime.sendMessage({ type: "rbxs-join-ticket" }, (res) => resolve(res || null));
       } catch {
         resolve(null);
       }
@@ -30,10 +30,12 @@
 
   const joinServer = async (placeId, jobId, btn) => {
     btn.textContent = "...";
-    const ticket = await getTicket();
+    const resp = await getTicket();
+    const ticket = resp?.ticket;
     if (!ticket) {
+      btn.title = "ticket yok, status: " + (resp?.status ?? chrome.runtime.lastError?.message ?? "bilinmiyor");
       btn.textContent = "Hata";
-      setTimeout(() => (btn.textContent = "Katıl"), 2000);
+      setTimeout(() => (btn.textContent = "Katıl"), 3000);
       return;
     }
     const placeLauncher = `https://assetgame.roblox.com/game/join.ashx?placeId=${placeId}&jobId=${jobId}`;
@@ -61,7 +63,7 @@
       const needIndex = pageIndex - 1;
       while (state.servers.length < pageIndex * PAGE && !state.ended) {
         const cursor = state.cursors[state.cursors.length - 1] || "";
-        const url = `https://games.roblox.com/v1/games/${state.placeId}/servers/Public?sortOrder=Asc&excludeFullGames=false&limit=100${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`;
+        const url = `https://games.roblox.com/v1/games/${state.placeId}/servers/Public?sortOrder=Desc&excludeFullGames=false&limit=100${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`;
         const res = await fetch(url, { credentials: "include" });
         if (!res.ok) throw new Error("API " + res.status);
         const d = await res.json();

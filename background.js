@@ -36,7 +36,7 @@ async function rbxPost(url) {
     fetch(url, {
       method: "POST",
       credentials: "include",
-      headers: { "Content-Type": "application/json", "x-csrf-token": cachedCsrf },
+      headers: { "x-csrf-token": cachedCsrf },
     });
   let res = await send();
   if (res.status === 403 && res.headers.get("x-csrf-token")) {
@@ -52,7 +52,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     try {
       const res = await rbxPost("https://auth.roblox.com/v1/authentication-ticket");
       const ticket = res.headers.get("rbx-authentication-ticket");
-      sendResponse({ ticket });
+      sendResponse({ ticket, status: res.status });
     } catch (e) {
       sendResponse({ ticket: null, error: e.message });
     }
