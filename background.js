@@ -36,7 +36,7 @@ async function rbxPost(url) {
     fetch(url, {
       method: "POST",
       credentials: "include",
-      headers: { "x-csrf-token": cachedCsrf },
+      headers: { "Content-Type": "application/json", "x-csrf-token": cachedCsrf },
     });
   let res = await send();
   if (res.status === 403 && res.headers.get("x-csrf-token")) {

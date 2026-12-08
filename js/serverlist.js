@@ -44,7 +44,7 @@
       ifr2.src = proto2;
       document.body.append(ifr2);
       setTimeout(() => ifr2.remove(), 5000);
-      btn.textContent = "Hata";
+      btn.textContent = "Denendi";
       setTimeout(() => (btn.textContent = "Katıl"), 3000);
       return;
     }
@@ -64,7 +64,17 @@
     setTimeout(() => (btn.textContent = "Katıl"), 4000);
   };
 
-  const state = { page: 1, servers: [], cursor: "", cursors: [], loading: false, placeId: null, ended: false };
+  const state = { page: 1, servers: [], cursor: "", cursors: [], loading: false, placeId: null, ended: false, sort: "full" };
+
+  const sortServers = () => {
+    const cmp = {
+      full: (a, b) => b.playing - a.playing,
+      empty: (a, b) => a.playing - b.playing,
+      ping: (a, b) => (a.ping ?? 9999) - (b.ping ?? 9999),
+      fps: (a, b) => (b.fps ?? 0) - (a.fps ?? 0),
+    }[state.sort];
+    if (cmp) state.servers.sort(cmp);
+  };
 
   const load = async (panel, pageIndex) => {
     if (state.loading) return;
@@ -96,6 +106,7 @@
   const render = (panel) => {
     const list = panel.querySelector(".rbxs-sl-list");
     const pager = panel.querySelector(".rbxs-sl-pager");
+    sortServers();
     const start = (state.page - 1) * PAGE;
     const slice = state.servers.slice(start, start + PAGE);
     const maxPage = Math.max(1, Math.ceil(state.servers.length / PAGE)) + (state.ended ? 0 : 1);
@@ -146,7 +157,15 @@
     panel.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #393b3d;cursor:pointer" class="rbxs-sl-head">
         <span style="font-weight:700">Servers (Paged) — RBXstacked</span>
-        <span class="rbxs-sl-toggle" style="opacity:.6">▾</span>
+        <span style="display:flex;gap:8px;align-items:center">
+          <select class="rbxs-sl-sort" style="background:#242729;color:#fff;border:1px solid #393b3d;border-radius:5px;padding:3px 6px;font-size:12px">
+            <option value="full">En dolu</option>
+            <option value="empty">En boş</option>
+            <option value="ping">En düşük ping</option>
+            <option value="fps">En yüksek FPS</option>
+          </select>
+          <span class="rbxs-sl-toggle" style="opacity:.6">▾</span>
+        </span>
       </div>
       <div class="rbxs-sl-body">
         <div class="rbxs-sl-list"></div>
@@ -156,8 +175,13 @@
     `;
     const head = panel.querySelector(".rbxs-sl-head");
     const body = panel.querySelector(".rbxs-sl-body");
-    head.onclick = () => {
+    head.onclick = (e) => {
+      if (e.target.closest(".rbxs-sl-sort")) return;
       body.style.display = body.style.display === "none" ? "" : "none";
+    };
+    panel.querySelector(".rbxs-sl-sort").onchange = (e) => {
+      state.sort = e.target.value;
+      render(panel);
     };
     load(panel, 1);
     return panel;
