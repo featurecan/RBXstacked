@@ -90,7 +90,7 @@
   document.addEventListener(
     "click",
     (e) => {
-      if (!stack || !e.isTrusted) return;
+      if (!stack || !e.isTrusted || (typeof rbxGetSettings === "function" && !rbxGetSettings().avatarStack)) return;
       if (e.target.closest(".redraw-avatar, [role='dialog'], nav, header")) return;
       const id = assetIdFrom(e.target);
       if (!id) return;

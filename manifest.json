@@ -1,14 +1,53 @@
 {
   "manifest_version": 3,
   "name": "RBXstacked",
-  "version": "1.0.0",
-  "description": "Roblox avatarında aynı anda birden fazla aksesuar tak (üst üste stacking).",
+  "version": "1.1.0",
+  "description": "Roblox avatarında üst üste aksesuar takma + site iyileştirmeleri.",
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "scripting"
+  ],
+  "host_permissions": [
+    "*://*.roblox.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
   "content_scripts": [
+    {
+      "matches": [
+        "*://*.roblox.com/*"
+      ],
+      "js": [
+        "js/settings.js",
+        "js/bridge.js",
+        "js/ads.js",
+        "js/sidebar.js",
+        "js/robux.js",
+        "js/search.js"
+      ],
+      "run_at": "document_start"
+    },
     {
       "matches": [
         "https://www.roblox.com/*avatar*"
       ],
       "js": [
+        "js/settings.js",
         "content.js"
       ],
       "css": [
@@ -17,17 +56,5 @@
       "world": "MAIN",
       "run_at": "document_idle"
     }
-  ],
-  "icons": {
-    "16": "icon16.png",
-    "48": "icon48.png",
-    "128": "icon128.png"
-  },
-  "action": {
-    "default_icon": {
-      "16": "icon16.png",
-      "48": "icon48.png",
-      "128": "icon128.png"
-    }
-  }
+  ]
 }
