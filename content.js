@@ -1,5 +1,5 @@
 (() => {
-  let stack = localStorage.getItem("rbxplus-stack") === "1";
+  let stack = localStorage.getItem("rbxplus-stack") !== "0";
   let busy = false;
   let csrf = document.querySelector("meta[name='csrf-token']")?.dataset.token || "";
   let userId = null;
@@ -73,6 +73,15 @@
     return added;
   };
 
+  const toast = (msg) => {
+    const d = document.createElement("div");
+    d.textContent = "RBXstacked: " + msg;
+    d.style.cssText =
+      "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#191b1e;color:#fff;border:1px solid #393b3d;padding:8px 14px;border-radius:6px;z-index:99999;font:13px Arial";
+    document.body.append(d);
+    setTimeout(() => d.remove(), 4000);
+  };
+
   const cardOf = (el) => el.closest("li.item-card");
 
   const markCard = (li, on) => {
@@ -102,7 +111,7 @@
       const card = cardOf(e.target);
       toggleAsset(id)
         .then((added) => markCard(card, added))
-        .catch((err) => alert("RBXstacked: " + err.message))
+        .catch((err) => toast(err.message))
         .finally(() => (busy = false));
     },
     true
@@ -115,7 +124,7 @@
     const adv = document.createElement("a");
     adv.className = "text-link rbxplus-link";
     adv.textContent = "Advanced";
-    adv.onclick = () => (findOpenFn() || (() => alert("RBXstacked: bulunamadı")))();
+    adv.onclick = () => (findOpenFn() || (() => toast("Advanced menüsü bulunamadı")))();
 
     const st = document.createElement("a");
     st.className = "text-link rbxplus-link";

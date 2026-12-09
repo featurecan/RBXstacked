@@ -10,8 +10,9 @@
       .chat-main, .rbx-chat-body, .chat-body { display: none !important; }
       #chat-container .chat-header { max-height: 32px; }
     `;
-    document.head.append(st);
+    (document.head || document.documentElement).append(st);
   };
+  window.addEventListener("rbxs-settings", apply);
   if (document.head) apply();
   else new MutationObserver((_, obs) => document.head && (apply(), obs.disconnect())).observe(document.documentElement, { childList: true });
 })();

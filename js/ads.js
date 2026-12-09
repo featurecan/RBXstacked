@@ -12,8 +12,9 @@
     const st = document.createElement("style");
     st.id = "rbxs-ads";
     st.textContent = SELS.map((s) => s + "{display:none!important}").join("\n");
-    document.head.append(st);
+    (document.head || document.documentElement).append(st);
   };
+  window.addEventListener("rbxs-settings", apply);
   if (document.head) apply();
   else new MutationObserver((_, obs) => document.head && (apply(), obs.disconnect())).observe(document.documentElement, { childList: true });
 })();

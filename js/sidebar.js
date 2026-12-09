@@ -10,8 +10,9 @@
       .rbx-left-col-collapse { display: none !important; }
       .navigation, .rbx-menu { max-height: none !important; overflow: visible !important; }
     `;
-    document.head.append(st);
+    (document.head || document.documentElement).append(st);
   };
+  window.addEventListener("rbxs-settings", apply);
   if (document.head) apply();
   else new MutationObserver((_, obs) => document.head && (apply(), obs.disconnect())).observe(document.documentElement, { childList: true });
 })();

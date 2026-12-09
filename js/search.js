@@ -16,7 +16,13 @@
       a.style.cssText = "display:flex;gap:8px;align-items:center;padding:8px 12px;color:#fff;text-decoration:none;font-size:13px";
       a.onmouseenter = () => (a.style.background = "#242729");
       a.onmouseleave = () => (a.style.background = "");
-      a.innerHTML = `<span style="font-weight:600">${u.name}</span><span style="opacity:.5">@${u.displayName}</span>`;
+      const dn = document.createElement("span");
+      dn.style.fontWeight = "600";
+      dn.textContent = u.displayName;
+      const un = document.createElement("span");
+      un.style.opacity = ".5";
+      un.textContent = "@" + u.name;
+      a.append(dn, un);
       box.append(a);
     }
     document.body.append(box);

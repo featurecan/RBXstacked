@@ -1,57 +1,53 @@
-// Item detay sayfasina Sales ve Created/Updated satirlari ekler
+// Item detay sayfasina Sales, Created ve Updated satirlari ekler
 (() => {
-  const run = async () => {
-    if (!rbxGetSettings().itemInfo) return;
-    const m = location.pathname.match(/\/catalog\/(\d+)/);
-    if (!m) return;
-    if (document.getElementById("rbxs-sales-row")) return;
-    const label = [...document.querySelectorAll(".row-label")].find((el) => /^(tradable|type)$/i.test(el.textContent.trim()));
-    if (!label) return;
-    const row = label.closest(".item-info-row-container");
-    if (!row) return;
-
-    const makeRow = (name) => {
-      const div = document.createElement("div");
-      div.className = "clearfix item-info-row-container";
-      div.innerHTML = `<div class="font-header-1 text-subheader text-label text-overflow row-label">${name}</div><span class="font-body text wait-for-i18n-format-render rbxs-val">...</span>`;
-      return div;
-    };
-
-    const salesRow = makeRow("Sales");
-    salesRow.id = "rbxs-sales-row";
-    const updatedRow = makeRow("Updated");
-    updatedRow.id = "rbxs-updated-row";
-    row.after(salesRow, updatedRow);
-
-    try {
-      const res = await fetch(`https://economy.roblox.com/v2/assets/${m[1]}/details`, { credentials: "include" });
-      const d = await res.json();
-      if (Number.isSafeInteger(d.Sales) && d.Sales > 0) {
-        salesRow.querySelector(".rbxs-val").textContent = d.Sales.toLocaleString("en-US");
-      } else {
-        salesRow.remove();
-      }
-      if (d.Updated) {
-        updatedRow.querySelector(".rbxs-val").textContent = new Date(d.Updated).toLocaleDateString("en-US", {
-          year: "numeric", month: "short", day: "numeric",
-        });
-      } else {
-        updatedRow.remove();
-      }
-    } catch {
-      salesRow.remove();
-      updatedRow.remove();
+  const cache = new Map(); // assetId -> Promise<details | null>
+  const details = (id) => {
+    if (!cache.has(id)) {
+      cache.set(
+        id,
+        fetch(`https://economy.roblox.com/v2/assets/${id}/details`, { credentials: "include" })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null)
+      );
     }
+    return cache.get(id);
   };
 
-  let lastUrl = "";
+  const fmtDate = (s) => new Date(s).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+
+  const makeRow = (name, value) => {
+    const div = document.createElement("div");
+    div.className = "clearfix item-info-row-container rbxs-info-row";
+    div.innerHTML = `<div class="font-header-1 text-subheader text-label text-overflow row-label"></div><span class="font-body text"></span>`;
+    div.firstElementChild.textContent = name;
+    div.lastElementChild.textContent = value;
+    return div;
+  };
+
+  let busy = false;
+  const run = async () => {
+    if (busy || !rbxGetSettings().itemInfo) return;
+    const m = location.pathname.match(/\/catalog\/(\d+)/);
+    if (!m || document.querySelector(".rbxs-info-row")) return;
+    const label = [...document.querySelectorAll(".row-label")].find((el) => /^(tradable|type)$/i.test(el.textContent.trim()));
+    const row = label?.closest(".item-info-row-container");
+    if (!row) return;
+
+    busy = true;
+    const d = await details(m[1]); // cache: ayni item icin tek istek
+    busy = false;
+    if (!d || !row.isConnected || document.querySelector(".rbxs-info-row")) return;
+
+    const rows = [];
+    if (Number.isSafeInteger(d.Sales) && d.Sales > 0) rows.push(makeRow("Sales", d.Sales.toLocaleString("en-US")));
+    if (d.Created) rows.push(makeRow("Created", fmtDate(d.Created)));
+    if (d.Updated) rows.push(makeRow("Updated", fmtDate(d.Updated)));
+    row.after(...rows);
+  };
+
+  let t;
   new MutationObserver(() => {
-    if (location.href !== lastUrl) {
-      lastUrl = location.href;
-      setTimeout(run, 800);
-    } else {
-      run();
-    }
-  }).observe(document.body || document.documentElement, { childList: true, subtree: true });
-  setTimeout(run, 1000);
+    clearTimeout(t);
+    t = setTimeout(run, 500);
+  }).observe(document.documentElement, { childList: true, subtree: true });
 })();

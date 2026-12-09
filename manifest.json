@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RBXstacked",
-  "version": "1.1.0",
+  "version": "1.4.0",
   "description": "Roblox avatarında üst üste aksesuar takma + site iyileştirmeleri.",
   "permissions": [
     "storage",
@@ -43,7 +43,9 @@
         "js/iteminfo.js",
         "js/chat.js",
         "js/badges.js",
-        "js/serverlist.js"
+        "js/serverlist.js",
+        "js/gamestats.js",
+        "js/profile.js"
       ],
       "run_at": "document_start"
     },

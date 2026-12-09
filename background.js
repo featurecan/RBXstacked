@@ -1,9 +1,9 @@
-// Sag tik menusu: ID kopyala + server katilim ticket servisi
+// Sag tik menusu: ID kopyala + server katilim (Roblox'un kendi launcher'i)
 const PATTERNS = [
   /roblox\.com\/(?:catalog|bundles)\/(\d+)/,
   /roblox\.com\/games\/(\d+)/,
   /roblox\.com\/users\/(\d+)/,
-  /roblox\.com\/communities\/(\d+)/,
+  /roblox\.com\/(?:communities|groups)\/(\d+)/,
 ];
 
 chrome.runtime.onInstalled.addListener(() => {
@@ -16,7 +16,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId !== "rbxs-copyid") return;
+  if (info.menuItemId !== "rbxs-copyid" || !tab?.id) return;
   const stored = await chrome.storage.sync.get("copyId");
   if (stored.copyId === false) return;
   const url = info.linkUrl || "";
@@ -29,35 +29,22 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   });
 });
 
-// Server katilim: auth ticket background'dan alinir (CORS yok)
-let cachedCsrf = "";
-async function rbxPost(url) {
-  const send = () =>
-    fetch(url, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json", "x-csrf-token": cachedCsrf },
-    });
-  let res = await send();
-  const first = res.status + (res.headers.get("x-csrf-token") ? "+token" : "-token");
-  if (res.status === 403 && res.headers.get("x-csrf-token")) {
-    cachedCsrf = res.headers.get("x-csrf-token");
-    res = await send();
-  }
-  res.firstAttempt = first;
-  return res;
-}
-
+// Content script sayfanin window.Roblox nesnesine erisemez; MAIN dunyada cagiriyoruz
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (msg.type !== "rbxs-join-ticket") return;
-  (async () => {
-    try {
-      const res = await rbxPost("https://auth.roblox.com/v1/authentication-ticket");
-      const ticket = res.headers.get("rbx-authentication-ticket");
-      sendResponse({ ticket, status: res.status + " ilk:" + (res.firstAttempt || "-") });
-    } catch (e) {
-      sendResponse({ ticket: null, error: e.message });
-    }
-  })();
+  if (msg.type !== "rbxs-join" || !sender.tab?.id) return;
+  chrome.scripting
+    .executeScript({
+      target: { tabId: sender.tab.id, frameIds: [sender.frameId ?? 0] },
+      world: "MAIN",
+      func: (placeId, jobId) => {
+        const gl = window.Roblox?.GameLauncher;
+        if (typeof gl?.joinGameInstance !== "function") return false;
+        gl.joinGameInstance(Number(placeId), jobId);
+        return true;
+      },
+      args: [msg.placeId, msg.jobId],
+    })
+    .then(([r]) => sendResponse({ ok: r?.result === true }))
+    .catch(() => sendResponse({ ok: false }));
   return true;
 });
