@@ -50,6 +50,8 @@
 
   const scan = () => {
     if (!rbxGetSettings().showOwned) return;
+    const onShop = location.pathname.startsWith("/catalog") || location.pathname.startsWith("/marketplace");
+    if (!onShop) return;
     const cards = document.querySelectorAll("li.item-card, .item-card, [class*='item-card']");
     const jobs = [];
     for (const li of cards) {
