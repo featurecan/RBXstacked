@@ -9,29 +9,33 @@
   };
   const P = "#rbxs-server-panel";
   const CSS = `
-    ${P}{margin:16px 0;background:#191b1e!important;border:1px solid #393b3d;border-radius:8px;overflow:hidden;font:13px "Builder Sans",Arial,sans-serif;text-align:left}
+    ${P}{margin:16px 0;background:#232527!important;border:1px solid #393b3d;border-radius:8px;overflow:hidden;font:14px "Builder Sans",Arial,sans-serif;text-align:left}
     ${P} *{color:#fff!important;box-sizing:border-box}
-    ${P} .rbxs-sl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid #393b3d;cursor:pointer}
-    ${P} .rbxs-sl-title{font-weight:700}
-    ${P} .rbxs-sl-info{opacity:.6;font-size:11px;font-weight:400;margin-left:6px}
-    ${P} .rbxs-sl-ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    ${P} button{border:none!important;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer;background:#335fff!important;white-space:nowrap;line-height:1.4}
+    ${P} .rbxs-sl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid #393b3d;cursor:pointer}
+    ${P} .rbxs-sl-title{font-weight:700;font-size:16px}
+    ${P} .rbxs-sl-info{opacity:.55;font-size:12px;font-weight:400;margin-left:8px}
+    ${P} .rbxs-sl-ctrl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    ${P} button{border:none!important;border-radius:6px;padding:5px 12px;font-size:13px;font-weight:600;cursor:pointer;background:var(--rbxs-accent,#335fff)!important;white-space:nowrap;line-height:1.4}
+    ${P} button:hover:not(:disabled){filter:brightness(1.1)}
     ${P} button:disabled{opacity:.4;cursor:default}
     ${P} .rbxs-sl-random{background:#00b06f!important}
     ${P} .rbxs-sl-refresh,${P} .rbxs-sl-copy,${P} .rbxs-sl-last{background:#393b3d!important}
-    ${P} select{background:#242729!important;border:1px solid #393b3d!important;border-radius:5px;padding:3px 6px;font-size:12px;height:auto}
-    ${P} label{font-size:11px;display:flex;gap:4px;align-items:center;white-space:nowrap;margin:0;font-weight:400}
-    ${P} .rbxs-sl-row{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #242729}
+    ${P} select{background:#191b1d!important;border:1px solid #393b3d!important;border-radius:6px;padding:4px 8px;font-size:13px;height:auto}
+    ${P} select option{background:#232527!important}
+    ${P} label{font-size:13px;display:flex;gap:5px;align-items:center;white-space:nowrap;margin:0 4px;font-weight:400}
+    ${P} .rbxs-sl-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #2d2f32}
+    ${P} .rbxs-sl-row:hover{background:#2a2c2f!important}
     ${P} .rbxs-sl-meta{flex:1;min-width:0}
     ${P} .rbxs-sl-count{font-weight:600}
-    ${P} .rbxs-sl-bar{height:4px;background:#393b3d!important;border-radius:2px;margin:4px 0;overflow:hidden}
-    ${P} .rbxs-sl-bar i{display:block;height:100%;background:#00b06f!important}
-    ${P} .rbxs-sl-sub{opacity:.6;font-size:11px}
-    ${P} .rbxs-sl-msg{padding:14px 12px;opacity:.7}
-    ${P} .rbxs-sl-pager{display:flex;gap:6px;padding:10px;justify-content:center}
-    ${P} .rbxs-sl-pager button{background:#242729!important;border:1px solid #393b3d!important}
-    ${P} .rbxs-sl-pager button.on{background:#335fff!important}
-    ${P} .rbxs-sl-err{padding:0 12px 10px;color:#f66!important;font-size:11px}
+    ${P} .rbxs-sl-bar{height:4px;background:#393b3d!important;border-radius:2px;margin:5px 0;overflow:hidden;max-width:220px}
+    ${P} .rbxs-sl-bar i{display:block;height:100%;background:#3fc679!important}
+    ${P} .rbxs-sl-bar i.hi{background:#f5a623!important}
+    ${P} .rbxs-sl-sub{opacity:.55;font-size:12px}
+    ${P} .rbxs-sl-msg{padding:16px;opacity:.7}
+    ${P} .rbxs-sl-pager{display:flex;gap:4px;padding:12px;justify-content:center}
+    ${P} .rbxs-sl-pager button{background:#393b3d!important;min-width:32px}
+    ${P} .rbxs-sl-pager button.on{background:var(--rbxs-accent,#335fff)!important}
+    ${P} .rbxs-sl-err{padding:0 16px 10px;color:#ff6b6b!important;font-size:12px}
   `;
 
   const prefs = (() => {
@@ -85,6 +89,7 @@
     const st = state;
     if (st.loading) return st.loading;
     st.loading = (async () => {
+      await null; // govde senkron biterse loading=null atamasi ezilmesin
       try {
         while (visible(st).length < count && !st.ended) await fetchMore(st);
         st.error = "";
@@ -154,7 +159,7 @@
       row.innerHTML = `
         <div class="rbxs-sl-meta">
           <div class="rbxs-sl-count"></div>
-          <div class="rbxs-sl-bar"><i style="width:${fill}%"></i></div>
+          <div class="rbxs-sl-bar"><i class="${fill >= 85 ? "hi" : ""}" style="width:${fill}%"></i></div>
           <div class="rbxs-sl-sub"></div>
         </div>`;
       row.querySelector(".rbxs-sl-count").textContent = `${s.playing}/${s.maxPlayers} oyuncu`;
@@ -219,10 +224,10 @@
     panel.dataset.placeId = state.placeId;
     panel.innerHTML = `
       <div class="rbxs-sl-head">
-        <span><span class="rbxs-sl-title">Serverlar — RBXstacked</span><span class="rbxs-sl-info"></span></span>
+        <span><span class="rbxs-sl-title">Server listesi</span><span class="rbxs-sl-info"></span></span>
         <span class="rbxs-sl-ctrl">
-          <button class="rbxs-sl-random" title="Uygun bir servera rastgele katıl">🎲 Rastgele</button>
-          <button class="rbxs-sl-last" title="Son katıldığın servera geri dön">↩ Son server</button>
+          <button class="rbxs-sl-random" title="Uygun bir servera rastgele katıl">Rastgele katıl</button>
+          <button class="rbxs-sl-last" title="Son katıldığın servera geri dön">Son server</button>
           <button class="rbxs-sl-refresh" title="Listeyi yenile">↻</button>
           <label><input type="checkbox" class="rbxs-sl-hidefull"> Dolu gizle</label>
           <select class="rbxs-sl-sort">
@@ -231,7 +236,7 @@
             <option value="ping">En düşük ping</option>
             <option value="fps">En yüksek FPS</option>
           </select>
-          <span style="opacity:.6">▾</span>
+          
         </span>
       </div>
       <div class="rbxs-sl-body">
@@ -275,7 +280,7 @@
       const l = lastServer();
       if (!l) return;
       await join(l.placeId, l.jobId);
-      flash(lastBtn, "Açılıyor", "↩ Son server", 3000);
+      flash(lastBtn, "Açılıyor", "Son server", 3000);
     };
 
     const random = panel.querySelector(".rbxs-sl-random");
@@ -287,10 +292,10 @@
         .filter((s) => s.playing < s.maxPlayers)
         .slice(0, 30);
       random.disabled = false;
-      if (!pool.length) return flash(random, "Server yok", "🎲 Rastgele");
+      if (!pool.length) return flash(random, "Server yok", "Rastgele katıl");
       const pick = pool[Math.floor(Math.random() * pool.length)];
       await join(state.placeId, pick.id);
-      flash(random, "Açılıyor", "🎲 Rastgele", 3000);
+      flash(random, "Açılıyor", "Rastgele katıl", 3000);
     };
 
     show(panel, 1);

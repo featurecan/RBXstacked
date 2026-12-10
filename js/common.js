@@ -1,0 +1,248 @@
+// Ortak yardimcilar: Roblox API, Rolimons, modal, toast, stil. Content scriptler ve popup kullanir.
+let rbxCsrf = "";
+
+async function rbxGet(url) {
+  const r = await fetch(url, { credentials: "include" });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}
+
+async function rbxPost(url, body) {
+  if (!rbxCsrf && typeof document !== "undefined") rbxCsrf = document.querySelector("meta[name='csrf-token']")?.dataset.token || "";
+  const go = () =>
+    fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "x-csrf-token": rbxCsrf },
+      body: JSON.stringify(body),
+    });
+  let r = await go();
+  if (r.status === 403 && r.headers.get("x-csrf-token")) {
+    rbxCsrf = r.headers.get("x-csrf-token");
+    r = await go();
+  }
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json().catch(() => ({}));
+}
+
+// Kendi kullanici id'n: sayfadaki meta'dan, yoksa API'den
+let rbxMeP = null;
+function rbxMyId() {
+  const meta = typeof document !== "undefined" && document.querySelector("meta[name='user-data']")?.dataset.userid;
+  if (meta) return Promise.resolve(+meta);
+  return (rbxMeP ??= rbxGet("https://users.roblox.com/v1/users/authenticated").then((d) => d.id || null, () => null));
+}
+
+const rbxNum = (x) => Math.round(x || 0).toLocaleString("tr-TR");
+const rbxShort = (x) => Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(x || 0);
+
+function rbxAgo(iso) {
+  const s = (new Date(iso) - Date.now()) / 1000;
+  const rtf = new Intl.RelativeTimeFormat("tr", { numeric: "auto" });
+  for (const [u, sec] of [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]]) {
+    if (Math.abs(s) >= sec) return rtf.format(Math.round(s / sec), u);
+  }
+  return "az önce";
+}
+
+// Sayfada tam olarak `text` yazan en buyuk fontlu elementi bulur (Roblox sinif adlarina baglanmamak icin)
+function rbxFindText(text, root = document.body) {
+  let best = null;
+  let size = 0;
+  for (const el of root.querySelectorAll("*")) {
+    if (el.textContent.trim() !== text || el.closest("nav, aside, #navigation, .rbx-left-col, [id^='rbxs-']")) continue;
+    if ([...el.children].some((c) => c.textContent.trim() === text)) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
+    if (fs > size) [best, size] = [el, fs];
+  }
+  return best;
+}
+
+// Katalog fiyati: limited'larda en ucuz satici, digerlerinde magaza fiyati
+const rbxIsLimited = (x) => (x.itemRestrictions || []).some((r) => /Limited|Collectible/.test(r));
+const rbxPriceOf = (x) => (rbxIsLimited(x) ? x.lowestPrice || x.price || 0 : x.price || 0);
+
+async function rbxCatalogDetails(items) {
+  const out = [];
+  for (let i = 0; i < items.length; i += 100) {
+    out.push(...((await rbxPost("https://catalog.roblox.com/v1/catalog/items/details", { items: items.slice(i, i + 100) }).catch(() => null))?.data || []));
+  }
+  return out;
+}
+
+// type: Asset | Bundle | User (kafa) | Avatar (tam boy) | Game(universe)
+async function rbxThumbs(type, ids, size = "150x150") {
+  const path = { Asset: "assets?assetIds", Bundle: "bundles/thumbnails?bundleIds", User: "users/avatar-headshot?userIds", Avatar: "users/avatar?userIds", Game: "games/icons?universeIds" }[type];
+  const map = new Map();
+  for (let i = 0; i < ids.length; i += 100) {
+    const d = await rbxGet(`https://thumbnails.roblox.com/v1/${path}=${ids.slice(i, i + 100).join(",")}&size=${size}&format=Png`).catch(() => null);
+    for (const t of d?.data || []) if (t.imageUrl) map.set(t.targetId, t.imageUrl);
+  }
+  return map;
+}
+
+// Rolimons deger listesi (background 30 dk cache'ler). item = [isim, kisaltma, rap, deger, varsayilan, talep, trend, projected, hyped, rare]
+let rbxRoliP = null;
+function rbxRolimons() {
+  return (rbxRoliP ??= new Promise((resolve) => {
+    try {
+      chrome.runtime.sendMessage({ type: "rbxs-rolimons" }, (r) => resolve(chrome.runtime.lastError ? null : r?.items || null));
+    } catch {
+      resolve(null);
+    }
+  }));
+}
+const RBX_DEMAND = { 0: "Berbat", 1: "Düşük", 2: "Normal", 3: "Yüksek", 4: "Muhteşem" };
+function rbxRoliValue(items, id) {
+  const it = items?.[id];
+  if (!it) return null;
+  return { rap: it[2], value: it[3] > 0 ? it[3] : it[2], demand: RBX_DEMAND[it[5]] || null, projected: it[7] === 1, rare: it[9] === 1 };
+}
+
+// Roblox'un koyu temasina uyan sade stil: duz renkler, ince kenarlik, emoji/gradyan yok
+const RBX_CSS = `
+  :root{--rbxs-accent:#335fff}
+  #rbxs-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100000;display:flex;align-items:flex-start;justify-content:center;padding-top:10vh;font:14px "Builder Sans",Arial,sans-serif}
+  #rbxs-modal *,.rbxs-tip *,#rbxs-toast{box-sizing:border-box;color:#fff!important}
+  #rbxs-modal .rbxs-m-box{width:min(560px,92vw);max-height:76vh;display:flex;flex-direction:column;background:#232527;border:1px solid #393b3d;border-radius:8px;overflow:hidden}
+  #rbxs-modal .rbxs-m-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #393b3d}
+  #rbxs-modal .rbxs-m-title{font-weight:700;font-size:16px}
+  #rbxs-modal .rbxs-m-x{background:none;border:none;font-size:18px;line-height:1;opacity:.6;cursor:pointer;padding:4px}
+  #rbxs-modal .rbxs-m-x:hover{opacity:1}
+  #rbxs-modal .rbxs-m-body{overflow-y:auto;padding:8px}
+  #rbxs-modal input,#rbxs-modal textarea,#rbxs-modal select{background:#191b1d;border:1px solid #393b3d;border-radius:6px;padding:8px 10px;font:inherit;outline:none;width:100%}
+  #rbxs-modal input:focus,#rbxs-modal textarea:focus{border-color:#666}
+  .rbxs-li{display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;text-decoration:none!important;cursor:pointer}
+  .rbxs-li:hover,.rbxs-li.sel{background:#2d2f32}
+  .rbxs-li img{width:42px;height:42px;border-radius:6px;background:#393b3d;flex-shrink:0;object-fit:cover}
+  .rbxs-li .t{flex:1;min-width:0}
+  .rbxs-li .t b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rbxs-li .t span{display:block;font-size:12px;opacity:.6}
+  #rbxs-modal .rbxs-li .v,.rbxs-tip .v{font-weight:600;color:#3fc679!important;white-space:nowrap}
+  .rbxs-btn{background:var(--rbxs-accent);border:none;border-radius:6px;padding:6px 12px;font:600 13px "Builder Sans",Arial,sans-serif;cursor:pointer;color:#fff!important;white-space:nowrap}
+  .rbxs-btn:hover{filter:brightness(1.1)}
+  .rbxs-btn.ghost{background:#393b3d}
+  .rbxs-btn:disabled{opacity:.5;cursor:default}
+  .rbxs-sec{font-size:12px;font-weight:600;opacity:.6;padding:12px 8px 4px}
+  .rbxs-empty{padding:18px;opacity:.6;text-align:center}
+  .rbxs-row{display:flex;gap:8px;align-items:center;padding:6px 8px}
+  .rbxs-tip{position:fixed;z-index:100001;width:240px;background:#232527;border:1px solid #393b3d;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.4);padding:10px;font:13px "Builder Sans",Arial,sans-serif;pointer-events:none}
+  .rbxs-tip img{width:100%;aspect-ratio:1;border-radius:6px;background:#393b3d;display:block}
+  .rbxs-tip b{display:block;margin:8px 0 2px;font-size:14px;font-weight:600}
+  .rbxs-tip span{display:block;font-size:12px;opacity:.75;margin-top:2px}
+  #rbxs-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#232527;border:1px solid #393b3d;padding:9px 16px;border-radius:6px;z-index:100002;font:13px "Builder Sans",Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+  .rbxs-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;margin:2px 6px 2px 0;border-radius:6px;background:rgba(127,127,127,.16);color:inherit;text-decoration:none;white-space:nowrap;font-size:12px;font-weight:500}
+  a.rbxs-chip:hover,button.rbxs-chip:hover{background:rgba(127,127,127,.28)}
+  button.rbxs-chip{border:none;cursor:pointer;font-family:inherit}
+  .rbxs-chip.on,button.rbxs-chip.on:hover{background:var(--rbxs-accent);color:#fff}
+  .rbxs-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#777}
+  .rbxs-dot.g{background:#3fc679}.rbxs-dot.b{background:#4c8dff}.rbxs-dot.o{background:#f5a623}
+`;
+
+function rbxStyle() {
+  if (document.getElementById("rbxs-common-style")) return;
+  const st = document.createElement("style");
+  st.id = "rbxs-common-style";
+  st.textContent = RBX_CSS;
+  (document.head || document.documentElement).append(st);
+}
+
+function rbxToast(msg) {
+  rbxStyle();
+  document.getElementById("rbxs-toast")?.remove();
+  const d = document.createElement("div");
+  d.id = "rbxs-toast";
+  d.textContent = msg;
+  document.body.append(d);
+  setTimeout(() => d.remove(), 3500);
+}
+
+// Roblox bazi sayfalarda (or. avatar) klavye/fare/odak olaylarini yakaliyor, inputlara yazilamiyor.
+// Bizim pencereden gelen olaylari sayfa scriptlerinden once (document_start, window capture) yakalayip durduruyoruz;
+// klavyeyi aktif pencerenin onKey'ine biz iletiyoruz.
+let rbxActiveModal = null;
+if (typeof location !== "undefined" && location.protocol.startsWith("http")) {
+  for (const type of ["keydown", "keyup", "keypress", "focusin", "focusout", "mousedown", "pointerdown", "touchstart", "wheel", "paste", "copy", "cut"]) {
+    window.addEventListener(
+      type,
+      (e) => {
+        if (!e.target?.closest?.("#rbxs-modal")) return;
+        if (type === "keydown" && rbxActiveModal) {
+          if (e.key === "Escape") rbxActiveModal.close();
+          else rbxActiveModal.onKey?.(e);
+        }
+        e.stopImmediatePropagation();
+      },
+      true
+    );
+  }
+}
+
+function rbxModal(title) {
+  rbxStyle();
+  rbxActiveModal?.close();
+  const wrap = document.createElement("div");
+  wrap.id = "rbxs-modal";
+  wrap.innerHTML = `<div class="rbxs-m-box"><div class="rbxs-m-head"><span class="rbxs-m-title"></span><button class="rbxs-m-x" title="Kapat">✕</button></div><div class="rbxs-m-body"></div></div>`;
+  wrap.querySelector(".rbxs-m-title").textContent = title;
+  // odak pencerede degilken Esc
+  const esc = (e) => e.key === "Escape" && modal.close();
+  const modal = {
+    body: wrap.querySelector(".rbxs-m-body"),
+    head: wrap.querySelector(".rbxs-m-head"),
+    onKey: null,
+    close() {
+      wrap.remove();
+      document.removeEventListener("keydown", esc, true);
+      if (rbxActiveModal === modal) rbxActiveModal = null;
+    },
+  };
+  wrap.onclick = (e) => e.target === wrap && modal.close();
+  wrap.querySelector(".rbxs-m-x").onclick = modal.close;
+  document.addEventListener("keydown", esc, true);
+  document.body.append(wrap);
+  rbxActiveModal = modal;
+  return modal;
+}
+
+// Liste satiri: { img, title, sub, value, href, onClick }; img anahtari yoksa resim kutusu cizilmez
+function rbxListItem(o) {
+  const { img, title, sub, value, href, onClick } = o;
+  const el = document.createElement(href ? "a" : "div");
+  el.className = "rbxs-li";
+  if (href) el.href = href;
+  if (onClick) el.onclick = onClick;
+  if ("img" in o) {
+    const im = document.createElement("img");
+    if (img) im.src = img;
+    el.append(im);
+  }
+  const t = document.createElement("div");
+  t.className = "t";
+  const b = document.createElement("b");
+  b.textContent = title;
+  t.append(b);
+  if (sub) {
+    const s = document.createElement("span");
+    s.textContent = sub;
+    t.append(s);
+  }
+  el.append(t);
+  if (value != null) {
+    const v = document.createElement("div");
+    v.className = "v";
+    v.textContent = value;
+    el.append(v);
+  }
+  return el;
+}
+
+// Debounce'lu MutationObserver: fn her DOM degisikliginden `ms` sonra calisir
+function rbxObserve(fn, ms = 500) {
+  let t;
+  new MutationObserver(() => {
+    clearTimeout(t);
+    t = setTimeout(fn, ms);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("rbxs-settings", fn);
+}

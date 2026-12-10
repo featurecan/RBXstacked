@@ -1,0 +1,179 @@
+// Gorunum sayfasi: tema, cam rengi, arka plan (hazir / dosya), vurgu rengi + canli onizleme
+const $ = (id) => document.getElementById(id);
+const MAX = 15 * 1024 * 1024;
+const isHex = (c) => /^#[0-9a-f]{6}$/i.test(c || "");
+const rgb = (h) => {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(",");
+};
+let s = {};
+
+const save = (patch) => {
+  Object.assign(s, patch);
+  chrome.storage.sync.set(patch);
+  render();
+};
+
+const readDataUrl = (blob) =>
+  new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok(r.result);
+    r.onerror = fail;
+    r.readAsDataURL(blob);
+  });
+
+// Buyuk fotograflari 2560px'e kucult (GIF animasyonu bozulmasin diye GIF'e dokunma)
+const shrink = async (file) => {
+  if (file.type === "image/gif") return file;
+  const img = await createImageBitmap(file);
+  const scale = Math.min(1, 2560 / img.width);
+  if (scale === 1 && file.size < 3e6) return file;
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * scale);
+  c.height = Math.round(img.height * scale);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  const out = await new Promise((ok) => c.toBlob(ok, "image/webp", 0.9));
+  return out && out.size < file.size ? out : file;
+};
+
+const info = (text, err) => {
+  $("fileInfo").textContent = text;
+  $("fileInfo").classList.toggle("err", !!err);
+};
+
+$("pick").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const file = $("file").files[0];
+  $("file").value = "";
+  if (!file) return;
+  if (file.size > MAX) return info(`Dosya ${(file.size / 1048576).toFixed(1)} MB, en fazla 15 MB olabilir.`, true);
+  const type = file.type.startsWith("video/") ? "video" : file.type.startsWith("image/") ? "image" : null;
+  if (!type) return info("Desteklenmeyen dosya türü.", true);
+  info("Hazırlanıyor...");
+  try {
+    const blob = type === "image" ? await shrink(file) : file;
+    const data = await readDataUrl(blob);
+    await chrome.storage.local.set({ bgMedia: { type, data, name: file.name, size: blob.size } });
+    save({ bgMode: "custom", bgType: type, bgVersion: Date.now() });
+    loadMedia();
+  } catch (e) {
+    info("Yüklenemedi: " + e.message, true);
+  }
+};
+$("clear").onclick = async () => {
+  await chrome.storage.local.remove("bgMedia");
+  save({ bgMode: "none", bgVersion: 0 });
+  loadMedia();
+};
+
+// Onizlemedeki dosya
+let mediaUrl = null;
+const loadMedia = async () => {
+  const pv = $("pvMedia");
+  pv.replaceChildren();
+  if (mediaUrl) URL.revokeObjectURL(mediaUrl);
+  mediaUrl = null;
+  const { bgMedia } = await chrome.storage.local.get("bgMedia");
+  if (!bgMedia?.data) return info("Henüz dosya yok.");
+  info(`${bgMedia.name || "dosya"} · ${(bgMedia.size / 1048576).toFixed(1)} MB`);
+  if (s.bgMode !== "custom") return;
+  if (bgMedia.type === "video") {
+    mediaUrl = URL.createObjectURL(await (await fetch(bgMedia.data)).blob());
+    const v = document.createElement("video");
+    Object.assign(v, { src: mediaUrl, autoplay: true, muted: true, loop: true, playsInline: true });
+    pv.append(v);
+  } else {
+    const img = document.createElement("img");
+    img.src = bgMedia.data;
+    pv.append(img);
+  }
+};
+
+const render = () => {
+  for (const [id, key] of [["theme", "theme"], ["tint", "glassTint"], ["bgMode", "bgMode"]]) {
+    for (const b of $(id).querySelectorAll("button")) b.classList.toggle("on", b.dataset.v === s[key]);
+  }
+  for (const b of $("presets").children) b.classList.toggle("on", b.dataset.v === s.bgPreset);
+  for (const b of $("pets").children) b.classList.toggle("on", !!s[b.dataset.k]);
+  $("glassOpts").classList.toggle("hide", s.theme !== "glass");
+  $("presets").classList.toggle("hide", s.bgMode !== "preset");
+  $("customOpts").classList.toggle("hide", s.bgMode !== "custom");
+  for (const id of ["glassAlpha", "glassBlur", "bgDim", "bgBlur", "petSize"]) {
+    $(id).value = s[id];
+    $(id).nextElementSibling.textContent = s[id] + (id.endsWith("Blur") || id === "petSize" ? "px" : "%");
+  }
+  $("glassColor").value = isHex(s.glassColor) ? s.glassColor : "#7c3aed";
+  $("accent").value = isHex(s.accent) ? s.accent : "#335fff";
+  document.documentElement.style.setProperty("--acc", isHex(s.accent) ? s.accent : "#335fff");
+
+  // Onizleme
+  const pv = $("pvMedia");
+  if (s.bgMode === "preset") {
+    pv.replaceChildren();
+    pv.style.background = (RBX_BG_PRESETS[s.bgPreset] || RBX_BG_PRESETS.purple)[1];
+  } else if (s.bgMode === "none") {
+    pv.replaceChildren();
+    pv.style.background = s.theme === "amoled" ? "#000" : s.theme === "glass" && s.glassTint === "light" ? "#e9ebef" : "#191b1d";
+  } else {
+    pv.style.background = "#000";
+    if (!pv.children.length) loadMedia();
+  }
+  pv.style.filter = s.bgBlur > 0 ? `blur(${s.bgBlur}px)` : "";
+  pv.style.transform = s.bgBlur > 0 ? "scale(1.06)" : "";
+  $("pvDim").style.background = s.bgMode === "none" ? "transparent" : `rgba(0,0,0,${s.bgDim / 100})`;
+
+  const lum = (h) => rgb(h).split(",").reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0) / 255;
+  const light = s.theme === "glass" && (s.glassTint === "light" || (s.glassTint === "custom" && isHex(s.glassColor) && lum(s.glassColor) > 0.6));
+  for (const el of document.querySelectorAll(".pv-glass")) {
+    if (s.theme === "glass") {
+      const tint = s.glassTint === "light" ? "255,255,255" : s.glassTint === "custom" && isHex(s.glassColor) ? rgb(s.glassColor) : "18,19,22";
+      el.style.background = `rgba(${tint},${s.glassAlpha / 100})`;
+      el.style.backdropFilter = s.glassBlur > 0 ? `blur(${s.glassBlur}px) saturate(160%)` : "";
+      el.style.boxShadow = `inset 0 0 0 1px rgba(255,255,255,${light ? 0.5 : 0.1})`;
+    } else {
+      el.style.background = s.theme === "amoled" ? "#0b0b0d" : "#232527";
+      el.style.backdropFilter = "";
+      el.style.boxShadow = "none";
+    }
+    el.style.color = light ? "#111" : "#fff";
+  }
+};
+
+(async () => {
+  s = { ...RBX_DEFAULTS, ...(await chrome.storage.sync.get(null)) };
+
+  for (const [k, [name, css]] of Object.entries(RBX_BG_PRESETS)) {
+    const b = document.createElement("button");
+    b.dataset.v = k;
+    b.textContent = name;
+    b.style.background = css;
+    b.onclick = () => save({ bgPreset: k, bgMode: "preset" });
+    $("presets").append(b);
+  }
+  for (const [id, key] of [["theme", "theme"], ["tint", "glassTint"], ["bgMode", "bgMode"]]) {
+    for (const b of $(id).querySelectorAll("button")) b.onclick = () => save({ [key]: b.dataset.v });
+  }
+  for (const b of $("pets").children) b.onclick = () => save({ [b.dataset.k]: !s[b.dataset.k] });
+  // Kaydirmalar: surerken sadece onizleme, birakinca kaydet (sync yazma limiti)
+  for (const id of ["glassAlpha", "glassBlur", "bgDim", "bgBlur", "petSize"]) {
+    $(id).oninput = () => {
+      s[id] = +$(id).value;
+      render();
+    };
+    $(id).onchange = () => chrome.storage.sync.set({ [id]: +$(id).value });
+  }
+  $("glassColor").oninput = () => {
+    Object.assign(s, { glassColor: $("glassColor").value, glassTint: "custom" });
+    render();
+  };
+  $("glassColor").onchange = () => save({ glassColor: $("glassColor").value, glassTint: "custom" });
+  $("accent").oninput = () => {
+    s.accent = $("accent").value;
+    render();
+  };
+  $("accent").onchange = () => save({ accent: $("accent").value });
+  $("accentReset").onclick = () => save({ accent: "" });
+
+  render();
+  loadMedia();
+})();

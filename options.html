@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>RBXstacked · Görünüm</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    body { width: auto; min-height: 100vh; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px; display: grid; grid-template-columns: 1fr 380px; gap: 24px; align-items: start; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .lead { color: var(--sub); margin: 0 0 16px; }
+    .box { background: var(--card); border-radius: 8px; padding: 14px; margin-bottom: 14px; }
+    .box h2 { font-size: 14px; margin: 0 0 10px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg button { background: var(--bg); border: 1px solid var(--line); color: #fff; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-size: 13px; }
+    .seg button.on { border-color: #fff; background: #2d2f32; }
+    .field { display: grid; grid-template-columns: 140px 1fr 44px; align-items: center; gap: 10px; margin-top: 10px; }
+    .field span { color: var(--sub); }
+    .field output { text-align: right; color: var(--sub); font-size: 12px; }
+    input[type="range"] { width: 100%; accent-color: var(--acc); }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    .presets button { height: 54px; border-radius: 6px; border: 2px solid transparent; cursor: pointer; color: #fff; font-size: 11px; font-weight: 600; text-shadow: 0 1px 3px rgba(0,0,0,.7); display: flex; align-items: flex-end; padding: 6px; }
+    .presets button.on { border-color: #fff; }
+    .upload { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+    .note { color: var(--sub); font-size: 12px; margin-top: 8px; }
+    .err { color: #ff6b6b; }
+    .hide { display: none !important; }
+    .preview { position: sticky; top: 24px; }
+    .stage { position: relative; height: 420px; border-radius: 8px; overflow: hidden; background: #0d0e10; }
+    .stage .m { position: absolute; inset: 0; background-size: cover; background-position: center; }
+    .stage .m video, .stage .m img { width: 100%; height: 100%; object-fit: cover; }
+    .stage .o { position: absolute; inset: 0; }
+    .stage .ui { position: absolute; inset: 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .pv-bar { height: 40px; border-radius: 0; margin: -16px -16px 4px; display: flex; align-items: center; padding: 0 16px; font-weight: 700; }
+    .pv-card { border-radius: 8px; padding: 12px; }
+    .pv-card b { display: block; margin-bottom: 4px; }
+    .pv-card p { margin: 0 0 10px; opacity: .75; font-size: 12px; }
+    .pv-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pv-tile { height: 70px; border-radius: 8px; }
+    @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } .preview { position: static; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div>
+      <h1>Görünüm</h1>
+      <p class="lead">Değişiklikler açık Roblox sekmelerine anında uygulanır.</p>
+
+      <div class="box">
+        <h2>Tema</h2>
+        <div class="seg" id="theme">
+          <button data-v="default">Roblox varsayılanı</button>
+          <button data-v="amoled">AMOLED siyah</button>
+          <button data-v="glass">Liquid glass</button>
+        </div>
+        <div id="glassOpts">
+          <div class="field"><span>Cam rengi</span>
+            <div class="seg" id="tint">
+              <button data-v="dark">Koyu</button>
+              <button data-v="light">Açık</button>
+              <button data-v="custom">Özel</button>
+              <input type="color" id="glassColor">
+            </div><i></i>
+          </div>
+          <div class="field"><span>Opaklık</span><input type="range" id="glassAlpha" min="5" max="95"><output></output></div>
+          <div class="field"><span>Cam bulanıklığı</span><input type="range" id="glassBlur" min="0" max="40"><output></output></div>
+          <p class="note" id="lightNote">Yazılar cam rengine göre otomatik koyu veya açık olur; Roblox'un açık/koyu modundan bağımsız.</p>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>Arka plan</h2>
+        <div class="seg" id="bgMode">
+          <button data-v="none">Yok</button>
+          <button data-v="preset">Hazır</button>
+          <button data-v="custom">Kendi dosyam</button>
+        </div>
+        <div class="presets" id="presets"></div>
+        <div id="customOpts">
+          <div class="upload">
+            <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" class="hide">
+            <button class="btn" id="pick">Dosya seç</button>
+            <button class="btn ghost" id="clear">Kaldır</button>
+            <span class="note" id="fileInfo"></span>
+          </div>
+          <p class="note">PNG, JPG, GIF, WEBP, MP4 veya WEBM · en fazla 15 MB. Görsel sadece senin bilgisayarında durur.</p>
+        </div>
+        <div class="field"><span>Karartma</span><input type="range" id="bgDim" min="0" max="90"><output></output></div>
+        <div class="field"><span>Arka plan bulanıklığı</span><input type="range" id="bgBlur" min="0" max="20"><output></output></div>
+      </div>
+
+      <div class="box">
+        <h2>Sayfada dolaşanlar</h2>
+        <div class="seg" id="pets">
+          <button data-k="petAvatar">Kendi avatarım</button>
+          <button data-k="petCat">Kedi</button>
+          <button data-k="petBug">Uğur böceği</button>
+        </div>
+        <div class="field"><span>Avatar boyutu</span><input type="range" id="petSize" min="90" max="260" step="10"><output></output></div>
+        <p class="note">Avatarın 3D: yürür, koşar, oturur, uyur, emote yapar. Tutup sürükleyebilir, fırlatabilirsin. Oyun kartlarının, resimlerin ve butonların üstüne çıkıp durabilir; bir kartın üstüne bırakırsan orada kalır. Tıklayınca zıplar, sağ tıklayınca emote menüsü açılır. Kedi ve böcek tıklayınca zıplar.</p>
+      </div>
+
+      <div class="box">
+        <h2>Vurgu rengi</h2>
+        <div class="upload">
+          <input type="color" id="accent">
+          <button class="btn ghost" id="accentReset">Roblox mavisine dön</button>
+        </div>
+        <p class="note">Roblox'un mavi butonları, linkleri ve RBXstacked butonları bu renge döner.</p>
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="box">
+        <h2>Önizleme</h2>
+        <div class="stage" id="stage">
+          <div class="m" id="pvMedia"></div>
+          <div class="o" id="pvDim"></div>
+          <div class="ui">
+            <div class="pv-bar pv-glass">ROBLOX</div>
+            <div class="pv-card pv-glass">
+              <b>Server listesi</b>
+              <p>12/20 oyuncu · ping 45</p>
+              <button class="btn" id="pvBtn">Katıl</button>
+            </div>
+            <div class="pv-row"><div class="pv-tile pv-glass"></div><div class="pv-tile pv-glass"></div><div class="pv-tile pv-glass"></div></div>
+            <div class="pv-card pv-glass"><b>Profil</b><p>Hesap: 2018 · 4 limited</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="js/settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -5,22 +5,29 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <div class="head">RBXstacked</div>
-  <div class="sub">Oyundaki arkadaşlar</div>
-  <div id="friends"><div class="muted">Yükleniyor...</div></div>
-  <div class="sub">Ayarlar</div>
-  <div id="list"></div>
-  <div class="rate-row">
-    <span>Robux → Nakit kuru</span>
-    <select id="rate">
-      <option value="499-500">$4.99 / 500</option>
-      <option value="999-1000">$9.99 / 1000</option>
-      <option value="1999-2000">$19.99 / 2000</option>
-      <option value="380-1000">DevEx ($3.80 / 1000)</option>
-    </select>
-  </div>
-  <div class="hint">Çoğu ayar anında uygulanır; uygulanmazsa sayfayı yenile</div>
+  <header class="top">
+    <div class="brand">
+      <img src="icon48.png" alt="">
+      <div><b>RBXstacked</b><small id="ver"></small></div>
+    </div>
+    <span><button id="openFeatures" class="link-btn">Özellikler</button>
+    <button id="openRoblox" class="link-btn">Roblox'u aç</button></span>
+  </header>
+  <nav class="tabs">
+    <button data-tab="friends">Arkadaşlar</button>
+    <button data-tab="time">Oynama süresi</button>
+    <button data-tab="wish">İstek listesi</button>
+    <button data-tab="settings">Ayarlar</button>
+  </nav>
+  <main>
+    <section id="friends" class="tab"></section>
+    <section id="time" class="tab"></section>
+    <section id="wish" class="tab"></section>
+    <section id="settings" class="tab"></section>
+  </main>
+  <footer>Roblox'ta <kbd>Ctrl</kbd>+<kbd>K</kbd> ile hızlı arama</footer>
   <script src="js/settings.js"></script>
+  <script src="js/common.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

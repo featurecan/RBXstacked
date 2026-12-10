@@ -1,4 +1,6 @@
-// Sag tik menusu: ID kopyala + server katilim (Roblox'un kendi launcher'i)
+// Arka plan: ID kopyala menusu, server katilim, Rolimons cache, oynama suresi, arkadas ve fiyat bildirimleri
+importScripts("js/settings.js");
+
 const PATTERNS = [
   /roblox\.com\/(?:catalog|bundles)\/(\d+)/,
   /roblox\.com\/games\/(\d+)/,
@@ -6,14 +8,21 @@ const PATTERNS = [
   /roblox\.com\/(?:communities|groups)\/(\d+)/,
 ];
 
-chrome.runtime.onInstalled.addListener(() => {
+const TICK_MIN = 0.5; // 30 sn
+const setup = () => chrome.alarms.create("rbxs-tick", { periodInMinutes: TICK_MIN });
+
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
   chrome.contextMenus.create({
     id: "rbxs-copyid",
     title: "ID'yi Kopyala",
     contexts: ["link"],
     targetUrlPatterns: ["*://*.roblox.com/*"],
   });
+  setup();
 });
+chrome.runtime.onStartup.addListener(setup);
+chrome.alarms.get("rbxs-tick", (a) => (!a || a.periodInMinutes !== TICK_MIN) && setup());
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== "rbxs-copyid" || !tab?.id) return;
@@ -29,8 +38,185 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   });
 });
 
-// Content script sayfanin window.Roblox nesnesine erisemez; MAIN dunyada cagiriyoruz
+// --- Roblox API ---
+let csrf = "";
+const rget = async (url) => {
+  const r = await fetch(url, { credentials: "include" });
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+};
+const rpost = async (url, body) => {
+  const go = () =>
+    fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json", "x-csrf-token": csrf },
+      body: JSON.stringify(body),
+    });
+  let r = await go();
+  if (r.status === 403 && r.headers.get("x-csrf-token")) {
+    csrf = r.headers.get("x-csrf-token");
+    r = await go();
+  }
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+};
+const settings = async () => ({ ...RBX_DEFAULTS, ...(await chrome.storage.sync.get(null)) });
+
+const myId = async () => {
+  const { me } = await chrome.storage.session.get("me");
+  if (me) return me;
+  const d = await rget("https://users.roblox.com/v1/users/authenticated").catch(() => null);
+  if (d?.id) await chrome.storage.session.set({ me: d.id });
+  return d?.id || null;
+};
+
+// --- Rolimons (30 dk cache) ---
+let roli = null;
+const rolimons = async () => {
+  const fresh = (c) => c && Date.now() - c.t < 30 * 60e3;
+  if (fresh(roli)) return roli.items;
+  const { roliCache } = await chrome.storage.local.get("roliCache");
+  if (fresh(roliCache)) return (roli = roliCache).items;
+  for (const url of ["https://api.rolimons.com/items/v1/itemdetails", "https://www.rolimons.com/itemapi/itemdetails"]) {
+    try {
+      const d = await (await fetch(url)).json();
+      if (d?.items) {
+        roli = { t: Date.now(), items: d.items };
+        await chrome.storage.local.set({ roliCache: roli });
+        return roli.items;
+      }
+    } catch {}
+  }
+  return roliCache?.items || null;
+};
+
+// --- Bildirimler: id icinde acilacak link tasinir ---
+const notify = (title, message, url) =>
+  chrome.notifications.create(`rbxs|${Date.now()}|${url || ""}`, { type: "basic", iconUrl: "icon128.png", title, message, priority: 1 });
+
+chrome.notifications.onClicked.addListener((id) => {
+  const url = id.split("|").slice(2).join("|");
+  if (url) chrome.tabs.create({ url });
+  chrome.notifications.clear(id);
+});
+
+const today = () => new Date().toLocaleDateString("sv"); // YYYY-MM-DD
+
+// Kendi presence'in oyundaysa o oyuna tick suresi kadar ekle
+const trackPlaytime = async () => {
+  const id = await myId();
+  if (!id) return;
+  const p = (await rpost("https://presence.roblox.com/v1/presence/users", { userIds: [id] })).userPresences?.[0];
+  if (p?.userPresenceType !== 2) return;
+  const key = p.universeId || p.rootPlaceId || p.lastLocation || "bilinmeyen";
+  const { playtime = {}, playDaily = {} } = await chrome.storage.local.get(["playtime", "playDaily"]);
+  const g = (playtime[key] ||= { minutes: 0 });
+  g.minutes += TICK_MIN;
+  g.name = p.lastLocation || g.name || "Bilinmeyen oyun";
+  g.placeId = p.rootPlaceId || p.placeId || g.placeId;
+  g.universeId = p.universeId || g.universeId;
+  g.last = Date.now();
+  const d = today();
+  playDaily[d] = (playDaily[d] || 0) + TICK_MIN;
+  for (const k of Object.keys(playDaily).sort().slice(0, -30)) delete playDaily[k];
+  await chrome.storage.local.set({ playtime, playDaily });
+};
+
+// Takip edilen arkadas oyuna girince / oyun degistirince bildir
+const checkFriends = async () => {
+  const { watchFriends = [] } = await chrome.storage.sync.get("watchFriends");
+  if (!watchFriends.length) return;
+  const pres = (await rpost("https://presence.roblox.com/v1/presence/users", { userIds: watchFriends.slice(0, 100) })).userPresences || [];
+  const { prevPresence = {} } = await chrome.storage.local.get("prevPresence");
+  const next = {};
+  const fire = [];
+  for (const p of pres) {
+    const key = p.userPresenceType === 2 ? "g" + (p.rootPlaceId || "") : String(p.userPresenceType);
+    next[p.userId] = key;
+    const prev = prevPresence[p.userId];
+    if (prev !== undefined && prev !== key && key.startsWith("g")) fire.push(p);
+  }
+  await chrome.storage.local.set({ prevPresence: next });
+  if (!fire.length) return;
+  const users = await rpost("https://users.roblox.com/v1/users", { userIds: fire.map((p) => p.userId) }).catch(() => ({ data: [] }));
+  const names = new Map((users.data || []).map((u) => [u.id, u.displayName || u.name]));
+  for (const p of fire) {
+    const page = p.rootPlaceId || p.placeId;
+    const url = page
+      ? `https://www.roblox.com/games/${page}${p.placeId && p.gameId ? `#rbxs-join=${p.placeId}:${p.gameId}` : ""}`
+      : `https://www.roblox.com/users/${p.userId}/profile`;
+    notify(`${names.get(p.userId) || "Arkadaşın"} oyuna girdi`, (p.lastLocation || "Bir oyun") + " · tıkla ve katıl", url);
+  }
+};
+
+// Istek listesi: fiyat dusunce, satisa cikinca veya hedef fiyata inince bildir
+const isLimited = (x) => (x.itemRestrictions || []).some((r) => /Limited|Collectible/.test(r));
+const checkPrices = async () => {
+  const { wishlist = {} } = await chrome.storage.local.get("wishlist");
+  const list = Object.values(wishlist);
+  if (!list.length) return;
+  const data = [];
+  for (let i = 0; i < list.length; i += 100) {
+    data.push(...((await rpost("https://catalog.roblox.com/v1/catalog/items/details", { items: list.slice(i, i + 100).map((w) => ({ itemType: w.type, id: w.id })) })).data || []));
+  }
+  for (const x of data) {
+    const w = wishlist[x.itemType + ":" + x.id];
+    if (!w) continue;
+    const price = isLimited(x) ? x.lowestPrice || 0 : x.price ?? 0;
+    const onSale = isLimited(x) ? price > 0 : x.priceStatus !== "Off Sale" && x.price != null;
+    const url = `https://www.roblox.com/${w.type === "Bundle" ? "bundles" : "catalog"}/${w.id}`;
+    if (onSale && !w.onSale) notify("Satışa çıktı", `${x.name}: ${price} R$`, url);
+    else if (onSale && w.target && price <= w.target && !(w.price <= w.target)) notify("Hedef fiyata indi", `${x.name}: ${price} R$ (hedef ${w.target})`, url);
+    else if (onSale && w.onSale && price < w.price) notify("Fiyat düştü", `${x.name}: ${w.price} → ${price} R$`, url);
+    Object.assign(w, { name: x.name, price, onSale, checked: Date.now() });
+  }
+  await chrome.storage.local.set({ wishlist });
+};
+
+chrome.alarms.onAlarm.addListener(async (a) => {
+  if (a.name !== "rbxs-tick") return;
+  const s = await settings();
+  const { tick = 0 } = await chrome.storage.session.get("tick");
+  await chrome.storage.session.set({ tick: tick + 1 });
+  await Promise.allSettled([
+    s.playtime && trackPlaytime(),
+    s.friendNotify && checkFriends(),
+    s.priceAlerts && tick % 10 === 0 && checkPrices(),
+  ]);
+});
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.type === "rbxs-rolimons") {
+    rolimons().then((items) => sendResponse({ items }), () => sendResponse({ items: null }));
+    return true;
+  }
+  // Popup'taki test: bildirim izni + arka planin Roblox oturumunu gorup gormedigi
+  if (msg.type === "rbxs-test") {
+    (async () => {
+      await chrome.storage.session.remove("me");
+      const id = await myId();
+      const { watchFriends = [] } = await chrome.storage.sync.get("watchFriends");
+      const msgText = id
+        ? `Arka plan hesabını görüyor (id ${id}). Takip edilen: ${watchFriends.length} kişi.`
+        : "Arka plan Roblox hesabını GÖREMİYOR. Brave'de roblox.com için çerez engelini kaldır.";
+      notify("RBXstacked bildirim testi", msgText, "");
+      sendResponse({ id, watch: watchFriends.length });
+    })();
+    return true;
+  }
+  if (msg.type === "rbxs-check-prices") {
+    checkPrices().then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+    return true;
+  }
+  // 3D avatar icin three.js'i sadece gereken sekmeye yukle (her sayfaya 650 KB yuklemeyelim)
+  if (msg.type === "rbxs-three" && sender.tab?.id) {
+    chrome.scripting
+      .executeScript({ target: { tabId: sender.tab.id, frameIds: [sender.frameId || 0] }, files: ["lib/three.min.js"] })
+      .then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+    return true;
+  }
+  // Content script sayfanin window.Roblox nesnesine erisemez; MAIN dunyada cagiriyoruz
   if (msg.type !== "rbxs-join" || !sender.tab?.id) return;
   chrome.scripting
     .executeScript({

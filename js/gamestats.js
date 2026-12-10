@@ -37,7 +37,7 @@
     const n = (x) => x.toLocaleString("tr-TR");
     const parts = [];
     const total = (votes?.upVotes || 0) + (votes?.downVotes || 0);
-    if (total) parts.push(`👍 %${((votes.upVotes * 100) / total).toFixed(1)} beğeni`);
+    if (total) parts.push(`%${((votes.upVotes * 100) / total).toFixed(1)} beğeni`);
     parts.push(`${n(game.visits)} ziyaret`, `${n(game.playing)} aktif`);
     if (game.updated) parts.push(`güncellendi ${rbxAgo(game.updated)}`);
 

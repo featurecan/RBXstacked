@@ -1,5 +1,5 @@
 // Paylasilan ayarlar: popup chrome.storage'a yazar, bridge.js localStorage'a kopyalar.
-// MAIN/ISOLATED tum scriptler buradan okur.
+// Content scriptler, popup ve background buradan okur.
 const RBX_DEFAULTS = {
   avatarStack: true,
   hideAds: true,
@@ -15,6 +15,29 @@ const RBX_DEFAULTS = {
   pagedServers: true,
   gameStats: true,
   profileInfo: true,
+  playtime: true,
+  priceAlerts: true,
+  friendNotify: true,
+  tradeValues: true,
+  itemPreview: true,
+  outfits: true,
+  quickSearch: true,
+  theme: "default", // default | amoled | glass
+  accent: "", // bos = Roblox mavisi
+  glassTint: "dark", // dark | light | custom
+  glassColor: "#7c3aed",
+  glassAlpha: 55, // cam opakligi %
+  glassBlur: 16, // px
+  bgMode: "none", // none | preset | custom
+  bgPreset: "purple",
+  bgType: "image", // custom icin: image | video
+  bgVersion: 0, // custom dosya her yuklendiginde degisir
+  bgDim: 35, // karartma %
+  bgBlur: 0, // px
+  petAvatar: false, // sayfada dolasanlar
+  petCat: false,
+  petBug: false,
+  petSize: 150, // 3D avatar boyu (px)
   cashRate: "499-500", // cent per robux paketi: 499 cent / 500 robux
 };
 
@@ -26,25 +49,13 @@ function rbxGetSettings() {
   }
 }
 
-// "3 gün önce" gibi goreli zaman
-function rbxAgo(iso) {
-  const s = (new Date(iso) - Date.now()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat("tr", { numeric: "auto" });
-  for (const [u, sec] of [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]]) {
-    if (Math.abs(s) >= sec) return rtf.format(Math.round(s / sec), u);
-  }
-  return "az önce";
-}
-
-// Sayfada tam olarak `text` yazan en buyuk fontlu elementi bulur (Roblox sinif adlarina baglanmamak icin)
-function rbxFindText(text, root = document.body) {
-  let best = null;
-  let size = 0;
-  for (const el of root.querySelectorAll("*")) {
-    if (el.textContent.trim() !== text || el.closest("nav, aside, #navigation, .rbx-left-col, [id^='rbxs-']")) continue;
-    if ([...el.children].some((c) => c.textContent.trim() === text)) continue;
-    const fs = parseFloat(getComputedStyle(el).fontSize) || 0;
-    if (fs > size) [best, size] = [el, fs];
-  }
-  return best;
-}
+// Hazir arka planlar (sadece CSS, telifli gorsel yok)
+const RBX_BG_PRESETS = {
+  purple: ["Mor gece", "radial-gradient(circle at 20% 20%,#6d28d9 0,transparent 45%),radial-gradient(circle at 80% 75%,#be185d 0,transparent 45%),#0f0a1f"],
+  ocean: ["Okyanus", "linear-gradient(160deg,#0f2027,#203a43 50%,#2c5364)"],
+  sunset: ["Gün batımı", "linear-gradient(160deg,#2b1055,#7c2a6b 45%,#d1495b 75%,#f6a04d)"],
+  aurora: ["Kutup ışığı", "radial-gradient(ellipse at 30% 10%,#0f9b8e 0,transparent 50%),radial-gradient(ellipse at 75% 35%,#2563eb 0,transparent 50%),radial-gradient(ellipse at 50% 95%,#7e22ce 0,transparent 55%),#060b16"],
+  forest: ["Orman", "linear-gradient(160deg,#0b1d13,#14532d 55%,#1f2d1a)"],
+  mono: ["Gri", "linear-gradient(160deg,#101010,#2a2a2a)"],
+  sky: ["Açık gökyüzü", "linear-gradient(160deg,#dbeafe,#e0e7ff 50%,#fce7f3)"],
+};

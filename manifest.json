@@ -1,15 +1,20 @@
 {
   "manifest_version": 3,
   "name": "RBXstacked",
-  "version": "1.4.0",
-  "description": "Roblox avatarında üst üste aksesuar takma + site iyileştirmeleri.",
+  "version": "1.9.1",
+  "description": "BTRoblox/RoPro alternatifi: sayfalı serverlar, profil istatistikleri, trade değerleri, fiyat alarmı, oynama süresi, kıyafetler, Ctrl+K.",
   "permissions": [
     "storage",
     "contextMenus",
-    "scripting"
+    "scripting",
+    "alarms",
+    "notifications",
+    "unlimitedStorage"
   ],
   "host_permissions": [
-    "*://*.roblox.com/*"
+    "*://*.roblox.com/*",
+    "https://api.rolimons.com/*",
+    "https://www.rolimons.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -34,7 +39,9 @@
       ],
       "js": [
         "js/settings.js",
+        "js/common.js",
         "js/bridge.js",
+        "js/theme.js",
         "js/ads.js",
         "js/sidebar.js",
         "js/robux.js",
@@ -45,7 +52,15 @@
         "js/badges.js",
         "js/serverlist.js",
         "js/gamestats.js",
-        "js/profile.js"
+        "js/profile.js",
+        "js/itempage.js",
+        "js/trade.js",
+        "js/preview.js",
+        "js/outfits.js",
+        "js/quick.js",
+        "js/sprites.js",
+        "js/pet3d.js",
+        "js/pets.js"
       ],
       "run_at": "document_start"
     },
@@ -63,5 +78,9 @@
       "world": "MAIN",
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  }
 }
