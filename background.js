@@ -92,8 +92,21 @@ const rolimons = async () => {
 };
 
 // --- Bildirimler: id icinde acilacak link tasinir ---
-const notify = (title, message, url) =>
+// Acik Roblox sekmelerine de haber ver: sayfadaki avatar konusma balonuyla soyler
+const notify = (title, message, url, kind = "info") => {
   chrome.notifications.create(`rbxs|${Date.now()}|${url || ""}`, { type: "basic", iconUrl: "icon128.png", title, message, priority: 1 });
+  chrome.tabs
+    .query({ url: "*://*.roblox.com/*" })
+    .then((tabs) => tabs.forEach((t) => chrome.tabs.sendMessage(t.id, { type: "rbxs-event", kind, title, message, url }).catch(() => {})))
+    .catch(() => {});
+};
+
+// Rozetler icin yerel sayaclar
+const bump = async (k) => {
+  const { achv = {} } = await chrome.storage.local.get("achv");
+  achv[k] = (achv[k] || 0) + 1;
+  await chrome.storage.local.set({ achv });
+};
 
 chrome.notifications.onClicked.addListener((id) => {
   const url = id.split("|").slice(2).join("|");
@@ -146,7 +159,7 @@ const checkFriends = async () => {
     const url = page
       ? `https://www.roblox.com/games/${page}${p.placeId && p.gameId ? `#rbxs-join=${p.placeId}:${p.gameId}` : ""}`
       : `https://www.roblox.com/users/${p.userId}/profile`;
-    notify(`${names.get(p.userId) || "Arkadaşın"} oyuna girdi`, (p.lastLocation || "Bir oyun") + " · tıkla ve katıl", url);
+    notify(`${names.get(p.userId) || "Arkadaşın"} oyuna girdi`, (p.lastLocation || "Bir oyun") + " · tıkla ve katıl", url, "friend");
   }
 };
 
@@ -166,9 +179,14 @@ const checkPrices = async () => {
     const price = isLimited(x) ? x.lowestPrice || 0 : x.price ?? 0;
     const onSale = isLimited(x) ? price > 0 : x.priceStatus !== "Off Sale" && x.price != null;
     const url = `https://www.roblox.com/${w.type === "Bundle" ? "bundles" : "catalog"}/${w.id}`;
-    if (onSale && !w.onSale) notify("Satışa çıktı", `${x.name}: ${price} R$`, url);
-    else if (onSale && w.target && price <= w.target && !(w.price <= w.target)) notify("Hedef fiyata indi", `${x.name}: ${price} R$ (hedef ${w.target})`, url);
-    else if (onSale && w.onSale && price < w.price) notify("Fiyat düştü", `${x.name}: ${w.price} → ${price} R$`, url);
+    let alert = null;
+    if (onSale && !w.onSale) alert = ["Satışa çıktı", `${x.name}: ${price} R$`];
+    else if (onSale && w.target && price <= w.target && !(w.price <= w.target)) alert = ["Hedef fiyata indi", `${x.name}: ${price} R$ (hedef ${w.target})`];
+    else if (onSale && w.onSale && price < w.price) alert = ["Fiyat düştü", `${x.name}: ${w.price} → ${price} R$`];
+    if (alert) {
+      notify(alert[0], alert[1], url, "price");
+      await bump("alerts");
+    }
     Object.assign(w, { name: x.name, price, onSale, checked: Date.now() });
   }
   await chrome.storage.local.set({ wishlist });

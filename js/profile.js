@@ -1,7 +1,7 @@
 // Profil sayfasinda isim altina istatistik kutusu ekler:
 // hesap yasi, eski isimler, durum, avatar degeri, limited RAP (tiklayinca liste), son rozet, gruplar, oyunlar, premium, bildirim
 (() => {
-  const getJson = (url) => rbxGet(url).catch(() => null);
+  const getJson = rbxGetCached;
   const postJson = (url, body) => rbxPost(url, body).catch(() => null);
   const gameUrl = (placeId) => placeId && `https://www.roblox.com/games/${placeId}`;
 
@@ -179,17 +179,7 @@
   };
 
   const limitedRap = async (id) => {
-    const list = [];
-    let cursor = "";
-    for (let i = 0; i < 10; i++) {
-      const d = await getJson(
-        `https://inventory.roblox.com/v1/users/${id}/assets/collectibles?limit=100&sortOrder=Asc${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`
-      );
-      if (!d) break; // envanter gizli veya hata
-      list.push(...(d.data || []));
-      cursor = d.nextPageCursor;
-      if (!cursor) break;
-    }
+    const list = await rbxCollectibles(id);
     if (!list.length) return null;
     const sum = list.reduce((s, x) => s + (x.recentAveragePrice || 0), 0);
     return { text: `Limited: ${list.length} adet · ${rbxNum(sum)} R$ RAP ›`, title: "Listeyi aç", onClick: () => openLimiteds(list) };

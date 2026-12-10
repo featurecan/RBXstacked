@@ -40,6 +40,15 @@
     for (const p of pets.values()) {
       if (!p || p.three) continue; // yukleniyor / 3D kendi dongusunde
       const { k } = p;
+      // kedi yerdeki avatarin pesinden gider, yanina gelince oturur
+      const av = k === KINDS.cat && rbxAvatar3D.feet();
+      if (av?.ground) {
+        const dx = av.x - (p.x + k.w / 2);
+        if (Math.abs(dx) > 150) {
+          p.dir = Math.sign(dx);
+          p.rest = 0;
+        } else if (Math.abs(dx) < 90 && p.rest <= 0) p.rest = 1200;
+      }
       if (p.rest > 0) p.rest -= dt;
       else {
         p.x += p.dir * k.speed * dt;
@@ -106,6 +115,32 @@
       last = 0;
       raf = requestAnimationFrame(step);
     }
+  };
+
+  // Avatar kediyi sevince: kedi ziplar, kalp cikar
+  globalThis.rbxCat = {
+    pos: () => {
+      const p = pets.get("cat");
+      return p ? p.x + p.k.w / 2 : null;
+    },
+    petted: () => {
+      const p = pets.get("cat");
+      if (!p) return;
+      p.jump ||= 0.001;
+      const h = document.createElement("span");
+      h.className = "rbxs-heart";
+      h.textContent = "♥";
+      h.style.left = p.x + p.k.w / 2 - 6 + "px";
+      h.style.bottom = "50px";
+      document.body.append(h);
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          h.style.transform = "translateY(-50px)";
+          h.style.opacity = "0";
+        })
+      );
+      setTimeout(() => h.remove(), 1000);
+    },
   };
 
   window.addEventListener("rbxs-settings", sync);

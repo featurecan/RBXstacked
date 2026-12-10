@@ -15,6 +15,7 @@ const RBX_DEFAULTS = {
   pagedServers: true,
   gameStats: true,
   profileInfo: true,
+  profileBadges: true,
   playtime: true,
   priceAlerts: true,
   friendNotify: true,

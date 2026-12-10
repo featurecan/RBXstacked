@@ -7,6 +7,36 @@ async function rbxGet(url) {
   return r.json();
 }
 
+// Ayni sayfada ayni GET iki kez atilmasin (profil istatistikleri ve rozetler ortak kullanir)
+const rbxReqCache = new Map();
+function rbxGetCached(url) {
+  if (!rbxReqCache.has(url)) rbxReqCache.set(url, rbxGet(url).catch(() => null));
+  return rbxReqCache.get(url);
+}
+
+// Kullanicinin limited'lari (envanter gizliyse bos liste)
+function rbxCollectibles(id) {
+  const key = "collectibles:" + id;
+  if (!rbxReqCache.has(key)) {
+    rbxReqCache.set(
+      key,
+      (async () => {
+        const list = [];
+        let cursor = "";
+        for (let i = 0; i < 10; i++) {
+          const d = await rbxGetCached(`https://inventory.roblox.com/v1/users/${id}/assets/collectibles?limit=100&sortOrder=Asc${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`);
+          if (!d) break;
+          list.push(...(d.data || []));
+          cursor = d.nextPageCursor;
+          if (!cursor) break;
+        }
+        return list;
+      })()
+    );
+  }
+  return rbxReqCache.get(key);
+}
+
 async function rbxPost(url, body) {
   if (!rbxCsrf && typeof document !== "undefined") rbxCsrf = document.querySelector("meta[name='csrf-token']")?.dataset.token || "";
   const go = () =>

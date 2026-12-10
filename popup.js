@@ -226,7 +226,7 @@ const loadWish = async () => {
 // --- Ayarlar ---
 const GROUPS = [
   ["Oyun ve server", { pagedServers: "Sayfalı server listesi", gameStats: "Oyun istatistikleri" }],
-  ["Profil ve sosyal", { profileInfo: "Profil istatistikleri", friendNotify: "Arkadaş oyuna girince bildirim", playtime: "Oynama süresi takibi" }],
+  ["Profil ve sosyal", { profileInfo: "Profil istatistikleri", profileBadges: "Profil rozetleri", friendNotify: "Arkadaş oyuna girince bildirim", playtime: "Oynama süresi takibi" }],
   ["Market ve trade", {
     tradeValues: "Trade değerleri (Rolimons)",
     priceAlerts: "İstek listesi + fiyat alarmı",

@@ -242,6 +242,18 @@ const rbxAvatar3D = (() => {
       T.legL[0] = T.legR[0] = -1.3 * a;
       T.armL[0] = T.armR[0] = -1.1 * a;
     }],
+    yawn: ["Esne", 2.6, (t, T, u) => {
+      const a = Math.sin(Math.PI * Math.min(1, u * 1.1));
+      T.armL[2] = 2.6 * a;
+      T.armR[2] = -2.6 * a;
+      T.head[0] = -0.45 * a;
+      T.body[0] = -0.15 * a;
+    }],
+  };
+
+  const night = () => {
+    const h = new Date().getHours();
+    return h >= 23 || h < 6;
   };
 
   const CSS = `
@@ -255,7 +267,14 @@ const rbxAvatar3D = (() => {
     #rbxs-pet-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:7px 10px;border-radius:5px;cursor:pointer;font:inherit}
     #rbxs-pet-menu button:hover{background:#393b3d}
     #rbxs-pet-menu hr{border:0;border-top:1px solid #393b3d;margin:4px 2px}
-    #rbxs-pet-menu .off{color:#ff8a8a}`;
+    #rbxs-pet-menu .off{color:#ff8a8a}
+    #rbxs-pet3d .bubble{position:absolute;left:0;bottom:0;max-width:230px;background:#fff;color:#141518;border-radius:12px;padding:8px 22px 8px 12px;font:13px/1.35 "Builder Sans",Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:auto;display:none;width:max-content}
+    #rbxs-pet3d .bubble.on{display:block}
+    #rbxs-pet3d .bubble b{display:block;font-weight:700;margin-bottom:2px}
+    #rbxs-pet3d .bubble a{display:inline-block;margin-top:6px;background:#335fff;color:#fff;border-radius:6px;padding:3px 12px;font-weight:600;text-decoration:none}
+    #rbxs-pet3d .bubble .x{position:absolute;top:3px;right:8px;cursor:pointer;color:#888;font-size:15px}
+    #rbxs-pet3d .bubble:after{content:"";position:absolute;left:var(--tail,50%);bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+    .rbxs-heart{position:fixed;z-index:99991;color:#ff5c8a;font:700 18px Arial,sans-serif;pointer-events:none;transition:transform .9s ease-out,opacity .9s ease-out}`;
 
   const build = (model, size) => {
     const { meta, obj, mtl } = model;
@@ -345,7 +364,7 @@ const rbxAvatar3D = (() => {
         }
       }
     }
-    return { renderer, scene, camera, manager, spin, root, baseY, bones, P, s, W, Hc, m, H, U, sitDrop: Math.max(0, R.hipH - R.legDepth / 2) };
+    return { renderer, scene, camera, manager, spin, root, baseY, bones, P, s, W, Hc, m, H, U, sitDrop: Math.max(0, R.hipH - R.legDepth / 2), hipPx: R.hipH * s };
   };
 
   const run = (B, my) => {
@@ -364,7 +383,9 @@ const rbxAvatar3D = (() => {
     const zz = document.createElement("span");
     zz.className = "z";
     zz.textContent = "z Z";
-    box.append(canvas, zz);
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    box.append(canvas, zz, bubble);
     const shadow = document.createElement("div");
     shadow.id = "rbxs-pet3d-shadow";
     document.body.append(shadow, box);
@@ -373,7 +394,7 @@ const rbxAvatar3D = (() => {
     setTimeout(show, 4000);
 
     const saved = +sessionStorage.getItem("rbxs-pet3d-x");
-    const st = { x: Number.isFinite(saved) && saved > 0 ? saved : rand(0, Math.max(0, innerWidth - W)), y: 0, vx: 0, vy: 0, dir: 1, mode: "idle", t0: 0, until: 0, emote: null, tumble: 0, swing: 0, dvx: 0, plat: null, relX: 0, surf: innerHeight, ignore: null, ignoreUntil: 0, edgeTurn: true, pending: null };
+    const st = { x: Number.isFinite(saved) && saved > 0 ? saved : rand(0, Math.max(0, innerWidth - W)), y: 0, vx: 0, vy: 0, dir: 1, mode: "idle", t0: 0, until: 0, emote: null, tumble: 0, swing: 0, dvx: 0, plat: null, relX: 0, surf: innerHeight, yOff: 0, ignore: null, ignoreUntil: 0, edgeTurn: true, pending: null };
     const cur = { rootY: 0 };
     const mouse = { x: -1e4, y: -1e4, t: 0 };
     let last = 0;
@@ -414,6 +435,29 @@ const rbxAvatar3D = (() => {
       zz.classList.toggle("on", mode === "sleep");
     };
     const doEmote = (k) => setMode("emote", EMOTES[k][1] * 1000, k);
+
+    // --- Konusma balonu ---
+    let bubbleUntil = 0;
+    const say = (title, text = "", url = "", ms = 8000) => {
+      const x = document.createElement("span");
+      x.className = "x";
+      x.textContent = "×";
+      x.onclick = () => (bubbleUntil = 0);
+      bubble.replaceChildren(x);
+      if (title) {
+        const b = document.createElement("b");
+        b.textContent = title;
+        bubble.append(b);
+      }
+      if (text) bubble.append(text);
+      if (url) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.textContent = url.includes("#rbxs-join=") || url.includes("/games/") ? "Katıl" : "Aç";
+        bubble.append(document.createElement("br"), a);
+      }
+      bubbleUntil = now + ms;
+    };
     const leavePlat = (ignoreMs) => {
       st.ignore = st.plat;
       st.ignoreUntil = now + (ignoreMs || 0);
@@ -427,31 +471,53 @@ const rbxAvatar3D = (() => {
       setMode("crouch", 200);
     };
     const jump = () => launch(0, 0.95 * Math.sqrt(P / 150));
-    // Ulasilabilir bir zemine cik: yuksekse dibine yuruyup tirman, alcaksa zipla
+    // Ekran Y'si "top" olan bir yuzeyde x = tx noktasina inecek sekilde zipla (yukari ya da asagi)
+    const jumpTo = (top, tx) => {
+      const dy = feetY() - top;
+      const h = Math.max(dy, 0) + 50;
+      const vy = Math.sqrt(2 * G * h);
+      const T = vy / G + Math.sqrt((2 * (h - dy)) / G);
+      launch(clamp((tx - feetX()) / T, -1.5, 1.5), vy, st.plat ? 500 : 0);
+    };
+    // Kartin dibine yuruyup tirman; yurunebilecek aralik kartla kesismiyorsa false
+    const climbTo = (p, tx) => {
+      const sr = st.plat?.getBoundingClientRect();
+      const a = Math.max(p.r.left + 25, sr ? sr.left + 8 : W / 2);
+      const b = Math.min(p.r.right - 25, sr ? sr.right - 8 : innerWidth - W / 2);
+      if (a > b || p.r.top > feetY() - 30 || p.r.top <= Hc) return false;
+      Object.assign(st, { target: p.el, tRel: clamp(tx, a, b) - p.r.left, edgeTurn: true });
+      setMode("toClimb", 9000);
+      return true;
+    };
+    // Ulasilabilir bir zemine cik: yuksekse tirman, alcaksa zipla
     const climb = (force) => {
       const f = feetY();
       const x = feetX();
       const opts = platforms().filter((p) => p.el !== st.plat && p.r.width >= 90 && p.r.top > Hc && p.r.top < f - 30 && f - p.r.top < innerHeight * 0.75 && Math.abs(p.r.left + p.r.width / 2 - x) < 700);
       if (!opts.length) return false;
       const p = opts[Math.floor(Math.random() * opts.length)];
-      if (force || f - p.r.top > P * 0.9 || Math.random() < 0.3) {
-        // yurunebilecek aralik ile kartin araligi kesisiyorsa oraya git
-        const sr = st.plat?.getBoundingClientRect();
-        const a = Math.max(p.r.left + 25, sr ? sr.left + 8 : W / 2);
-        const b = Math.min(p.r.right - 25, sr ? sr.right - 8 : innerWidth - W / 2);
-        if (a <= b) {
-          const tx = clamp(x + (Math.random() - 0.5) * 80, a, b);
-          Object.assign(st, { target: p.el, tRel: tx - p.r.left, edgeTurn: true });
-          setMode("toClimb", 9000);
-          return true;
-        }
-      }
-      const tx = p.r.left + 30 + Math.random() * Math.max(0, p.r.width - 60);
-      const h = f - p.r.top + 50;
-      const vy = Math.sqrt(2 * G * h);
-      const T = vy / G + Math.sqrt((2 * 50) / G);
-      launch(clamp((tx - x) / T, -1.5, 1.5), vy);
+      if ((force || f - p.r.top > P * 0.9 || Math.random() < 0.3) && climbTo(p, x + (Math.random() - 0.5) * 80)) return true;
+      jumpTo(p.r.top, p.r.left + 30 + Math.random() * Math.max(0, p.r.width - 60));
       return true;
+    };
+    // Cift tiklanan yere git: kartsa tirman/zipla, bos yerse kos
+    const goTo = (cx, cy) => {
+      if (["air", "drag", "crouch", "climb", "mantle"].includes(st.mode)) return;
+      const hit = platforms()
+        .filter((p) => cx >= p.r.left && cx <= p.r.right && cy >= p.r.top && cy <= p.r.bottom)
+        .sort((a, b) => a.r.width * a.r.height - b.r.width * b.r.height)[0];
+      if (hit && hit.el !== st.plat) {
+        if (!climbTo(hit, cx)) jumpTo(hit.r.top, clamp(cx, hit.r.left + 20, hit.r.right - 20));
+        return;
+      }
+      if (st.plat && !hit) {
+        const r = st.plat.getBoundingClientRect();
+        if (cx < r.left || cx > r.right) return jumpTo(innerHeight - m, cx); // karttan yere
+      }
+      const r = st.plat?.getBoundingClientRect();
+      st.gx = r ? clamp(cx, r.left + 8, r.right - 8) : clamp(cx, W / 2, innerWidth - W / 2);
+      st.edgeTurn = true;
+      setMode("goto", 10000);
     };
     // Bulundugu zeminden en yakin kenara atla
     const hopDown = () => {
@@ -464,8 +530,22 @@ const rbxAvatar3D = (() => {
     const room = () => (st.plat ? st.plat.getBoundingClientRect().width - 12 : innerWidth);
 
     const next = () => {
-      if (st.mode === "sit" && Math.random() < 0.35) return setMode("sleep", rand(8000, 15000));
-      const r = Math.random();
+      const late = night();
+      if (st.mode === "sit" && Math.random() < (late ? 0.75 : 0.35)) {
+        if (late && !sessionStorage.getItem("rbxs-pet3d-gn")) {
+          sessionStorage.setItem("rbxs-pet3d-gn", "1");
+          say("", "Uykum geldi... iyi geceler!", "", 5000);
+        }
+        return setMode("sleep", rand(8000, 15000) * (late ? 2 : 1));
+      }
+      if (late && Math.random() < 0.15) return doEmote("yawn");
+      // kedi yakindaysa sev
+      const cat = globalThis.rbxCat?.pos();
+      if (cat != null && !st.plat && st.y <= 1 && Math.abs(cat - feetX()) < 130 && Math.random() < 0.35) {
+        Object.assign(st, { catDir: Math.sign(cat - feetX()) || 1, petted: false });
+        return setMode("petCat", 2600);
+      }
+      const r = Math.random() * (late ? 0.7 : 1) + (late ? 0.3 : 0); // gece daha az hareket
       if (r < 0.15 && climb()) return;
       if (st.plat && r < 0.3 && hopDown()) return;
       const maxX = Math.max(0, innerWidth - W);
@@ -478,7 +558,7 @@ const rbxAvatar3D = (() => {
       else if (r < 0.84) {
         const keys = Object.keys(EMOTES);
         doEmote(keys[Math.floor(Math.random() * keys.length)]);
-      } else if (r < 0.93 || !wide) setMode("sit", rand(5000, 9000));
+      } else if (r < 0.93 || !wide) setMode(st.plat && Math.random() < 0.6 ? "edgeSit" : "sit", rand(5000, 9000));
       else {
         st.dir = st.plat ? (Math.random() < 0.5 ? 1 : -1) : st.x < maxX / 2 ? 1 : -1;
         st.edgeTurn = true;
@@ -489,8 +569,14 @@ const rbxAvatar3D = (() => {
     const update = (dt) => {
       const maxX = Math.max(0, innerWidth - W);
       const maxY = Math.max(0, innerHeight - Hc);
-      const walking = st.mode === "walk" || st.mode === "run" || st.mode === "toClimb";
-      const speed = (st.mode === "run" ? 0.16 : 0.055) * (P / 150);
+      const walking = ["walk", "run", "toClimb", "goto"].includes(st.mode);
+      const speed = (st.mode === "run" || st.mode === "goto" ? 0.16 : 0.055) * (P / 150);
+      // kenarda otururken govde kartin kenarina iner (bacaklar onden sarkar)
+      st.yOff = st.plat ? st.yOff + ((st.mode === "edgeSit" ? B.hipPx * 0.92 : 0) - st.yOff) * Math.min(1, dt / 120) : 0;
+      if (st.mode === "petCat" && !st.petted && now - st.t0 > 900) {
+        st.petted = true;
+        globalThis.rbxCat?.petted();
+      }
 
       if (st.mode === "crouch" && now > st.until) {
         const p = st.pending;
@@ -510,6 +596,12 @@ const rbxAvatar3D = (() => {
             setMode("climb", 1e9);
           } else st.dir = Math.sign(dx);
         }
+      }
+
+      if (st.mode === "goto") {
+        const dx = st.gx - feetX();
+        if (Math.abs(dx) < 6) doEmote("wave");
+        else st.dir = Math.sign(dx);
       }
 
       if (st.mode === "climb" || st.mode === "mantle") {
@@ -604,7 +696,7 @@ const rbxAvatar3D = (() => {
           }
           if (st.plat) {
             st.x = r.left + st.relX;
-            st.y = innerHeight - r.top - m;
+            st.y = innerHeight - r.top - m - st.yOff;
             st.surf = r.top;
           }
         }
@@ -651,8 +743,9 @@ const rbxAvatar3D = (() => {
         }
         case "walk":
         case "toClimb":
+        case "goto":
         case "run": {
-          const runs = st.mode === "run";
+          const runs = st.mode === "run" || st.mode === "goto";
           const p = t * (runs ? 13 : 7.5);
           const s = Math.sin(p);
           const A = runs ? 1 : 0.55;
@@ -663,6 +756,25 @@ const rbxAvatar3D = (() => {
           T.legR[0] = s * A;
           T.rootY = Math.abs(Math.cos(p)) * (runs ? 0.18 : 0.08) * U;
           T.body[0] = runs ? 0.25 : 0.05;
+          break;
+        }
+        case "edgeSit": {
+          // kartin kenarinda oturur, bacaklar sallanir
+          T.legL[0] = -0.3 + Math.sin(t * 2.6) * 0.3;
+          T.legR[0] = -0.3 - Math.sin(t * 2.6 + 0.7) * 0.3;
+          T.armL[2] = 0.25;
+          T.armR[2] = -0.25;
+          lookable = true;
+          break;
+        }
+        case "petCat": {
+          const a = Math.sin(Math.PI * clamp((tau / 2.6) * 1.25, 0, 1));
+          T.yaw = st.catDir * 1.2;
+          T.body[0] = 0.8 * a;
+          T.head[0] = 0.25 * a;
+          T.armR[0] = (-0.9 + Math.sin(t * 9) * 0.2) * a;
+          T.armL[0] = (-0.9 + Math.sin(t * 9 + 1) * 0.2) * a;
+          T.rootY = -0.2 * U * a;
           break;
         }
         case "idle":
@@ -750,6 +862,17 @@ const rbxAvatar3D = (() => {
       shadow.style.bottom = innerHeight - st.surf - 4 + "px";
       shadow.style.transform = `translateX(${st.x + W / 2 - sw / 2}px)`;
       shadow.style.opacity = String(1 - Math.min(0.8, above / 500));
+      const talking = bubbleUntil > now;
+      bubble.classList.toggle("on", talking);
+      if (talking) {
+        const bw = bubble.offsetWidth;
+        const bh = bubble.offsetHeight;
+        const left = clamp(st.x + W / 2 - bw / 2, 8, innerWidth - bw - 8) - st.x;
+        const low = ["sit", "sleep", "edgeSit", "petCat"].includes(st.mode);
+        bubble.style.left = left + "px";
+        bubble.style.setProperty("--tail", clamp(W / 2 - left, 14, bw - 14) + "px");
+        bubble.style.bottom = Math.max(0, Math.min(m + P * (low ? 0.75 : 1.02) + 10, innerHeight - st.y - bh - 8)) + "px";
+      }
       zz.style.left = W * 0.6 + "px";
       zz.style.top = Hc - m - P + B.sitDrop * B.s - 6 + "px";
       raf = requestAnimationFrame(frame);
@@ -853,6 +976,7 @@ const rbxAvatar3D = (() => {
         setMode("run", 2500);
       });
       add("Otur", () => setMode("sit", 9000));
+      if (st.plat) add("Kenarda otur", () => setMode("edgeSit", 12000));
       add("Uyu", () => setMode("sleep", 15000));
       menu.append(document.createElement("hr"));
       add("Kapat", () => chrome.storage.sync.set({ petAvatar: false }), "off");
@@ -864,11 +988,30 @@ const rbxAvatar3D = (() => {
 
     const savePos = () => sessionStorage.setItem("rbxs-pet3d-x", String(Math.round(st.x)));
     addEventListener("pagehide", savePos);
+    // cift tiklanan bos yere gelsin (yazi secimi / link / form degilse)
+    const onDbl = (e) => {
+      if (e.target.closest?.("a,button,input,textarea,select,[contenteditable],[id^='rbxs-']") || String(getSelection()).trim()) return;
+      goTo(e.clientX, e.clientY);
+    };
+    addEventListener("dblclick", onDbl, true);
+
     setMode("idle", 1500);
     raf = requestAnimationFrame(frame);
+    if (!sessionStorage.getItem("rbxs-pet3d-hi")) {
+      sessionStorage.setItem("rbxs-pet3d-hi", "1");
+      setTimeout(() => my === session && say(night() ? "İyi geceler!" : "Selam!", night() ? "Geç oldu, biraz uykum var." : "Beni sürükleyebilir, sağ tıklayıp emote seçebilir, boş bir yere çift tıklayıp çağırabilirsin.", "", 7000), 2500);
+    }
 
     return {
       size: P,
+      // arkadas oyuna girdi / fiyat alarmi: balonla soyle, emote yap
+      event({ kind, title, message, url }) {
+        say(title, message, url, 9000);
+        if (["air", "drag", "crouch", "climb", "mantle"].includes(st.mode)) return;
+        if (kind === "friend") doEmote("wave");
+        else if (kind === "price") doEmote("cheer");
+      },
+      feet: () => ({ x: st.x + W / 2, ground: !st.plat && st.y <= 1 && !["air", "drag", "climb", "mantle", "crouch"].includes(st.mode) }),
       stop() {
         savePos();
         cancelAnimationFrame(raf);
@@ -876,6 +1019,7 @@ const rbxAvatar3D = (() => {
         removeEventListener("pointerdown", onOutside, true);
         removeEventListener("keydown", onKey, true);
         removeEventListener("pagehide", savePos);
+        removeEventListener("dblclick", onDbl, true);
         closeMenu();
         box.remove();
         shadow.remove();
@@ -926,5 +1070,9 @@ const rbxAvatar3D = (() => {
     }
   });
 
-  return { start, stop };
+  chrome.runtime.onMessage.addListener((msg) => {
+    if (msg?.type === "rbxs-event") pet?.event(msg);
+  });
+
+  return { start, stop, feet: () => pet?.feet() || null };
 })();
