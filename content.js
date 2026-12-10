@@ -39,6 +39,16 @@
     return null;
   };
 
+  // Sadece aksesuarlar ust uste takilir (sapka, sac, yuz/boyun/omuz/on/arka/bel, katmanli kiyafet, kas/kirpik).
+  // Animasyon, emote, kiyafet, vucut parcasi gibi tek slotlu turler Roblox'un kendi tiklamasina birakilir;
+  // yoksa ayni slota ikinci item eklenir, Roblox onu takmaz.
+  const STACKABLE = new Set([8, 41, 42, 43, 44, 45, 46, 47, 64, 65, 66, 67, 68, 69, 70, 71, 72, 76, 77]);
+  const types = new Map(); // assetId -> Promise<assetTypeId | null>
+  const typeOf = (id) => {
+    if (!types.has(id)) types.set(id, api(`https://economy.roblox.com/v2/assets/${id}/details`).then((d) => d.AssetTypeId ?? null, () => null));
+    return types.get(id);
+  };
+
   const api = async (url, method = "GET", body) => {
     const send = () =>
       fetch(url, {
@@ -70,7 +80,10 @@
       (e) => /redraw/i.test(e.textContent.trim())
     );
     redraw?.click();
-    return added;
+    // Roblox gercekten takti mi? Isareti tahmine gore degil sonuca gore koy
+    const now = (await api(`https://avatar.roblox.com/v1/users/${userId}/currently-wearing`)).assetIds.map(String).includes(assetId);
+    if (added && !now) toast("Roblox bu item'ı takmadı (sınır ya da uyumsuz tür)");
+    return now;
   };
 
   const toast = (msg) => {
@@ -108,9 +121,14 @@
       e.stopImmediatePropagation();
       if (busy) return;
       busy = true;
-      const card = cardOf(e.target);
-      toggleAsset(id)
-        .then((added) => markCard(card, added))
+      const target = e.target;
+      const card = cardOf(target);
+      typeOf(id)
+        .then(async (type) => {
+          // tek slotlu tur: tiklamayi Roblox'a geri ver (isTrusted=false oldugu icin bu dinleyici tekrar yakalamaz)
+          if (type != null && !STACKABLE.has(type)) return void target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+          markCard(card, await toggleAsset(id));
+        })
         .catch((err) => toast(err.message))
         .finally(() => (busy = false));
     },

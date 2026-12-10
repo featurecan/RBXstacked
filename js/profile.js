@@ -111,29 +111,7 @@
   const avatarValue = async (id) => {
     const ids = (await getJson(`https://avatar.roblox.com/v1/users/${id}/currently-wearing`))?.assetIds || [];
     if (!ids.length) return null;
-    let total = 0;
-    let offsale = 0;
-    const loose = []; // fiyati olmayanlar: genelde bundle parcasi
-    for (const a of await rbxCatalogDetails(ids.map((x) => ({ itemType: "Asset", id: x })))) {
-      const price = rbxPriceOf(a);
-      if (price > 0) total += price;
-      else if (a.price === undefined) loose.push(a.id);
-      else if (a.priceStatus === "Off Sale") offsale++;
-    }
-    const bundles = new Set();
-    const covered = new Set();
-    for (const assetId of loose.slice(0, 12)) {
-      if (covered.has(assetId)) continue;
-      const b = (await getJson(`https://catalog.roblox.com/v1/assets/${assetId}/bundles?limit=10`))?.data?.[0];
-      if (!b) continue;
-      for (const it of b.items || []) covered.add(it.id);
-      bundles.add(b.id);
-    }
-    for (const b of await rbxCatalogDetails([...bundles].map((x) => ({ itemType: "Bundle", id: x })))) {
-      const price = rbxPriceOf(b);
-      if (price > 0) total += price;
-      else if (b.priceStatus === "Off Sale") offsale++;
-    }
+    const { total, offsale } = await rbxOutfitCost(ids);
     return `Avatar: ${rbxNum(total)} R$${offsale ? ` (+${offsale} satışta değil)` : ""}`;
   };
 
@@ -207,7 +185,7 @@
   };
 
   const premium = async (id) =>
-    (await getJson(`https://premiumfeatures.roblox.com/v1/users/${id}/validate-membership`)) === true ? "Premium" : null;
+    (await getJson(`https://premiumfeatures.roblox.com/v1/users/${id}/validate-membership`)) === true ? "Plus / Premium" : null;
 
   // Bu kisi oyuna girince bildirim (kendi profilinde gosterme)
   const watch = async (id) => {

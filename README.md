@@ -34,7 +34,7 @@ Güncellemek için yeni sürümü aynı klasöre çıkarıp eklentiler sayfasın
 ![Rozetler](docs/badges.png)
 
 - Her profilde rozetler. Seviyeler: Bronz, Gümüş, Altın, Elmas.
-  - Herkes için: Kıdemli (hesap yaşı), Koleksiyoncu (limited değeri), Rozet avcısı, Yapımcı (oyun ziyareti), Grup lideri, Ünlü (takipçi), Sosyal (arkadaş), Premium, Doğrulanmış.
+  - Herkes için: Kıdemli (hesap yaşı), Koleksiyoncu (limited değeri), Rozet avcısı, Yapımcı (oyun ziyareti), Grup lideri, Ünlü (takipçi), Sosyal (arkadaş), Abone (Roblox Plus / Premium), Doğrulanmış.
   - Kendi profilinde ayrıca: Oyuncu (oynama saati), Kaşif (farklı oyun), İstikrarlı (üst üste gün), Fırsatçı (yakalanan fiyat alarmı).
 - Rozet listesinde kilitli rozetler ve bir sonraki seviyeye ilerleme çubuğu
 - Profil istatistikleri: hesap yaşı, durum, avatar değeri, limited sayısı ve RAP, grup ve oyun sayısı, kimlerle oynadığı
@@ -79,6 +79,11 @@ Roblox'un herhangi bir sayfasında **Ctrl+K** ile oyun, kullanıcı ve sayfa ara
 ### Avatar ve arayüz
 
 - Avatar stacking: aksesuarları üst üste giyme
+- Avatar editöründe karakterin altında araç paneli:
+  - Giyilenler: üstündeki her item fiyatıyla, kombinin toplam Robux değeri, tıklayıp çıkarma
+  - Boyut: boy, genişlik, kafa, oran ve vücut tipi kaydırıcıları
+  - İnce ayar: her aksesuarın yerini, açısını ve boyutunu değiştirme
+  - Ten rengi: paletin dışında istediğin renk, vücudun her parçası ayrı
 - Sınırsız kıyafet kaydetme, giyme ve JSON olarak paylaşma
 - Reklamları gizleme, sol menüyü hep açık tutma, chat'i küçültme
 - Tam Robux sayısı, kompakt rozet istatistikleri, hızlı kullanıcı arama

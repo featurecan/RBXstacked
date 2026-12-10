@@ -84,7 +84,8 @@
     } },
     { name: "Ünlü", icon: "star", steps: [100, 1000, 10000, 100000], unit: (v) => `${rbxShort(v)} takipçi`, val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/followers/count`))?.count ?? null },
     { name: "Sosyal", icon: "people", steps: [25, 50, 100, 200], unit: (v) => `${v} arkadaş`, val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/friends/count`))?.count ?? null },
-    { name: "Premium", icon: "spark", special: ["Özel", "#8b5cf6", "#5631b8"], desc: "Roblox Premium üyesi", val: async (id) => ((await rbxGetCached(`https://premiumfeatures.roblox.com/v1/users/${id}/validate-membership`)) === true ? 1 : 0) },
+    // Roblox Premium 30.04.2026'da yerini Roblox Plus'a birakti; eski Premium aboneleri de sayilir
+    { name: "Abone", icon: "spark", special: ["Özel", "#8b5cf6", "#5631b8"], desc: "Roblox Plus ya da Premium üyesi", val: async (id) => ((await rbxGetCached(`https://premiumfeatures.roblox.com/v1/users/${id}/validate-membership`)) === true ? 1 : 0) },
     { name: "Doğrulanmış", icon: "check", special: ["Özel", "#335fff", "#1f3fb5"], desc: "Roblox doğrulanmış hesap rozeti var", val: async (id) => ((await user(id))?.hasVerifiedBadge ? 1 : 0) },
     // sadece kendi profilinde: eklentinin kurulumdan beri tuttugu veriler
     { own: true, name: "Oyuncu", icon: "pad", steps: [10, 50, 200, 1000], unit: (v) => `${Math.floor(v)} saat oynadı (eklentiyle)`, val: async () => {

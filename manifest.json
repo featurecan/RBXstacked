@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RBXstacked",
-  "version": "1.10.0",
+  "version": "1.11.0",
   "description": "BTRoblox/RoPro alternatifi: sayfalı serverlar, profil istatistikleri, trade değerleri, fiyat alarmı, oynama süresi, kıyafetler, Ctrl+K.",
   "permissions": [
     "storage",
@@ -58,6 +58,7 @@
         "js/trade.js",
         "js/preview.js",
         "js/outfits.js",
+        "js/avatartools.js",
         "js/quick.js",
         "js/sprites.js",
         "js/pet3d.js",

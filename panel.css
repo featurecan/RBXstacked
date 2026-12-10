@@ -2,7 +2,8 @@
   margin-left: 8px;
   cursor: pointer;
 }
-.rbxplus-stack-on {
+.rbxplus-stack-on,
+a.text-link.rbxplus-stack-on {
   color: #00b06f !important;
   font-weight: 700;
 }

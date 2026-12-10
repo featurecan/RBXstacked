@@ -235,7 +235,7 @@ const GROUPS = [
     itemInfo: "Item satış/tarih bilgisi",
     robuxCash: "Robux → nakit göster",
   }],
-  ["Avatar", { avatarStack: "Avatar stacking", outfits: "Sınırsız kıyafet kaydetme" }],
+  ["Avatar", { avatarStack: "Avatar stacking", outfits: "Sınırsız kıyafet kaydetme", avatarTools: "Avatar editörü araçları" }],
   ["Arayüz", {
     quickSearch: "Ctrl+K hızlı arama",
     hideAds: "Reklamları gizle",

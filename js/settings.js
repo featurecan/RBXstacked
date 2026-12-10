@@ -22,6 +22,7 @@ const RBX_DEFAULTS = {
   tradeValues: true,
   itemPreview: true,
   outfits: true,
+  avatarTools: true,
   quickSearch: true,
   theme: "default", // default | amoled | glass
   accent: "", // bos = Roblox mavisi

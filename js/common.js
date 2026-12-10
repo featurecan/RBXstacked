@@ -100,6 +100,44 @@ async function rbxCatalogDetails(items) {
   return out;
 }
 
+// Kombinin Robux degeri. Fiyati olmayan item genelde bir paketin parcasidir, o zaman paketin fiyati sayilir.
+// prices: assetId -> fiyat | "bundle" | "offsale"
+async function rbxOutfitCost(ids) {
+  const prices = new Map();
+  let total = 0;
+  let offsale = 0;
+  const loose = [];
+  for (const a of await rbxCatalogDetails(ids.map((x) => ({ itemType: "Asset", id: x })))) {
+    const price = rbxPriceOf(a);
+    if (price > 0) {
+      total += price;
+      prices.set(a.id, price);
+    } else if (a.price === undefined) loose.push(a.id);
+    else if (a.priceStatus === "Off Sale") {
+      offsale++;
+      prices.set(a.id, "offsale");
+    } else prices.set(a.id, 0);
+  }
+  const bundles = new Set();
+  const covered = new Set();
+  for (const assetId of loose.slice(0, 12)) {
+    if (covered.has(assetId)) continue;
+    const b = (await rbxGetCached(`https://catalog.roblox.com/v1/assets/${assetId}/bundles?limit=10`))?.data?.[0];
+    if (!b) continue;
+    for (const it of b.items || []) {
+      covered.add(it.id);
+      if (loose.includes(it.id)) prices.set(it.id, "bundle");
+    }
+    bundles.add(b.id);
+  }
+  for (const b of await rbxCatalogDetails([...bundles].map((x) => ({ itemType: "Bundle", id: x })))) {
+    const price = rbxPriceOf(b);
+    if (price > 0) total += price;
+    else if (b.priceStatus === "Off Sale") offsale++;
+  }
+  return { total, offsale, prices };
+}
+
 // type: Asset | Bundle | User (kafa) | Avatar (tam boy) | Game(universe)
 async function rbxThumbs(type, ids, size = "150x150") {
   const path = { Asset: "assets?assetIds", Bundle: "bundles/thumbnails?bundleIds", User: "users/avatar-headshot?userIds", Avatar: "users/avatar?userIds", Game: "games/icons?universeIds" }[type];
