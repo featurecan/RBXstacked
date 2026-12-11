@@ -8,6 +8,8 @@ const RBX_DEFAULTS = {
   fastSearch: true,
   sidebarOpen: false,
   robuxCash: false,
+  cashCurrency: "USD", // nakit gosterilecek para birimi
+  cashFx: 1, // 1 USD = cashFx birim (gunluk guncellenir)
   showOwned: true,
   itemInfo: true,
   minimizeChat: false,
@@ -19,6 +21,8 @@ const RBX_DEFAULTS = {
   playtime: true,
   priceAlerts: true,
   friendNotify: true,
+  notifyAllFriends: false, // takip edilenler yerine tum arkadaslar (ilk 200)
+  updateCheck: true, // GitHub'da yeni surum var mi
   tradeValues: true,
   tradeNotify: true, // yeni gelen trade teklifi
   tradeGuard: true, // degeri dusuk trade gonderirken/kabul ederken uyar

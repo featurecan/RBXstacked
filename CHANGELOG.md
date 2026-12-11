@@ -1,0 +1,42 @@
+# Değişiklikler
+
+## 1.13.0
+- İstek listesi cihazlar arası senkron (Chrome hesabı üzerinden)
+- Arkadaş bildirimi için "tüm arkadaşlar" seçeneği (ilk 200)
+- Kıyafet paylaşımı link ile: link açılınca kıyafet kayıtlara eklenir
+- Robux → nakit çevirisinde para birimi seçimi (TRY, EUR, GBP...), günlük kur
+- Yeni sürüm kontrolü: GitHub'da yeni sürüm varsa popup'ta gösterilir
+- Testler (`npm test`), sözdizimi kontrolü (`npm run check`), paketleme (`npm run pack`)
+- CHANGELOG, gizlilik politikası, issue şablonları
+
+## 1.12.0
+- Roblox istek sınırında (429) tekrar deneme, hata ayıklama modu, sayfa yapısı değişince uyarı
+- Arkadaş kontrol aralığı ayarı, istek sınırında arka plan duraklaması, senkron kota uyarısı
+- 3D avatar modeli tarayıcı önbelleğinde, uyurken düşük kare hızı, "hareketi azalt" desteği
+- Cam temada daha hafif tarama, buton yazısı okunurluk düzeltmesi
+- Trade: taraf tespiti, projected/hyped uyarıları, zararlı trade onayı, yeni teklif bildirimi
+- Limited önizlemesinde fiyat grafiği, Ctrl+K'da limited araması
+- Profilde ortak arkadaşlar ve Rolimons toplam değer
+- Oyun sayfasında canlı beğeni sayacı, ping/FPS sıralaması 500 server üzerinden
+- Tema paylaşma kodu, ayarları dışa/içe aktarma, varsayılana döndürme
+
+## 1.11.0
+- Avatar editörü paneli: giyilenler ve kombin maliyeti, boyutlar, aksesuar ince ayarı, ten rengi
+- Stacking sadece aksesuarlarda; animasyon gibi tek slotlu türler Roblox'a bırakılır
+- Abone rozeti (Roblox Plus / Premium)
+
+## 1.10.0
+- Avatar konuşma balonuyla haber verir, çift tıkla çağırma, kenarda oturma, gece modu
+- Kedi avatarı takip eder
+- Profil rozetleri (bronz, gümüş, altın, elmas)
+
+## 1.9.1
+- Görünüm sayfası: cam tema, AMOLED, hazır ve kendi arka planın, vurgu rengi
+- 3D avatar, birlikte oynayan arkadaşlar, oynama süresi, istek listesi ve fiyat alarmı
+- Trade değerleri, item önizleme, kıyafetlerim, Ctrl+K hızlı arama
+
+## 1.4.0
+- Server paneli yeniden yazıldı, profil ve oyun istatistikleri, oyundaki arkadaşlar
+
+## 1.0.0
+- İlk sürüm: avatar stacking

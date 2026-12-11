@@ -53,11 +53,11 @@
 ## 5. Kullanıcı deneyimi
 
 - [x] Ayarları dışa ve içe aktarma, "tüm ayarları varsayılana döndür"
-- [ ] İstek listesi cihazlar arası senkron (`storage.sync`, kota sınırı içinde)
-- [ ] Arkadaş bildirimi için "tüm arkadaşlar" seçeneği (istek sınırı gözetilerek)
-- [ ] Kıyafet paylaşımı: JSON yerine link (`#rbxs-outfit=...`, eklentisi olan açınca içe aktarılır)
-- [ ] Robux-nakit çevirisinde para birimi seçimi (TL, EUR...). Kur için harici API gerekirse izin eklenmeli.
-- [ ] Yeni sürüm bildirimi: GitHub Releases'tan son sürüme bakıp popup'ta "güncelleme var" göstermek (`api.github.com` izni gerekir)
+- [x] İstek listesi cihazlar arası senkron (`storage.sync`, kota sınırı içinde)
+- [x] Arkadaş bildirimi için "tüm arkadaşlar" seçeneği (istek sınırı gözetilerek)
+- [x] Kıyafet paylaşımı: JSON yerine link (`#rbxs-outfit=...`, eklentisi olan açınca içe aktarılır)
+- [x] Robux-nakit çevirisinde para birimi seçimi (TL, EUR...). Kur için harici API gerekirse izin eklenmeli.
+- [x] Yeni sürüm bildirimi: GitHub'daki manifest sürümüne bakılıyor (izin gerekmedi, CORS açık)
 - [ ] Avatar editörü paneli: kaydettikten sonra sayfayı yenilemek yerine Roblox editörünün durumunu tazelemenin yolu araştırılmalı
 
 ## 6. Dil
@@ -68,10 +68,11 @@
 
 ## 7. Proje hijyeni
 
-- [ ] Saf fonksiyonlar için testler (`node:test`): rozet seviyesi, fiyat hesabı, seri gün sayımı, 3D rig sınıflandırıcı
-- [ ] `package.json` ve paketleme betiği: sürüm artırma, `node --check`, zip/rar üretimi tek komutla
-- [ ] CHANGELOG.md (git geçmişinden başlatılabilir)
-- [ ] GitHub issue şablonları (hata bildirimi, özellik isteği)
-- [ ] Gizlilik politikası sayfası (`PRIVACY.md`, GitHub Pages'te yayınlanabilir). Metin yazılabilir, hukuki kontrol TODO-2'de.
+- [x] Saf fonksiyonlar için testler (`node:test`): Rolimons değeri, fiyat, kombin maliyeti, önbellek, 429
+- [ ] Rozet seviyesi, seri gün sayımı ve 3D rig sınıflandırıcı testleri (IIFE içinde, önce dışarı açılmalı)
+- [x] `package.json` ve paketleme betiği: sürüm artırma, `node --check`, zip/rar üretimi tek komutla
+- [x] CHANGELOG.md (git geçmişinden başlatılabilir)
+- [x] GitHub issue şablonları (hata bildirimi, özellik isteği)
+- [x] Gizlilik politikası sayfası (`PRIVACY.md`, GitHub Pages'te yayınlanabilir). Metin yazılabilir, hukuki kontrol TODO-2'de.
 - [ ] Web Store ekran görüntüleri (1280x800) ve tanıtım görseli (440x280): README görüntülerindeki yöntemle üretilebilir
 - [ ] Firefox uyumu: MV3 farkları (`world: "MAIN"`, arka plan betiği, `browser.*`) incelenmeli

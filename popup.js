@@ -22,6 +22,13 @@ const showTab = (name) => {
   if (!loaded[name]) (loaded[name] = true), TABS[name]();
 };
 $("#ver").textContent = "v" + chrome.runtime.getManifest().version;
+chrome.storage.local.get("latestVersion", ({ latestVersion }) => {
+  if (!latestVersion) return;
+  const up = el("button", "link-btn", `Yeni sürüm: v${latestVersion}`);
+  up.style.color = "#3fc679";
+  up.onclick = () => openTab("https://github.com/featurecan/RBXstacked");
+  $("#ver").after(up);
+});
 $("#openRoblox").onclick = () => openTab("https://www.roblox.com/home");
 $("#openFeatures").onclick = () => openTab(chrome.runtime.getURL("welcome.html"));
 for (const b of document.querySelectorAll(".tabs button")) b.onclick = () => showTab(b.dataset.tab);
@@ -226,7 +233,7 @@ const loadWish = async () => {
 // --- Ayarlar ---
 const GROUPS = [
   ["Oyun ve server", { pagedServers: "Sayfalı server listesi", gameStats: "Oyun istatistikleri" }],
-  ["Profil ve sosyal", { profileInfo: "Profil istatistikleri", profileBadges: "Profil rozetleri", friendNotify: "Arkadaş oyuna girince bildirim", playtime: "Oynama süresi takibi" }],
+  ["Profil ve sosyal", { profileInfo: "Profil istatistikleri", profileBadges: "Profil rozetleri", friendNotify: "Arkadaş oyuna girince bildirim", notifyAllFriends: "Tüm arkadaşlar için (ilk 200)", playtime: "Oynama süresi takibi" }],
   ["Market ve trade", {
     tradeValues: "Trade değerleri (Rolimons)",
     tradeNotify: "Yeni trade teklifi bildirimi",
@@ -248,6 +255,7 @@ const GROUPS = [
     fastSearch: "Hızlı kullanıcı arama",
     copyId: "Sağ tık: ID kopyala",
     debugMode: "Hata ayıklama modu",
+    updateCheck: "Yeni sürüm kontrolü (GitHub)",
   }],
 ];
 
@@ -289,6 +297,28 @@ const loadSettings = async () => {
         if (!rate.value) rate.value = RBX_DEFAULTS.cashRate;
         rate.onchange = () => set("cashRate", rate.value);
         r.insertBefore(rate, t);
+        const cur = el("select");
+        for (const c of ["USD", "TRY", "EUR", "GBP", "AZN", "BRL", "RUB", "PLN"]) {
+          const o = el("option", null, c);
+          o.value = c;
+          cur.append(o);
+        }
+        cur.value = s.cashCurrency || "USD";
+        cur.title = "Para birimi. Kur günlük güncellenir (Rates By Exchange Rate API)";
+        cur.onchange = async () => {
+          if (cur.value === "USD") return chrome.storage.sync.set({ cashCurrency: "USD", cashFx: 1 });
+          try {
+            const d = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
+            const fx = d?.rates?.[cur.value];
+            if (!fx) throw new Error("kur yok");
+            await chrome.storage.sync.set({ cashCurrency: cur.value, cashFx: fx });
+            await chrome.storage.local.set({ fxAt: Date.now() });
+          } catch (e) {
+            alert("Kur alınamadı: " + e.message);
+            cur.value = s.cashCurrency || "USD";
+          }
+        };
+        r.insertBefore(cur, t);
       }
       if (key === "friendNotify") {
         const iv = el("select");

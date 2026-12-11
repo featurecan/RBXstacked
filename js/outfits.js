@@ -1,4 +1,4 @@
-// Avatar sayfasi: sinirsiz kiyafet kaydet / giy / paylas (JSON)
+// Avatar sayfasi: sinirsiz kiyafet kaydet / giy / paylas (link ya da JSON)
 (() => {
   const AV = "https://avatar.roblox.com";
   const getOutfits = async () => (await chrome.storage.local.get("outfits")).outfits || [];
@@ -20,6 +20,26 @@
     if (av.bodyColor3s) await rbxPost(`${AV}/v2/avatar/set-body-colors`, av.bodyColor3s).catch(() => {});
     const r = await rbxPost(`${AV}/v2/avatar/set-wearing-assets`, { assets: av.assets || [] });
     return (r.invalidAssetIds || r.invalidAssets || []).length;
+  };
+
+  // Paylasim linki: /my/avatar#rbxs-outfit=<base64url json>. Eklentisi olan acinca kayitlara eklenir.
+  const HASH = "#rbxs-outfit=";
+  const toLink = (o) => {
+    const b = btoa(unescape(encodeURIComponent(JSON.stringify({ name: o.name, avatar: o.avatar }))));
+    return "https://www.roblox.com/my/avatar" + HASH + b.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  };
+  const parseCode = (raw) => {
+    raw = raw.trim();
+    const i = raw.indexOf(HASH);
+    if (i < 0) return JSON.parse(raw);
+    const b = raw.slice(i + HASH.length).replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(decodeURIComponent(escape(atob(b))));
+  };
+  const addShared = async (o) => {
+    if (!Array.isArray(o.avatar?.assets)) throw new Error("geçersiz kod");
+    const list = await getOutfits();
+    list.unshift({ name: String(o.name || "İçe aktarılan").slice(0, 40), created: Date.now(), thumb: null, avatar: o.avatar });
+    await setOutfits(list.slice(0, 300));
   };
 
   const open = async () => {
@@ -52,14 +72,10 @@
       importBtn.onclick = () => {
         const box = document.createElement("div");
         box.className = "rbxs-row";
-        box.innerHTML = `<textarea rows="3" placeholder="Paylaşılan kıyafet kodunu buraya yapıştır"></textarea><button class="rbxs-btn">Ekle</button>`;
+        box.innerHTML = `<textarea rows="3" placeholder="Paylaşılan kıyafet linkini ya da kodunu buraya yapıştır"></textarea><button class="rbxs-btn">Ekle</button>`;
         box.lastChild.onclick = async () => {
           try {
-            const o = JSON.parse(box.firstChild.value);
-            if (!Array.isArray(o.avatar?.assets)) throw new Error("geçersiz kod");
-            const list = await getOutfits();
-            list.unshift({ name: String(o.name || "İçe aktarılan").slice(0, 40), created: Date.now(), thumb: null, avatar: o.avatar });
-            await setOutfits(list);
+            await addShared(parseCode(box.firstChild.value));
             draw();
           } catch (e) {
             rbxToast("Olmadı: " + e.message);
@@ -105,7 +121,7 @@
             w.textContent = "Giy";
           }
         });
-        btn("Paylaş", "ghost", () => navigator.clipboard.writeText(JSON.stringify({ name: o.name, avatar: o.avatar })).then(() => rbxToast("Kıyafet kodu kopyalandı, arkadaşına at")), "Paylaşım kodunu kopyala");
+        btn("Paylaş", "ghost", () => navigator.clipboard.writeText(toLink(o)).then(() => rbxToast("Kıyafet linki kopyalandı, arkadaşına at")), "Paylaşım linkini kopyala");
         btn("✕", "ghost", async () => {
           const list = await getOutfits();
           list.splice(i, 1);
@@ -117,6 +133,25 @@
     };
     draw();
   };
+
+  // Paylasilan link ile gelindiyse: onaylatip kayitlara ekle
+  // Roblox editoru hash'i degistirebilir: betik yuklenirken yakala
+  const sharedHash = location.hash.startsWith(HASH) ? location.hash : "";
+  if (sharedHash) history.replaceState(null, "", location.pathname + location.search);
+  const fromHash = async () => {
+    if (!sharedHash || !rbxGetSettings().outfits) return;
+    const raw = sharedHash;
+    try {
+      const o = parseCode(raw);
+      if (!confirm(`"${String(o.name || "Kıyafet").slice(0, 40)}" kıyafeti kayıtlarına eklensin mi? (${o.avatar?.assets?.length || 0} item)`)) return;
+      await addShared(o);
+      rbxToast("Kıyafet eklendi. Kıyafetlerim'den giyebilirsin.");
+      open();
+    } catch (e) {
+      rbxToast("Kıyafet linki okunamadı: " + e.message);
+    }
+  };
+  if (/^\/my\/avatar/.test(location.pathname)) setTimeout(fromHash, 1500);
 
   const run = () => {
     const btn = document.getElementById("rbxs-outfit-btn");

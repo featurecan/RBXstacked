@@ -20,6 +20,8 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
     targetUrlPatterns: ["*://*.roblox.com/*"],
   });
   setup();
+  wishInit().catch(() => {});
+  checkUpdate().catch(() => {});
 });
 chrome.runtime.onStartup.addListener(setup);
 chrome.alarms.get("rbxs-tick", (a) => (!a || a.periodInMinutes !== TICK_MIN) && setup());
@@ -137,10 +139,23 @@ const trackPlaytime = async () => {
 };
 
 // Takip edilen arkadas oyuna girince / oyun degistirince bildir
-const checkFriends = async () => {
+// Tum arkadaslar secenegi: liste 30 dk saklanir, en fazla 200 kisi (istek siniri)
+const allFriends = async () => {
+  const { friendList } = await chrome.storage.session.get("friendList");
+  if (friendList && Date.now() - friendList.t < 30 * 60e3) return friendList.ids;
+  const id = await myId();
+  if (!id) return [];
+  const ids = ((await rget(`https://friends.roblox.com/v1/users/${id}/friends`)).data || []).map((x) => x.id).slice(0, 200);
+  await chrome.storage.session.set({ friendList: { t: Date.now(), ids } });
+  return ids;
+};
+
+const checkFriends = async (all) => {
   const { watchFriends = [] } = await chrome.storage.sync.get("watchFriends");
-  if (!watchFriends.length) return;
-  const pres = (await rpost("https://presence.roblox.com/v1/presence/users", { userIds: watchFriends.slice(0, 100) })).userPresences || [];
+  const ids = all ? [...new Set([...watchFriends, ...(await allFriends())])].slice(0, 200) : watchFriends.slice(0, 100);
+  if (!ids.length) return;
+  const pres = [];
+  for (let i = 0; i < ids.length; i += 100) pres.push(...((await rpost("https://presence.roblox.com/v1/presence/users", { userIds: ids.slice(i, i + 100) })).userPresences || []));
   const { prevPresence = {} } = await chrome.storage.local.get("prevPresence");
   const next = {};
   const fire = [];
@@ -161,6 +176,67 @@ const checkFriends = async () => {
       : `https://www.roblox.com/users/${p.userId}/profile`;
     notify(`${names.get(p.userId) || "Arkadaşın"} oyuna girdi`, (p.lastLocation || "Bir oyun") + " · tıkla ve katıl", url, "friend");
   }
+};
+
+// Robux -> nakit icin doviz kuru (exchangerate-api.com, ucretsiz, anahtarsiz). Sadece USD kurlari cekilir.
+const refreshFx = async (s) => {
+  if (!s.cashCurrency || s.cashCurrency === "USD") return;
+  const { fxAt = 0 } = await chrome.storage.local.get("fxAt");
+  if (Date.now() - fxAt < 12 * 3600e3) return;
+  const d = await (await fetch("https://open.er-api.com/v6/latest/USD")).json();
+  const rate = d?.rates?.[s.cashCurrency];
+  if (rate) await chrome.storage.sync.set({ cashFx: rate });
+  await chrome.storage.local.set({ fxAt: Date.now() });
+};
+
+// GitHub'daki manifest surumu buradakinden yeniyse popup'ta goster
+const REPO = "featurecan/RBXstacked";
+const newer = (a, b) => {
+  const x = a.split(".").map(Number);
+  const y = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+};
+const checkUpdate = async () => {
+  const m = await (await fetch(`https://raw.githubusercontent.com/${REPO}/master/manifest.json`, { cache: "no-store" })).json();
+  const mine = chrome.runtime.getManifest().version;
+  await chrome.storage.local.set({ latestVersion: m?.version && newer(m.version, mine) ? m.version : null });
+};
+
+// Istek listesi cihazlar arasi: sync'te sadece [tur, id, hedef] tutulur (kota), fiyat bilgisi her cihazda yerel
+const wishCompact = (wishlist) => Object.values(wishlist).slice(0, 200).map((w) => [w.type, w.id, w.target || 0]);
+let wishSyncing = false;
+chrome.storage.onChanged.addListener(async (ch, area) => {
+  if (wishSyncing || !((area === "local" && ch.wishlist) || (area === "sync" && ch.wishSync))) return;
+  wishSyncing = true;
+  try {
+    if (area === "local" && ch.wishlist) {
+      const next = wishCompact(ch.wishlist.newValue || {});
+      const { wishSync } = await chrome.storage.sync.get("wishSync");
+      if (JSON.stringify(next) !== JSON.stringify(wishSync)) await chrome.storage.sync.set({ wishSync: next });
+    } else if (area === "sync" && ch.wishSync) {
+      const list = ch.wishSync.newValue || [];
+      const { wishlist = {} } = await chrome.storage.local.get("wishlist");
+      const keep = {};
+      for (const [type, id, target] of list) {
+        const k = type + ":" + id;
+        keep[k] = { ...(wishlist[k] || { type, id, name: "Yükleniyor", price: 0, onSale: false, added: Date.now() }), target };
+      }
+      if (JSON.stringify(keep) !== JSON.stringify(wishlist)) await chrome.storage.local.set({ wishlist: keep });
+    }
+  } catch {}
+  wishSyncing = false;
+});
+// Ilk kurulumda: sync'te liste varsa onu al, yoksa yereli yukle
+const wishInit = async () => {
+  const [{ wishSync }, { wishlist = {} }] = await Promise.all([chrome.storage.sync.get("wishSync"), chrome.storage.local.get("wishlist")]);
+  if (wishSync?.length) {
+    for (const [type, id, target] of wishSync) {
+      const k = type + ":" + id;
+      wishlist[k] = { ...(wishlist[k] || { type, id, name: "Yükleniyor", price: 0, onSale: false, added: Date.now() }), target };
+    }
+    await chrome.storage.local.set({ wishlist });
+  } else if (Object.keys(wishlist).length) await chrome.storage.sync.set({ wishSync: wishCompact(wishlist) });
 };
 
 // Yeni gelen trade teklifi: bekleyen sayisi artinca bildir
@@ -211,7 +287,9 @@ chrome.alarms.onAlarm.addListener(async (a) => {
   const friendsNow = s.friendNotify && tick % Math.max(1, Math.round((s.friendInterval || 30) / 30)) === 0;
   const res = await Promise.allSettled([
     s.playtime && trackPlaytime(),
-    friendsNow && checkFriends(),
+    friendsNow && checkFriends(s.notifyAllFriends),
+    s.robuxCash && tick % 120 === 0 && refreshFx(s),
+    s.updateCheck && tick % 720 === 0 && checkUpdate(),
     s.priceAlerts && tick % 10 === 0 && checkPrices(),
     s.tradeNotify && tick % 4 === 0 && checkTrades(),
   ]);

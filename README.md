@@ -98,8 +98,19 @@ Hangi arkadaşının hangi oyunda olduğu (tek tıkla yanına katıl), oynama s�
 ## Gizlilik
 
 - RBXstacked'in kendi sunucusu yok. Ayarların ve oynama süresi, istek listesi gibi veriler sadece tarayıcında saklanır.
-- Eklenti yalnızca Roblox'a (`roblox.com` ve Roblox'un resim sunucuları) ve trade değerleri için Rolimons'a (`rolimons.com`) istek atar.
+- Eklenti yalnızca Roblox'a (`roblox.com` ve Roblox'un resim sunucuları) ve trade değerleri için Rolimons'a (`rolimons.com`) istek atar. USD dışında para birimi seçersen kur için `open.er-api.com`a, yeni sürüm kontrolü için GitHub'a bağlanır; bunlara hiçbir kişisel bilgi gitmez.
 - Şifren ya da Roblox oturum bilgilerin başka hiçbir yere gönderilmez.
+- Ayrıntılar: [PRIVACY.md](PRIVACY.md)
+
+## Geliştirme
+
+```
+npm run check    # tüm betiklerin sözdizimi
+npm test         # testler
+npm run pack -- 1.14.0   # sürümü artır, kontrol et, RAR üret
+```
+
+Değişiklik geçmişi: [CHANGELOG.md](CHANGELOG.md)
 
 ## Notlar
 
