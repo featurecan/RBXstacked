@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.13.1
+- Yeni sürüm bildirimi denemesi
+
 ## 1.13.0
 - İstek listesi cihazlar arası senkron (Chrome hesabı üzerinden)
 - Arkadaş bildirimi için "tüm arkadaşlar" seçeneği (ilk 200)

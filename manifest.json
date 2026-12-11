@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "RBXstacked",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "Roblox için sayfalı server listesi, profil rozetleri ve istatistikleri, trade değerleri, fiyat alarmı, cam tema, 3D avatar ve Ctrl+K arama.",
   "permissions": [
     "storage",
