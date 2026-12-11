@@ -24,6 +24,25 @@ const rbxAvatar3D = (() => {
     return !!r?.ok && typeof THREE !== "undefined";
   };
 
+  // rbxcdn adresleri icerik hash'i: degismez, kalici onbellege alinabilir. Avatar degisince eskiler silinir.
+  const cdnFetch = async (url, fresh) => {
+    try {
+      const c = await caches.open("rbxs-3d");
+      if (fresh) for (const k of await c.keys()) await c.delete(k);
+      let r = await c.match(url);
+      if (!r) {
+        r = await fetch(url);
+        if (r.ok) await c.put(url, r.clone());
+      }
+      return r;
+    } catch {
+      return fetch(url);
+    }
+  };
+
+  // Isletim sisteminde "hareketi azalt" aciksa sadece durur, oturur, uyur
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
   const fetchModel = async () => {
     if (cache) return cache;
     const me = await rbxMyId();
@@ -31,8 +50,10 @@ const rbxAvatar3D = (() => {
     for (let i = 0; i < 8; i++) {
       const t = await rbxGet(`https://thumbnails.roblox.com/v1/users/avatar-3d?userId=${me}`).catch(() => null);
       if (t?.state === "Completed" && t.imageUrl) {
-        const meta = await (await fetch(t.imageUrl)).json();
-        const [obj, mtl] = await Promise.all([meta.obj, meta.mtl].map(async (h) => (await fetch(cdn(h))).text()));
+        const fresh = localStorage.getItem("rbxs-3d-model") !== t.imageUrl;
+        const meta = await (await cdnFetch(t.imageUrl, fresh)).json();
+        const [obj, mtl] = await Promise.all([meta.obj, meta.mtl].map(async (h) => (await cdnFetch(cdn(h))).text()));
+        localStorage.setItem("rbxs-3d-model", t.imageUrl);
         return (cache = { meta, obj, mtl });
       }
       if (t?.state === "Blocked" || t?.state === "Error") return null;
@@ -530,6 +551,7 @@ const rbxAvatar3D = (() => {
     const room = () => (st.plat ? st.plat.getBoundingClientRect().width - 12 : innerWidth);
 
     const next = () => {
+      if (calm()) return setMode(["idle", "sit", "sleep"][Math.floor(Math.random() * 3)], rand(6000, 12000));
       const late = night();
       if (st.mode === "sit" && Math.random() < (late ? 0.75 : 0.35)) {
         if (late && !sessionStorage.getItem("rbxs-pet3d-gn")) {
@@ -847,8 +869,16 @@ const rbxAvatar3D = (() => {
       root.position.y = baseY + cur.rootY;
     };
 
+    let drawn = 0;
     const frame = (t) => {
       if (my !== session) return;
+      // uyurken / otururken daha az ciz (pil): 20 ve 30 fps
+      const slow = bubbleUntil <= t && !st.plat ? { sleep: 50, sit: 33, idle: 33 }[st.mode] : 0;
+      if (slow && t - drawn < slow) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      drawn = t;
       now = t;
       const dt = Math.min(50, t - (last || t));
       last = t;
@@ -1010,6 +1040,7 @@ const rbxAvatar3D = (() => {
         if (["air", "drag", "crouch", "climb", "mantle"].includes(st.mode)) return;
         if (kind === "friend") doEmote("wave");
         else if (kind === "price") doEmote("cheer");
+        else if (kind === "trade") doEmote("clap");
       },
       feet: () => ({ x: st.x + W / 2, ground: !st.plat && st.y <= 1 && !["air", "drag", "climb", "mantle", "crouch"].includes(st.mode) }),
       stop() {

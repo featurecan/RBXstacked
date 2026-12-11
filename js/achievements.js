@@ -45,7 +45,7 @@
     let n = 0;
     let cursor = "";
     for (let i = 0; i < 10; i++) {
-      const d = await rbxGetCached(`https://badges.roblox.com/v1/users/${id}/badges?limit=100&sortOrder=Desc${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`);
+      const d = await rbxGetCached(`https://badges.roblox.com/v1/users/${id}/badges?limit=100&sortOrder=Desc${cursor ? "&cursor=" + encodeURIComponent(cursor) : ""}`, 5 * 60e3);
       if (!d) return i ? n : null;
       n += d.data?.length || 0;
       cursor = d.nextPageCursor;
@@ -66,7 +66,7 @@
     return n;
   };
 
-  const user = (id) => rbxGetCached(`https://users.roblox.com/v1/users/${id}`);
+  const user = (id) => rbxGetCached(`https://users.roblox.com/v1/users/${id}`, 5 * 60e3);
   const DEFS = [
     { name: "Kıdemli", icon: "clock", steps: [1, 3, 5, 10], unit: (v) => `${Math.floor(v)} yıllık hesap`, val: async (id) => {
       const u = await user(id);
@@ -75,17 +75,17 @@
     { name: "Koleksiyoncu", icon: "gem", steps: [1000, 10000, 100000, 1000000], unit: (v) => `${rbxShort(v)} R$ limited değeri (RAP)`, val: async (id) => (await rbxCollectibles(id)).reduce((s, x) => s + (x.recentAveragePrice || 0), 0) },
     { name: "Rozet avcısı", icon: "medal", steps: [100, 300, 600, 1000], unit: (v) => `${v >= 1000 ? "1000+" : v} oyun rozeti`, val: badgeCount },
     { name: "Yapımcı", icon: "hammer", steps: [1000, 100000, 1000000, 100000000], unit: (v) => `oyunlarında ${rbxShort(v)} ziyaret`, val: async (id) => {
-      const d = (await rbxGetCached(`https://games.roblox.com/v2/users/${id}/games?accessFilter=Public&limit=50`))?.data;
+      const d = (await rbxGetCached(`https://games.roblox.com/v2/users/${id}/games?accessFilter=Public&limit=50`, 5 * 60e3))?.data;
       return d ? d.reduce((s, g) => s + (g.placeVisits || 0), 0) : null;
     } },
     { name: "Grup lideri", icon: "crown", steps: [10, 1000, 10000, 100000], unit: (v) => `${rbxShort(v)} üyeli grubun sahibi`, val: async (id) => {
-      const d = (await rbxGetCached(`https://groups.roblox.com/v1/users/${id}/groups/roles`))?.data;
+      const d = (await rbxGetCached(`https://groups.roblox.com/v1/users/${id}/groups/roles`, 5 * 60e3))?.data;
       return d ? Math.max(0, ...d.filter((g) => g.group?.owner?.userId === +id).map((g) => g.group.memberCount || 0)) : null;
     } },
-    { name: "Ünlü", icon: "star", steps: [100, 1000, 10000, 100000], unit: (v) => `${rbxShort(v)} takipçi`, val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/followers/count`))?.count ?? null },
-    { name: "Sosyal", icon: "people", steps: [25, 50, 100, 200], unit: (v) => `${v} arkadaş`, val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/friends/count`))?.count ?? null },
+    { name: "Ünlü", icon: "star", steps: [100, 1000, 10000, 100000], unit: (v) => `${rbxShort(v)} takipçi`, val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/followers/count`, 5 * 60e3))?.count ?? null },
+    { name: "Sosyal", icon: "people", steps: [25, 50, 100, 200], unit: (v) => `${v} arkadaş`, val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/friends/count`, 5 * 60e3))?.count ?? null },
     // Roblox Premium 30.04.2026'da yerini Roblox Plus'a birakti; eski Premium aboneleri de sayilir
-    { name: "Abone", icon: "spark", special: ["Özel", "#8b5cf6", "#5631b8"], desc: "Roblox Plus ya da Premium üyesi", val: async (id) => ((await rbxGetCached(`https://premiumfeatures.roblox.com/v1/users/${id}/validate-membership`)) === true ? 1 : 0) },
+    { name: "Abone", icon: "spark", special: ["Özel", "#8b5cf6", "#5631b8"], desc: "Roblox Plus ya da Premium üyesi", val: async (id) => ((await rbxGetCached(`https://premiumfeatures.roblox.com/v1/users/${id}/validate-membership`, 5 * 60e3)) === true ? 1 : 0) },
     { name: "Doğrulanmış", icon: "check", special: ["Özel", "#335fff", "#1f3fb5"], desc: "Roblox doğrulanmış hesap rozeti var", val: async (id) => ((await user(id))?.hasVerifiedBadge ? 1 : 0) },
     // sadece kendi profilinde: eklentinin kurulumdan beri tuttugu veriler
     { own: true, name: "Oyuncu", icon: "pad", steps: [10, 50, 200, 1000], unit: (v) => `${Math.floor(v)} saat oynadı (eklentiyle)`, val: async () => {
@@ -133,7 +133,7 @@
       const sub = document.createElement("span");
       t.append(b, sub);
       if (d.special) sub.textContent = tier >= 0 ? d.desc : `Yok · ${d.desc}`;
-      else if (v == null) sub.textContent = "Bilgi alınamadı (gizli olabilir)";
+      else if (v == null) sub.textContent = "Bilgi alınamadı (gizli ya da giriş yapılmamış)";
       else {
         const next = d.steps[tier + 1];
         sub.textContent = next == null ? `${d.unit(v)} · en üst seviye` : `${d.unit(v)} · sonraki ${TIERS[tier + 1][0]}: ${d.unit(next)}`;

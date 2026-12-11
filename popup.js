@@ -229,6 +229,8 @@ const GROUPS = [
   ["Profil ve sosyal", { profileInfo: "Profil istatistikleri", profileBadges: "Profil rozetleri", friendNotify: "Arkadaş oyuna girince bildirim", playtime: "Oynama süresi takibi" }],
   ["Market ve trade", {
     tradeValues: "Trade değerleri (Rolimons)",
+    tradeNotify: "Yeni trade teklifi bildirimi",
+    tradeGuard: "Zararlı trade uyarısı",
     priceAlerts: "İstek listesi + fiyat alarmı",
     itemPreview: "Item önizleme (üstüne gelince)",
     showOwned: "Sahip olduklarını işaretle",
@@ -245,6 +247,7 @@ const GROUPS = [
     higherRobux: "Tam Robux sayısı",
     fastSearch: "Hızlı kullanıcı arama",
     copyId: "Sağ tık: ID kopyala",
+    debugMode: "Hata ayıklama modu",
   }],
 ];
 
@@ -252,7 +255,7 @@ const loadSettings = async () => {
   const box = $("#settings");
   const s = { ...RBX_DEFAULTS, ...(await chrome.storage.sync.get(null)) };
   box.replaceChildren();
-  const set = (key, v) => chrome.storage.sync.set({ [key]: v });
+  const set = (key, v) => chrome.storage.sync.set({ [key]: v }).catch((e) => alert("Ayar kaydedilemedi (senkron depolama dolmuş olabilir): " + e.message));
 
   const look = el("div", "group");
   const lr = el("div", "row");
@@ -286,6 +289,18 @@ const loadSettings = async () => {
         if (!rate.value) rate.value = RBX_DEFAULTS.cashRate;
         rate.onchange = () => set("cashRate", rate.value);
         r.insertBefore(rate, t);
+      }
+      if (key === "friendNotify") {
+        const iv = el("select");
+        for (const [v, l] of [[30, "30 sn"], [60, "1 dk"], [120, "2 dk"], [300, "5 dk"]]) {
+          const o = el("option", null, l);
+          o.value = v;
+          iv.append(o);
+        }
+        iv.value = s.friendInterval || 30;
+        iv.title = "Ne sıklıkla kontrol edilsin";
+        iv.onchange = () => set("friendInterval", +iv.value);
+        r.insertBefore(iv, t);
       }
       g.append(r);
     }

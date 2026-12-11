@@ -31,7 +31,11 @@
   document.addEventListener("input", (e) => {
     if (!rbxGetSettings().fastSearch) return;
     const input = e.target;
-    if (!input.matches("input[type='search'], input[placeholder*='Search'], input[name*='search' i]")) return;
+    if (input.tagName !== "INPUT" || input.closest("[id^='rbxs-']")) return;
+    const isSearch =
+      input.matches("input[type='search'], input[name*='search' i], input[id*='search' i], input[class*='search' i]") ||
+      input.closest("#header, .rbx-header, nav, [role='search'], form[class*='search' i]");
+    if (!isSearch) return;
     clearTimeout(timer);
     const q = input.value.trim();
     if (q.length < 3) return close();

@@ -9,8 +9,11 @@
         Promise.all([rbxCatalogDetails([{ itemType: type, id: +id }]), rbxThumbs(type, [id], "420x420")]).then(async ([d, t]) => {
           const x = d[0];
           if (!x) return null;
-          const roli = type === "Asset" && rbxIsLimited(x) ? rbxRoliValue(await rbxRolimons(), id) : null;
-          return { x, img: t.get(+id), roli };
+          const lim = type === "Asset" && rbxIsLimited(x);
+          const [roli, resale] = lim
+            ? await Promise.all([rbxRolimons().then((r) => rbxRoliValue(r, id)), rbxGetCached(`https://economy.roblox.com/v1/assets/${id}/resale-data`, 10 * 60e3)])
+            : [null, null];
+          return { x, img: t.get(+id), roli, points: resale?.priceDataPoints || [] };
         })
       );
     }
@@ -29,7 +32,7 @@
   const show = (link, data, ev) => {
     tip?.remove();
     rbxStyle();
-    const { x, img, roli } = data;
+    const { x, img, roli, points } = data;
     tip = document.createElement("div");
     tip.className = "rbxs-tip";
     const im = document.createElement("img");
@@ -47,7 +50,13 @@
     line(x.creatorName && `Yapan: ${x.creatorName}`);
     const price = rbxPriceOf(x);
     line(price > 0 ? `${rbxIsLimited(x) ? "En ucuz" : "Fiyat"}: ${rbxNum(price)} R$` : x.priceStatus === "Free" || x.price === 0 ? "Ücretsiz" : "Satışta değil", "v");
-    if (roli) line(`Değer ${rbxNum(roli.value)} · RAP ${rbxNum(roli.rap)}${roli.demand ? " · Talep " + roli.demand : ""}`);
+    if (roli) line(rbxRoliLine(roli));
+    for (const w of rbxRoliWarn(roli)) line("Dikkat: " + w, "warn");
+    const spark = points?.length > 1 && rbxSparkline(points);
+    if (spark) {
+      line(`Son ${Math.min(90, points.length)} satış`);
+      tip.append(spark);
+    }
     if (x.favoriteCount) line(`${rbxNum(x.favoriteCount)} favori`);
     document.body.append(tip);
     const r = link.getBoundingClientRect();

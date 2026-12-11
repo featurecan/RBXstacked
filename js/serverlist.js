@@ -210,6 +210,27 @@
     if (st !== state) return;
     st.page = Math.min(st.page, Math.max(1, Math.ceil(visible().length / PAGE)));
     render(panel);
+    sortWide(panel);
+  };
+
+  // Ping/FPS: sadece ilk sayfa degil, ilk 500 server arasindan siralansin. Arka arkaya degil, araliklarla yuklenir (429).
+  const WIDE = 500;
+  const sortWide = async (panel) => {
+    const st = state;
+    if (st.wide || st.ended || !["ping", "fps"].includes(prefs.sort) || st.servers.length >= WIDE) return;
+    st.wide = true;
+    try {
+      while (!st.ended && st.servers.length < WIDE && st === state && ["ping", "fps"].includes(prefs.sort)) {
+        await sleep(1200);
+        while (st.loading) await st.loading;
+        await fetchMore(st);
+        if (st === state) render(panel);
+      }
+    } catch (e) {
+      st.error = e.message;
+      if (st === state) render(panel);
+    }
+    st.wide = false;
   };
 
   const buildPanel = () => {
@@ -314,6 +335,10 @@
     hashJoin();
     if (!rbxGetSettings().pagedServers) return document.getElementById("rbxs-server-panel")?.remove();
     const m = location.pathname.match(/\/games\/(\d+)/);
+    if (m && !run.expected) {
+      run.expected = true;
+      rbxExpect("Server listesi yeri", () => document.getElementById("rbxs-server-panel"), 15000);
+    }
     if (!m) return;
     const anchor =
       document.getElementById("game-instances") ||

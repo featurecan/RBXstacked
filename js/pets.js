@@ -1,5 +1,6 @@
 // Sayfanin altinda dolasan evcil hayvanlar: kendi avatarin, piksel kedi, ugur bocegi. Tiklayinca ziplar.
 (() => {
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const KINDS = {
     cat: {
       key: "petCat",
@@ -49,6 +50,7 @@
           p.rest = 0;
         } else if (Math.abs(dx) < 90 && p.rest <= 0) p.rest = 1200;
       }
+      if (calm()) p.rest = Math.max(p.rest, 500); // "hareketi azalt" acik: yerinde durur
       if (p.rest > 0) p.rest -= dt;
       else {
         p.x += p.dir * k.speed * dt;

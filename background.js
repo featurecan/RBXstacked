@@ -163,6 +163,16 @@ const checkFriends = async () => {
   }
 };
 
+// Yeni gelen trade teklifi: bekleyen sayisi artinca bildir
+const checkTrades = async () => {
+  const { count } = await rget("https://trades.roblox.com/v1/trades/inbound/count");
+  const { tradeCount } = await chrome.storage.local.get("tradeCount");
+  await chrome.storage.local.set({ tradeCount: count });
+  if (tradeCount != null && count > tradeCount) {
+    notify("Yeni trade teklifi", `${count} bekleyen teklifin var`, "https://www.roblox.com/trades", "trade");
+  }
+};
+
 // Istek listesi: fiyat dusunce, satisa cikinca veya hedef fiyata inince bildir
 const isLimited = (x) => (x.itemRestrictions || []).some((r) => /Limited|Collectible/.test(r));
 const checkPrices = async () => {
@@ -195,13 +205,19 @@ const checkPrices = async () => {
 chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name !== "rbxs-tick") return;
   const s = await settings();
-  const { tick = 0 } = await chrome.storage.session.get("tick");
+  const { tick = 0, pauseUntil = 0 } = await chrome.storage.session.get(["tick", "pauseUntil"]);
   await chrome.storage.session.set({ tick: tick + 1 });
-  await Promise.allSettled([
+  if (Date.now() < pauseUntil) return; // Roblox istek sinirina takildik, biraz bekle
+  const friendsNow = s.friendNotify && tick % Math.max(1, Math.round((s.friendInterval || 30) / 30)) === 0;
+  const res = await Promise.allSettled([
     s.playtime && trackPlaytime(),
-    s.friendNotify && checkFriends(),
+    friendsNow && checkFriends(),
     s.priceAlerts && tick % 10 === 0 && checkPrices(),
+    s.tradeNotify && tick % 4 === 0 && checkTrades(),
   ]);
+  if (res.some((r) => r.status === "rejected" && String(r.reason?.message) === "429")) {
+    await chrome.storage.session.set({ pauseUntil: Date.now() + 2 * 60e3 });
+  }
 });
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {

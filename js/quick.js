@@ -35,11 +35,30 @@
     return users.map((u) => ({ img: heads.get(u.id), title: u.displayName, sub: `@${u.name}`, href: `https://www.roblox.com/users/${u.id}/profile` }));
   };
 
+  // Limited'ler: Rolimons listesinde isim ya da kisaltma (ornegin "dvh") eslesmesi, degere gore
+  const searchLimiteds = async (q) => {
+    const roli = await rbxRolimons();
+    if (!roli) return [];
+    const ql = q.toLowerCase();
+    const hits = Object.entries(roli)
+      .filter(([, it]) => it[0]?.toLowerCase().includes(ql) || it[1]?.toLowerCase() === ql)
+      .map(([id, it]) => ({ id: +id, it, v: it[3] > 0 ? it[3] : it[2] }))
+      .sort((a, b) => b.v - a.v)
+      .slice(0, 6);
+    const icons = await rbxThumbs("Asset", hits.map((h) => h.id), "110x110");
+    return hits.map(({ id, it, v }) => ({
+      img: icons.get(id),
+      title: it[0],
+      sub: `Limited · değer ${rbxShort(v)} · RAP ${rbxShort(it[2])}`,
+      href: `https://www.roblox.com/catalog/${id}`,
+    }));
+  };
+
   const open = async () => {
     const me = await rbxMyId();
     const m = rbxModal("Hızlı arama");
     const input = document.createElement("input");
-    input.placeholder = "Oyun, kullanıcı veya sayfa ara...";
+    input.placeholder = "Oyun, limited, kullanıcı veya sayfa ara...";
     const list = document.createElement("div");
     m.body.append(input, list);
     input.focus();
@@ -92,8 +111,12 @@
       if (q.length < 2) return;
       const my = ++seq;
       t = setTimeout(async () => {
-        const [games, users] = await Promise.all([searchGames(q).catch(() => []), q.length >= 3 ? searchUsers(q).catch(() => []) : []]);
-        if (my === seq) draw([["Oyunlar", games], ["Kullanıcılar", users], ["Sayfalar", pages(q)], ["Ara", actions(q)]]);
+        const [games, limiteds, users] = await Promise.all([
+          searchGames(q).catch(() => []),
+          searchLimiteds(q).catch(() => []),
+          q.length >= 3 ? searchUsers(q).catch(() => []) : [],
+        ]);
+        if (my === seq) draw([["Oyunlar", games], ["Limited'ler", limiteds], ["Kullanıcılar", users], ["Sayfalar", pages(q)], ["Ara", actions(q)]]);
       }, 300);
     };
     // klavye olaylari sayfaya gitmesin diye common.js uzerinden gelir

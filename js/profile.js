@@ -1,7 +1,7 @@
 // Profil sayfasinda isim altina istatistik kutusu ekler:
 // hesap yasi, eski isimler, durum, avatar degeri, limited RAP (tiklayinca liste), son rozet, gruplar, oyunlar, premium, bildirim
 (() => {
-  const getJson = rbxGetCached;
+  const getJson = (url) => rbxGetCached(url, 5 * 60e3);
   const postJson = (url, body) => rbxPost(url, body).catch(() => null);
   const gameUrl = (placeId) => placeId && `https://www.roblox.com/games/${placeId}`;
 
@@ -160,7 +160,13 @@
     const list = await rbxCollectibles(id);
     if (!list.length) return null;
     const sum = list.reduce((s, x) => s + (x.recentAveragePrice || 0), 0);
-    return { text: `Limited: ${list.length} adet · ${rbxNum(sum)} R$ RAP ›`, title: "Listeyi aç", onClick: () => openLimiteds(list) };
+    const roli = await rbxRolimons();
+    const value = roli ? list.reduce((s, x) => s + (rbxRoliValue(roli, x.assetId)?.value ?? x.recentAveragePrice ?? 0), 0) : 0;
+    return {
+      text: `Limited: ${list.length} adet · ${rbxNum(sum)} R$ RAP${value ? ` · ${rbxNum(value)} değer` : ""} ›`,
+      title: "Toplam hesap değeri Rolimons değerleriyle hesaplanır. Listeyi aç",
+      onClick: () => openLimiteds(list),
+    };
   };
 
   const lastBadge = async (id) => {
@@ -209,7 +215,28 @@
     };
   };
 
-  const STATS = [status, playingWith, avatarValue, limitedRap, lastBadge, groups, games, premium];
+  // Senin ve onun arkadas listesinin kesisimi
+  const mutual = async (id) => {
+    const me = await rbxMyId();
+    if (!me || me === +id) return null;
+    const [mine, theirs] = await Promise.all([friendsOf(me), friendsOf(id)]);
+    const set = new Set(mine);
+    const both = theirs.filter((x) => set.has(x));
+    if (!both.length) return null;
+    const heads = await rbxThumbs("User", both.slice(0, 100), "48x48");
+    return {
+      text: `${both.length} ortak arkadaş ›`,
+      imgs: both.slice(0, 3).map((x) => heads.get(x)).filter(Boolean),
+      title: "Listeyi aç",
+      onClick: async () => {
+        const m = rbxModal(`Ortak arkadaşlar (${both.length})`);
+        const users = await postJson("https://users.roblox.com/v1/users", { userIds: both.slice(0, 100), excludeBannedUsers: false });
+        for (const u of users?.data || []) m.body.append(rbxListItem({ img: heads.get(u.id), title: u.displayName, sub: "@" + u.name, href: `https://www.roblox.com/users/${u.id}/profile` }));
+      },
+    };
+  };
+
+  const STATS = [status, playingWith, mutual, avatarValue, limitedRap, lastBadge, groups, games, premium];
 
   const cache = new Map(); // userId -> { base, extra }: Roblox sayfayi yeniden cizerse tekrar istek atmamak icin
   const load = (id) => {

@@ -299,6 +299,10 @@
     const on = rbxGetSettings().avatarTools && location.pathname.startsWith("/my/avatar");
     const old = document.getElementById("rbxs-avtools");
     if (!on) return old?.remove();
+    if (!run.expected) {
+      run.expected = true;
+      rbxExpect("Avatar editörü (.redraw-avatar)", () => document.querySelector(".redraw-avatar"), 15000);
+    }
     const anchor = document.querySelector(".redraw-avatar");
     if (anchor && !old) build(anchor);
   };

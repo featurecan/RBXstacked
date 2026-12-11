@@ -2,21 +2,49 @@
 (() => {
   const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
   const cache = new Map(); // placeId -> Promise<{ game, votes } | null>
+  const fetchStats = async (universeId) => {
+    const [g, v] = await Promise.all([
+      getJson(`https://games.roblox.com/v1/games?universeIds=${universeId}`),
+      getJson(`https://games.roblox.com/v1/games/votes?universeIds=${universeId}`),
+    ]);
+    return { universeId, game: g.data?.[0], votes: v.data?.[0] };
+  };
   const info = (placeId) => {
     if (!cache.has(placeId)) {
       cache.set(
         placeId,
-        (async () => {
-          const { universeId } = await getJson(`https://apis.roblox.com/universes/v1/places/${placeId}/universe`);
-          const [g, v] = await Promise.all([
-            getJson(`https://games.roblox.com/v1/games?universeIds=${universeId}`),
-            getJson(`https://games.roblox.com/v1/games/votes?universeIds=${universeId}`),
-          ]);
-          return { game: g.data?.[0], votes: v.data?.[0] };
-        })().catch(() => null)
+        getJson(`https://apis.roblox.com/universes/v1/places/${placeId}/universe`)
+          .then(({ universeId }) => fetchStats(universeId))
+          .catch(() => null)
       );
     }
     return cache.get(placeId);
+  };
+
+  const n = (x) => (x || 0).toLocaleString("tr-TR");
+  const textOf = ({ game, votes }) => {
+    const parts = [];
+    const total = (votes?.upVotes || 0) + (votes?.downVotes || 0);
+    if (total) parts.push(`%${((votes.upVotes * 100) / total).toFixed(1)} beğeni (${n(votes.upVotes)} / ${n(votes.downVotes)})`);
+    parts.push(`${n(game.visits)} ziyaret`, `${n(game.playing)} aktif`);
+    if (game.updated) parts.push(`güncellendi ${rbxAgo(game.updated)}`);
+    return parts.join(" · ");
+  };
+
+  // Canli: begeni, ziyaret ve aktif oyuncu 20 sn'de bir tazelenir (sekme gorunurken)
+  let live = 0;
+  const startLive = (placeId, universeId) => {
+    clearInterval(live);
+    live = setInterval(async () => {
+      const el = document.getElementById("rbxs-game-stats");
+      if (!el || el.dataset.placeId !== placeId) return clearInterval(live);
+      if (document.hidden) return;
+      const d = await fetchStats(universeId).catch(() => null);
+      if (d?.game && el.isConnected) {
+        el.textContent = textOf(d);
+        cache.set(placeId, Promise.resolve(d));
+      }
+    }, 20000);
   };
 
   let busy = false;
@@ -33,22 +61,18 @@
     const title = document.querySelector("h1.game-name, .game-title-container h1, #game-detail-page h1") || rbxFindText(d.game.name);
     if (!title) return;
 
-    const { game, votes } = d;
-    const n = (x) => x.toLocaleString("tr-TR");
-    const parts = [];
-    const total = (votes?.upVotes || 0) + (votes?.downVotes || 0);
-    if (total) parts.push(`%${((votes.upVotes * 100) / total).toFixed(1)} beğeni`);
-    parts.push(`${n(game.visits)} ziyaret`, `${n(game.playing)} aktif`);
-    if (game.updated) parts.push(`güncellendi ${rbxAgo(game.updated)}`);
+    const { game } = d;
 
     document.getElementById("rbxs-game-stats")?.remove();
     const el = document.createElement("div");
     el.id = "rbxs-game-stats";
     el.dataset.placeId = m[1];
     el.style.cssText = "font-size:13px;opacity:.75;margin:4px 0 8px";
-    el.textContent = parts.join(" · ");
-    if (game.created) el.title = "Oluşturulma: " + new Date(game.created).toLocaleDateString("tr-TR");
+    el.textContent = textOf(d);
+    el.title = "Beğeni (beğenen / beğenmeyen), ziyaret ve aktif oyuncu 20 sn'de bir güncellenir";
+    if (game.created) el.title += "\nOluşturulma: " + new Date(game.created).toLocaleDateString("tr-TR");
     title.after(el);
+    startLive(m[1], d.universeId);
   };
 
   let t;

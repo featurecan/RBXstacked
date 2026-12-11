@@ -24,6 +24,7 @@
     .upload { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
     .note { color: var(--sub); font-size: 12px; margin-top: 8px; }
     .err { color: #ff6b6b; }
+    .box input:not([type]) { background: var(--bg); border: 1px solid var(--line); color: #fff; border-radius: 6px; padding: 7px 10px; font: inherit; }
     .hide { display: none !important; }
     .preview { position: sticky; top: 24px; }
     .stage { position: relative; height: 420px; border-radius: 8px; overflow: hidden; background: #0d0e10; }
@@ -107,6 +108,27 @@
           <button class="btn ghost" id="accentReset">Roblox mavisine dön</button>
         </div>
         <p class="note">Roblox'un mavi butonları, linkleri ve RBXstacked butonları bu renge döner.</p>
+      </div>
+
+      <div class="box">
+        <h2>Temayı paylaş</h2>
+        <div class="upload">
+          <button class="btn" id="themeCopy">Tema kodunu kopyala</button>
+          <input id="themeCode" placeholder="Arkadaşının tema kodunu yapıştır" style="flex:1;min-width:0">
+          <button class="btn ghost" id="themeApply">Uygula</button>
+        </div>
+        <p class="note" id="themeNote">Tema, cam rengi, hazır arka plan ve vurgu rengi koda girer. Kendi yüklediğin resim ya da video girmez.</p>
+      </div>
+
+      <div class="box">
+        <h2>Ayarları yedekle</h2>
+        <div class="upload">
+          <button class="btn" id="backupSave">Dışa aktar</button>
+          <button class="btn ghost" id="backupLoad">İçe aktar</button>
+          <input type="file" id="backupFile" accept=".json,application/json" hidden>
+          <button class="btn ghost" id="resetAll">Varsayılana döndür</button>
+        </div>
+        <p class="note" id="backupNote">Tüm ayarlar, takip edilen arkadaşlar, istek listesi ve kayıtlı kıyafetler tek dosyaya yazılır. Oynama süresi ve arka plan dosyası girmez.</p>
       </div>
     </div>
 

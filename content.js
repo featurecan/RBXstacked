@@ -68,14 +68,16 @@
 
   const toggleAsset = async (assetId) => {
     userId ??= (await api("https://users.roblox.com/v1/users/authenticated")).id;
-    const { assetIds } = await api(`https://avatar.roblox.com/v1/users/${userId}/currently-wearing`);
-    const ids = assetIds.map(String);
-    const next = ids.includes(assetId) ? ids.filter((i) => i !== assetId) : [...ids, assetId];
-    const added = !ids.includes(assetId);
-    await api("https://avatar.roblox.com/v4/avatar", "PATCH", {
+    // v2: aksesuar ince ayari ve katman sirasi (meta) da gelir; geri yazarken korunur
+    const worn = (await api("https://avatar.roblox.com/v2/avatar/avatar")).assets.map((a) => ({ id: a.id, meta: a.meta }));
+    const added = !worn.some((a) => String(a.id) === assetId);
+    const next = added ? [...worn, { id: Number(assetId) }] : worn.filter((a) => String(a.id) !== assetId);
+    const body = (withMeta) => ({
       updateTypes: ["UpdateAssets"],
-      avatarDefinition: { updateAvatarModel: { assets: next.map((id) => ({ id: Number(id) })) } },
+      avatarDefinition: { updateAvatarModel: { assets: next.map((a) => (withMeta && a.meta ? { id: a.id, meta: a.meta } : { id: a.id })) } },
     });
+    // v4 meta'yi kabul etmezse eskisi gibi meta'siz dene
+    await api("https://avatar.roblox.com/v4/avatar", "PATCH", body(true)).catch(() => api("https://avatar.roblox.com/v4/avatar", "PATCH", body(false)));
     const redraw = [...document.querySelectorAll(".redraw-avatar a, .redraw-avatar button, .redraw-avatar span")].find(
       (e) => /redraw/i.test(e.textContent.trim())
     );
@@ -162,4 +164,10 @@
 
   new MutationObserver(inject).observe(document.documentElement, { childList: true, subtree: true });
   inject();
+
+  // Stacking React ic yapisina bagli: Roblox degistirirse sessizce bozulmasin, bir kez uyar
+  setTimeout(() => {
+    const el = document.querySelector(".redraw-avatar");
+    if (stack && el && !fiberOf(el)) toast("Roblox avatar sayfasını değiştirmiş, stacking çalışmayabilir");
+  }, 10000);
 })();

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "RBXstacked",
-  "version": "1.11.0",
-  "description": "BTRoblox/RoPro alternatifi: sayfalı serverlar, profil istatistikleri, trade değerleri, fiyat alarmı, oynama süresi, kıyafetler, Ctrl+K.",
+  "version": "1.12.0",
+  "description": "Roblox için sayfalı server listesi, profil rozetleri ve istatistikleri, trade değerleri, fiyat alarmı, cam tema, 3D avatar ve Ctrl+K arama.",
   "permissions": [
     "storage",
     "contextMenus",
@@ -84,5 +84,6 @@
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
-  }
+  },
+  "minimum_chrome_version": "111"
 }

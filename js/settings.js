@@ -20,10 +20,14 @@ const RBX_DEFAULTS = {
   priceAlerts: true,
   friendNotify: true,
   tradeValues: true,
+  tradeNotify: true, // yeni gelen trade teklifi
+  tradeGuard: true, // degeri dusuk trade gonderirken/kabul ederken uyar
   itemPreview: true,
   outfits: true,
   avatarTools: true,
   quickSearch: true,
+  debugMode: false, // yutulan hatalari konsola yaz
+  friendInterval: 30, // arkadas durumu kontrolu (sn)
   theme: "default", // default | amoled | glass
   accent: "", // bos = Roblox mavisi
   glassTint: "dark", // dark | light | custom

@@ -1,16 +1,70 @@
 // Ortak yardimcilar: Roblox API, Rolimons, modal, toast, stil. Content scriptler ve popup kullanir.
 let rbxCsrf = "";
 
-async function rbxGet(url) {
-  const r = await fetch(url, { credentials: "include" });
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
+// Hata ayiklama modu: ayarlardan acilir, yutulan hatalar konsola (ve uyarilar ekrana) yazilir
+const rbxDebug = () => typeof rbxGetSettings === "function" && !!rbxGetSettings().debugMode;
+function rbxLog(...a) {
+  if (rbxDebug()) console.warn("[RBXstacked]", ...a);
+}
+function rbxWarn(msg) {
+  console.warn("[RBXstacked]", msg);
+  if (rbxDebug() && typeof rbxToast === "function" && typeof document !== "undefined") rbxToast(msg);
+}
+// Roblox sayfa yapisini degistirirse: beklenen yer ms icinde bulunamadiysa bir kez uyar
+const rbxWarned = new Set();
+function rbxExpect(name, found, ms = 10000) {
+  setTimeout(() => {
+    if (found() || rbxWarned.has(name)) return;
+    rbxWarned.add(name);
+    rbxWarn(`${name} bulunamadı: Roblox sayfa yapısını değiştirmiş olabilir`);
+  }, ms);
 }
 
-// Ayni sayfada ayni GET iki kez atilmasin (profil istatistikleri ve rozetler ortak kullanir)
+// 429 (istek siniri): Retry-After kadar ya da artan surelerle 2 kez daha dene
+const rbxWait = (r, i) => new Promise((ok) => setTimeout(ok, (+r.headers.get("retry-after") || 0) * 1000 || 1500 * 2 ** i));
+
+async function rbxGet(url) {
+  for (let i = 0; ; i++) {
+    const r = await fetch(url, { credentials: "include" });
+    if (r.status === 429 && i < 2) {
+      await rbxWait(r, i);
+      continue;
+    }
+    if (!r.ok) {
+      rbxLog("GET", r.status, url);
+      throw new Error("HTTP " + r.status);
+    }
+    return r.json();
+  }
+}
+
+// Ayni GET iki kez atilmasin. ttl verilirse sonuc sekme boyunca (sessionStorage) o kadar sure saklanir.
 const rbxReqCache = new Map();
-function rbxGetCached(url) {
-  if (!rbxReqCache.has(url)) rbxReqCache.set(url, rbxGet(url).catch(() => null));
+function rbxGetCached(url, ttl = 0) {
+  if (!rbxReqCache.has(url)) {
+    const key = "rbxs-c:" + url;
+    let hit = null;
+    try {
+      hit = ttl && JSON.parse(sessionStorage.getItem(key) || "null");
+    } catch {}
+    if (hit && Date.now() - hit.t < ttl) rbxReqCache.set(url, Promise.resolve(hit.d));
+    else {
+      rbxReqCache.set(
+        url,
+        rbxGet(url).then(
+          (d) => {
+            if (ttl) {
+              try {
+                sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), d }));
+              } catch {} // dolarsa onbelleksiz devam
+            }
+            return d;
+          },
+          () => null
+        )
+      );
+    }
+  }
   return rbxReqCache.get(url);
 }
 
@@ -51,7 +105,14 @@ async function rbxPost(url, body) {
     rbxCsrf = r.headers.get("x-csrf-token");
     r = await go();
   }
-  if (!r.ok) throw new Error("HTTP " + r.status);
+  for (let i = 0; r.status === 429 && i < 2; i++) {
+    await rbxWait(r, i);
+    r = await go();
+  }
+  if (!r.ok) {
+    rbxLog("POST", r.status, url);
+    throw new Error("HTTP " + r.status);
+  }
   return r.json().catch(() => ({}));
 }
 
@@ -154,7 +215,11 @@ let rbxRoliP = null;
 function rbxRolimons() {
   return (rbxRoliP ??= new Promise((resolve) => {
     try {
-      chrome.runtime.sendMessage({ type: "rbxs-rolimons" }, (r) => resolve(chrome.runtime.lastError ? null : r?.items || null));
+      chrome.runtime.sendMessage({ type: "rbxs-rolimons" }, (r) => {
+        const items = chrome.runtime.lastError ? null : r?.items || null;
+        if (!items) rbxRoliP = null; // bir dahaki sefere tekrar dene
+        resolve(items);
+      });
     } catch {
       resolve(null);
     }
@@ -164,7 +229,41 @@ const RBX_DEMAND = { 0: "Berbat", 1: "Düşük", 2: "Normal", 3: "Yüksek", 4: "
 function rbxRoliValue(items, id) {
   const it = items?.[id];
   if (!it) return null;
-  return { rap: it[2], value: it[3] > 0 ? it[3] : it[2], demand: RBX_DEMAND[it[5]] || null, projected: it[7] === 1, rare: it[9] === 1 };
+  return {
+    rap: it[2],
+    value: it[3] > 0 ? it[3] : it[2],
+    demand: RBX_DEMAND[it[5]] || null,
+    trend: RBX_TREND[it[6]] || null,
+    projected: it[7] === 1,
+    hyped: it[8] === 1,
+    rare: it[9] === 1,
+  };
+}
+const RBX_TREND = { 0: "Düşüyor", 1: "Dengesiz", 2: "Sabit", 3: "Yükseliyor", 4: "Dalgalı" };
+// Dikkat edilmesi gerekenler: projected = fiyati yapay sisirilmis, hyped = gecici ilgi
+const rbxRoliWarn = (v) => [v?.projected && "Projected (fiyatı şişirilmiş)", v?.hyped && "Hyped (geçici ilgi)"].filter(Boolean);
+const rbxRoliLine = (v) =>
+  [`Değer ${rbxNum(v.value)}`, `RAP ${rbxNum(v.rap)}`, v.demand && `Talep ${v.demand}`, v.trend && `Trend ${v.trend}`, v.rare && "Nadir"].filter(Boolean).join(" · ");
+
+// Mini fiyat grafigi (SVG): points = [{ value, date }] yeniden eskiye
+function rbxSparkline(points, w = 220, h = 44) {
+  const pts = points.slice(0, 90).reverse();
+  if (pts.length < 2) return null;
+  const vals = pts.map((p) => p.value);
+  const lo = Math.min(...vals);
+  const hi = Math.max(...vals);
+  const d = pts.map((p, i) => `${((i / (pts.length - 1)) * w).toFixed(1)},${(h - 2 - ((p.value - lo) / (hi - lo || 1)) * (h - 4)).toFixed(1)}`).join(" ");
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("height", h);
+  const line = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+  line.setAttribute("points", d);
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", vals[vals.length - 1] >= vals[0] ? "#3fc679" : "#ff6b6b");
+  line.setAttribute("stroke-width", "2");
+  svg.append(line);
+  return svg;
 }
 
 // Roblox'un koyu temasina uyan sade stil: duz renkler, ince kenarlik, emoji/gradyan yok
@@ -197,6 +296,7 @@ const RBX_CSS = `
   .rbxs-tip{position:fixed;z-index:100001;width:240px;background:#232527;border:1px solid #393b3d;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.4);padding:10px;font:13px "Builder Sans",Arial,sans-serif;pointer-events:none}
   .rbxs-tip img{width:100%;aspect-ratio:1;border-radius:6px;background:#393b3d;display:block}
   .rbxs-tip b{display:block;margin:8px 0 2px;font-size:14px;font-weight:600}
+  .rbxs-tip .warn{color:#ffb84d!important;font-weight:600}
   .rbxs-tip span{display:block;font-size:12px;opacity:.75;margin-top:2px}
   #rbxs-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#232527;border:1px solid #393b3d;padding:9px 16px;border-radius:6px;z-index:100002;font:13px "Builder Sans",Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.4)}
   .rbxs-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;margin:2px 6px 2px 0;border-radius:6px;background:rgba(127,127,127,.16);color:inherit;text-decoration:none;white-space:nowrap;font-size:12px;font-weight:500}

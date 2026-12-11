@@ -10,7 +10,7 @@ let s = {};
 
 const save = (patch) => {
   Object.assign(s, patch);
-  chrome.storage.sync.set(patch);
+  chrome.storage.sync.set(patch).catch((e) => alert("Ayar kaydedilemedi: " + e.message));
   render();
 };
 
@@ -177,3 +177,64 @@ const render = () => {
   render();
   loadMedia();
 })();
+
+// --- Tema paylasma kodu: RBXT1.<base64 json> ---
+const THEME_KEYS = ["theme", "glassTint", "glassColor", "glassAlpha", "glassBlur", "bgPreset", "bgDim", "bgBlur", "accent"];
+$("themeCopy").onclick = async () => {
+  const t = Object.fromEntries(THEME_KEYS.map((k) => [k, s[k]]));
+  t.bgMode = s.bgMode === "preset" ? "preset" : "none"; // kendi dosyan koda girmez
+  const code = "RBXT1." + btoa(unescape(encodeURIComponent(JSON.stringify(t))));
+  await navigator.clipboard.writeText(code);
+  $("themeNote").textContent = "Kod kopyalandı. Arkadaşın bu sayfadaki kutuya yapıştırıp Uygula'ya basabilir.";
+};
+$("themeApply").onclick = () => {
+  try {
+    const raw = $("themeCode").value.trim();
+    if (!raw.startsWith("RBXT1.")) throw new Error("kod RBXT1. ile başlamalı");
+    const t = JSON.parse(decodeURIComponent(escape(atob(raw.slice(6)))));
+    const patch = {};
+    for (const k of [...THEME_KEYS, "bgMode"]) if (k in t && typeof t[k] === typeof RBX_DEFAULTS[k]) patch[k] = t[k];
+    if (patch.bgMode && !["none", "preset"].includes(patch.bgMode)) delete patch.bgMode;
+    if (patch.bgPreset && !RBX_BG_PRESETS[patch.bgPreset]) delete patch.bgPreset;
+    if (!Object.keys(patch).length) throw new Error("kodda tema yok");
+    save(patch);
+    $("themeNote").textContent = "Tema uygulandı.";
+  } catch (e) {
+    $("themeNote").textContent = "Kod okunamadı: " + e.message;
+  }
+};
+
+// --- Yedek: sync ayarlari + yerel listeler ---
+const LOCAL_KEYS = ["wishlist", "outfits"];
+$("backupSave").onclick = async () => {
+  const data = { app: "RBXstacked", v: 1, sync: await chrome.storage.sync.get(null), local: await chrome.storage.local.get(LOCAL_KEYS) };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = `rbxstacked-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+$("backupLoad").onclick = () => $("backupFile").click();
+$("backupFile").onchange = async () => {
+  const f = $("backupFile").files[0];
+  $("backupFile").value = "";
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.app !== "RBXstacked" || typeof d.sync !== "object") throw new Error("RBXstacked yedeği değil");
+    if (!confirm("Mevcut ayarların yedektekilerle değiştirilsin mi?")) return;
+    await chrome.storage.sync.set(d.sync);
+    const local = Object.fromEntries(Object.entries(d.local || {}).filter(([k]) => LOCAL_KEYS.includes(k)));
+    if (Object.keys(local).length) await chrome.storage.local.set(local);
+    location.reload();
+  } catch (e) {
+    $("backupNote").textContent = "Yedek yüklenemedi: " + e.message;
+  }
+};
+$("resetAll").onclick = async () => {
+  if (!confirm("Tüm ayarlar varsayılana dönsün mü? Takip edilen arkadaşlar, istek listesi ve kıyafetler silinmez.")) return;
+  const { watchFriends } = await chrome.storage.sync.get("watchFriends");
+  await chrome.storage.sync.clear();
+  if (watchFriends) await chrome.storage.sync.set({ watchFriends });
+  location.reload();
+};

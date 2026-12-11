@@ -36,7 +36,7 @@
   // Gri yazilar: zemin koyuysa acilir, aciksa koyulasir (k: c = sayfa zemini, g = panel)
   const textCss = (k, tone) =>
     tone === "d"
-      ? `[data-rbxs-t=${k}d1]{color:#f2f3f5!important}[data-rbxs-t=${k}d2]{color:#b8bbbf!important}`
+      ? `[data-rbxs-t=${k}d1]{color:#f2f3f5!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}[data-rbxs-t=${k}d2]{color:#b8bbbf!important}`
       : tone === "l"
         ? `[data-rbxs-t=${k}l1]{color:#141518!important}[data-rbxs-t=${k}l2]{color:#575a5f!important}`
         : "";
@@ -133,6 +133,7 @@
   const same = (x, y) => Math.abs(x.r - y.r) + Math.abs(x.g - y.g) + Math.abs(x.b - y.b) < 14;
   const hasText = (el) =>
     !el.firstElementChild || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.querySelector(":scope > svg") || [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
+  const isButton = (el) => el.tagName === "BUTTON" || el.getAttribute("role") === "button" || [...el.classList].some((c) => /^btn/.test(c));
   const SKIP = new Set(["SCRIPT", "STYLE", "LINK", "META", "NOSCRIPT", "TEMPLATE", "IMG", "VIDEO", "CANVAS", "IFRAME", "BR", "PICTURE", "SOURCE"]);
   const info = new WeakMap(); // el -> { k, x }
   let pageColor = null;
@@ -149,6 +150,7 @@
     let k = p ? p.k : "c";
     const bg = parse(cs.backgroundColor);
     if (cs.backgroundImage !== "none") k = null;
+    else if (bg && bg.a >= 0.9 && isButton(el)) k = null; // buton: kendi rengi kalsin (yazisi renkli olabilir)
     else if (bg && bg.a >= 0.9) {
       const r = el.getBoundingClientRect();
       if (r.width >= 150 && r.height >= 34) {
@@ -180,12 +182,18 @@
   };
 
   const hasBgOf = (s) => s.bgMode === "preset" || (s.bgMode === "custom" && s.bgVersion);
-  const scan = () => {
+  // roots verilirse sadece o alt agaclar taranir (yeni eklenenler); verilmezse tum sayfa
+  const scan = (roots) => {
     const s = rbxGetSettings();
     if (!document.body || (s.theme === "default" && !hasBgOf(s))) return;
     const todo = [];
-    for (const el of document.body.getElementsByTagName("*")) {
+    const consider = (el) => {
       if (!info.has(el) && !SKIP.has(el.tagName) && !(el instanceof SVGElement) && el.getClientRects().length) todo.push(el);
+    };
+    for (const root of Array.isArray(roots) ? roots : [document.body]) {
+      if (!root.isConnected) continue;
+      if (root !== document.body) consider(root);
+      for (const el of root.getElementsByTagName("*")) consider(el);
     }
     if (!todo.length) return;
     const st = document.getElementById("rbxs-theme");
@@ -232,7 +240,26 @@
   window.addEventListener("rbxs-settings", apply);
   apply();
   document.addEventListener("DOMContentLoaded", () => (apply(), scan()));
-  rbxObserve(scan, 400);
-  window.addEventListener("load", scan);
-  addEventListener("pointerup", () => setTimeout(scan, 80), true); // acilan menuler
+  // Yeni eklenenler hemen, tum sayfa en fazla 2,5 sn'de bir (gizliyken eklenip sonra gorunen elemanlar icin)
+  const added = new Set();
+  let addT = 0;
+  let lastFull = 0;
+  let fullT = 0;
+  new MutationObserver((recs) => {
+    for (const r of recs) for (const n of r.addedNodes) if (n.nodeType === 1) added.add(n);
+    clearTimeout(addT);
+    addT = setTimeout(() => {
+      const full = Date.now() - lastFull > 2500;
+      if (full) lastFull = Date.now();
+      const roots = [...added];
+      added.clear();
+      scan(full ? undefined : roots);
+      // degisiklik durduktan sonra bir kez daha tam tarama
+      clearTimeout(fullT);
+      if (!full) fullT = setTimeout(() => ((lastFull = Date.now()), scan()), 2600);
+    }, 300);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("rbxs-settings", () => scan());
+  window.addEventListener("load", () => scan());
+  addEventListener("pointerup", () => setTimeout(() => scan(), 80), true); // acilan menuler
 })();
