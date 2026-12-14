@@ -1105,5 +1105,5 @@ const rbxAvatar3D = (() => {
     if (msg?.type === "rbxs-event") pet?.event(msg);
   });
 
-  return { start, stop, feet: () => pet?.feet() || null };
+  return { start, stop, feet: () => pet?.feet() || null, rig };
 })();

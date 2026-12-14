@@ -32,7 +32,7 @@
 - [x] 3D avatar: uyurken ya da hareketsizken kare hızı düşürülmeli (pil)
 - [x] İşletim sistemindeki `prefers-reduced-motion` açıksa avatar, kedi ve böcek varsayılan olarak durmalı
 - [x] Cam tema: her değişiklikte tüm sayfa yerine sadece değişen düğümler taranmalı
-- [ ] Arka plan videosu base64 olarak `storage.local`'da duruyor (15 MB dosya yaklaşık 20 MB yer tutuyor). Daha verimli bir saklama yolu araştırılmalı.
+- [x] Arka plan videosu base64 olarak `storage.local`'da duruyor (15 MB dosya yaklaşık 20 MB yer tutuyor). Daha verimli bir saklama yolu araştırılmalı. Araştırıldı: IndexedDB içerik betiğinden okunamıyor, parça parça aktarma ~5 MB için gereksiz karmaşıklık. Olduğu gibi kalıyor (unlimitedStorage var, sonraki açılışlar Cache API ile hızlı).
 
 ## 4. RoPro'da olup bizde olmayan (sunucusuz yapılabilenler)
 
@@ -69,7 +69,7 @@
 ## 7. Proje hijyeni
 
 - [x] Saf fonksiyonlar için testler (`node:test`): Rolimons değeri, fiyat, kombin maliyeti, önbellek, 429
-- [ ] Rozet seviyesi, seri gün sayımı ve 3D rig sınıflandırıcı testleri (IIFE içinde, önce dışarı açılmalı)
+- [x] Rozet seviyesi, seri gün sayımı ve 3D rig sınıflandırıcı testleri (IIFE içinde, önce dışarı açılmalı)
 - [x] `package.json` ve paketleme betiği: sürüm artırma, `node --check`, zip/rar üretimi tek komutla
 - [x] CHANGELOG.md (git geçmişinden başlatılabilir)
 - [x] GitHub issue şablonları (hata bildirimi, özellik isteği)

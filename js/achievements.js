@@ -218,4 +218,5 @@
   };
 
   rbxObserve(run);
+  if (globalThis.__rbxsTest) Object.assign(globalThis.__rbxsTest, { DEFS, tierOf, streak });
 })();
