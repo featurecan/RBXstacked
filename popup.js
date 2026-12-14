@@ -8,7 +8,7 @@ const el = (tag, cls, text) => {
 const openTab = (url) => chrome.tabs.create({ url });
 const fmtMin = (x) => {
   const m = Math.round(x);
-  return m >= 60 ? `${Math.floor(m / 60)}s ${m % 60}dk` : `${m}dk`;
+  return m >= 60 ? rbxT("{h}h {m}m", { h: Math.floor(m / 60), m: m % 60 }) : rbxT("{m}m", { m });
 };
 const muted = (box, text) => box.replaceChildren(el("div", "muted", text));
 const BELL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
@@ -21,10 +21,11 @@ const showTab = (name) => {
   localStorage.setItem("rbxs-tab", name);
   if (!loaded[name]) (loaded[name] = true), TABS[name]();
 };
+rbxPageLang();
 $("#ver").textContent = "v" + chrome.runtime.getManifest().version;
 chrome.storage.local.get("latestVersion", ({ latestVersion }) => {
   if (!latestVersion) return;
-  const up = el("button", "link-btn", `Yeni sürüm: v${latestVersion}`);
+  const up = el("button", "link-btn", rbxT("New version: v{v}", { v: latestVersion }));
   up.style.color = "#3fc679";
   up.onclick = () => openTab("https://github.com/featurecan/RBXstacked");
   $("#ver").after(up);
@@ -55,10 +56,10 @@ const friendIds = async (uid) => {
 
 const loadFriends = async () => {
   const box = $("#friends");
-  muted(box, "Yükleniyor...");
+  muted(box, rbxT("Loading..."));
   try {
     const me = await rbxGet("https://users.roblox.com/v1/users/authenticated").catch(() => null);
-    if (!me?.id) return muted(box, "Roblox'a giriş yapmamışsın.");
+    if (!me?.id) return muted(box, rbxT("You're not logged in to Roblox."));
     const { watchFriends = [] } = await chrome.storage.sync.get("watchFriends");
     const watch = new Set(watchFriends);
     const ids = [...new Set([...(await friendIds(me.id)), ...watchFriends])];
@@ -70,7 +71,7 @@ const loadFriends = async () => {
     const online = pres.filter((p) => p.userPresenceType === 1 || p.userPresenceType === 3).slice(0, 20);
     const watchedOff = pres.filter((p) => watch.has(p.userId) && p.userPresenceType === 0);
     const shown = [...inGame, ...online, ...watchedOff];
-    if (!shown.length) return muted(box, "Şu an çevrimiçi arkadaşın yok.");
+    if (!shown.length) return muted(box, rbxT("None of your friends are online."));
 
     const uids = shown.map((p) => p.userId);
     const [users, heads] = await Promise.all([
@@ -86,11 +87,11 @@ const loadFriends = async () => {
       const dot = el("span", "dot " + (p.userPresenceType === 2 ? "g" : p.userPresenceType === 0 ? "o" : "w"));
       const info = el("div", "info");
       info.append(el("b", null, name.get(p.userId) || String(p.userId)));
-      info.append(el("span", null, p.userPresenceType === 2 ? p.lastLocation || "Gizli oyun" : p.userPresenceType === 3 ? "Studio'da" : p.userPresenceType === 1 ? "Sitede" : "Çevrimdışı"));
+      info.append(el("span", null, p.userPresenceType === 2 ? p.lastLocation || rbxT("Hidden game") : p.userPresenceType === 3 ? rbxT("In Studio") : p.userPresenceType === 1 ? rbxT("Online") : rbxT("Offline")));
       info.onclick = () => openTab(`https://www.roblox.com/users/${p.userId}/profile`);
       const bell = el("button", "bell" + (watch.has(p.userId) ? " on" : ""));
       bell.innerHTML = BELL;
-      bell.title = "Oyuna girince bildir";
+      bell.title = rbxT("Notify when they play");
       bell.onclick = async () => {
         watch.has(p.userId) ? watch.delete(p.userId) : watch.add(p.userId);
         await chrome.storage.sync.set({ watchFriends: [...watch].slice(-100) });
@@ -99,7 +100,7 @@ const loadFriends = async () => {
       r.append(img, dot, info, bell);
       if (p.userPresenceType === 2) {
         const page = p.rootPlaceId || p.placeId;
-        const join = el("button", "btn", page ? "Katıl" : "Gizli");
+        const join = el("button", "btn", page ? rbxT("Join") : rbxT("Hidden"));
         join.disabled = !page;
         join.onclick = () => openTab(`https://www.roblox.com/games/${page}${p.gameId && p.placeId ? `#rbxs-join=${p.placeId}:${p.gameId}` : ""}`);
         r.append(join);
@@ -108,13 +109,13 @@ const loadFriends = async () => {
     };
 
     box.replaceChildren();
-    for (const [label, list] of [[`Oyunda (${inGame.length})`, inGame], [`Çevrimiçi (${online.length})`, online], ["Bildirim açık olanlar", watchedOff]]) {
+    for (const [label, list] of [[`${rbxT("In game")} (${inGame.length})`, inGame], [`${rbxT("Online")} (${online.length})`, online], [rbxT("Notifications on"), watchedOff]]) {
       if (!list.length) continue;
       box.append(el("div", "sec", label));
       for (const p of list) box.append(row(p));
     }
   } catch (e) {
-    muted(box, "Arkadaşlar yüklenemedi (" + e.message + ")");
+    muted(box, rbxT("Couldn't load friends") + " (" + e.message + ")");
   }
 };
 
@@ -124,13 +125,13 @@ const loadTime = async () => {
   const { playtime = {}, playDaily = {} } = await chrome.storage.local.get(["playtime", "playDaily"]);
   const s = { ...RBX_DEFAULTS, ...(await chrome.storage.sync.get(null)) };
   box.replaceChildren();
-  if (!s.playtime) box.append(el("div", "muted", "Oynama süresi takibi kapalı (Ayarlar'dan aç)."));
+  if (!s.playtime) box.append(el("div", "muted", rbxT("Playtime tracking is off (turn it on in Settings).")));
 
   const day = (offset) => new Date(Date.now() - offset * 864e5).toLocaleDateString("sv");
   const week = [...Array(7)].map((_, i) => day(6 - i));
   const total = Object.values(playtime).reduce((a, g) => a + g.minutes, 0);
   const cards = el("div", "cards");
-  for (const [label, v] of [["Bugün", playDaily[day(0)] || 0], ["Bu hafta", week.reduce((a, d) => a + (playDaily[d] || 0), 0)], ["Toplam", total]]) {
+  for (const [label, v] of [[rbxT("Today"), playDaily[day(0)] || 0], [rbxT("This week"), week.reduce((a, d) => a + (playDaily[d] || 0), 0)], [rbxT("Total"), total]]) {
     const c = el("div", "card");
     c.append(el("small", null, label), el("b", null, fmtMin(v)));
     cards.append(c);
@@ -144,14 +145,14 @@ const loadTime = async () => {
     const bar = el("i");
     bar.style.height = `${((playDaily[d] || 0) / max) * 100}%`;
     bar.title = fmtMin(playDaily[d] || 0);
-    col.append(bar, el("span", null, new Date(d).toLocaleDateString("tr-TR", { weekday: "short" })));
+    col.append(bar, el("span", null, new Date(d).toLocaleDateString(rbxLocale(), { weekday: "short" })));
     chart.append(col);
   }
   box.append(chart);
 
   const games = Object.values(playtime).sort((a, b) => b.minutes - a.minutes).slice(0, 15);
-  box.append(el("div", "sec", "En çok oynadıkların"));
-  if (!games.length) return box.append(el("div", "muted", "Henüz kayıt yok. Roblox'ta oyna, tarayıcı açıkken her dakika sayılır."));
+  box.append(el("div", "sec", rbxT("Most played")));
+  if (!games.length) return box.append(el("div", "muted", rbxT("Nothing yet. Play Roblox; every minute counts while the browser is open.")));
   const icons = await rbxThumbs("Game", games.map((g) => g.universeId).filter(Boolean), "50x50");
   const top = games[0].minutes;
   for (const g of games) {
@@ -166,10 +167,10 @@ const loadTime = async () => {
     r.append(bar, img, info, el("div", "price", fmtMin(g.minutes)));
     box.append(r);
   }
-  const reset = el("button", "btn ghost", "Sıfırla");
+  const reset = el("button", "btn ghost", rbxT("Reset"));
   reset.style.marginTop = "10px";
   reset.onclick = async () => {
-    if (!confirm("Tüm oynama süresi kayıtları silinsin mi?")) return;
+    if (!confirm(rbxT("Delete all playtime records?"))) return;
     await chrome.storage.local.remove(["playtime", "playDaily"]);
     loadTime();
   };
@@ -184,8 +185,8 @@ const loadWish = async () => {
   box.replaceChildren();
   const head = el("div", "row");
   head.style.borderBottom = "none";
-  head.append(el("span", null, `${list.length} item · 5 dakikada bir kontrol edilir`));
-  const check = el("button", "btn ghost", "Şimdi kontrol et");
+  head.append(el("span", null, rbxT("{n} items · checked every 5 minutes", { n: list.length })));
+  const check = el("button", "btn ghost", rbxT("Check now"));
   check.onclick = () => {
     check.disabled = true;
     check.textContent = "...";
@@ -193,7 +194,7 @@ const loadWish = async () => {
   };
   head.append(check);
   box.append(head);
-  if (!list.length) return box.append(el("div", "muted", "Liste boş. Bir item sayfasında “İstek listesine ekle” butonuna bas."));
+  if (!list.length) return box.append(el("div", "muted", rbxT("Your list is empty. Press “Add to wishlist” on an item page.")));
 
   const ids = (t) => list.filter(([, w]) => w.type === t).map(([, w]) => w.id);
   const [assetT, bundleT] = await Promise.all([rbxThumbs("Asset", ids("Asset"), "110x110"), rbxThumbs("Bundle", ids("Bundle"), "150x150")]);
@@ -203,14 +204,14 @@ const loadWish = async () => {
     const src = (w.type === "Bundle" ? bundleT : assetT).get(w.id);
     if (src) img.src = src;
     const info = el("div", "info");
-    info.append(el("b", null, w.name), el("span", null, w.checked ? `Kontrol: ${rbxAgo(w.checked)}` : "Henüz kontrol edilmedi"));
+    info.append(el("b", null, w.name), el("span", null, w.checked ? `${rbxT("Checked")}: ${rbxAgo(w.checked)}` : rbxT("Not checked yet")));
     info.onclick = () => openTab(`https://www.roblox.com/${w.type === "Bundle" ? "bundles" : "catalog"}/${w.id}`);
-    const price = el("div", "price" + (w.onSale ? "" : " off"), w.onSale ? `${rbxNum(w.price)} R$` : "Satışta değil");
+    const price = el("div", "price" + (w.onSale ? "" : " off"), w.onSale ? `${rbxNum(w.price)} R$` : rbxT("Off sale"));
     const target = el("input", "target");
     target.type = "number";
     target.min = "0";
-    target.placeholder = "Hedef";
-    target.title = "Bu fiyata veya altına inince bildirim";
+    target.placeholder = rbxT("Target");
+    target.title = rbxT("Notify at or below this price");
     if (w.target) target.value = w.target;
     target.onchange = async () => {
       const { wishlist: cur = {} } = await chrome.storage.local.get("wishlist");
@@ -218,7 +219,7 @@ const loadWish = async () => {
       await chrome.storage.local.set({ wishlist: cur });
     };
     const del = el("button", "bell on", "✕");
-    del.title = "Listeden çıkar";
+    del.title = rbxT("Remove from list");
     del.onclick = async () => {
       const { wishlist: cur = {} } = await chrome.storage.local.get("wishlist");
       delete cur[key];
@@ -232,30 +233,30 @@ const loadWish = async () => {
 
 // --- Ayarlar ---
 const GROUPS = [
-  ["Oyun ve server", { pagedServers: "Sayfalı server listesi", gameStats: "Oyun istatistikleri" }],
-  ["Profil ve sosyal", { profileInfo: "Profil istatistikleri", profileBadges: "Profil rozetleri", friendNotify: "Arkadaş oyuna girince bildirim", notifyAllFriends: "Tüm arkadaşlar için (ilk 200)", playtime: "Oynama süresi takibi" }],
-  ["Market ve trade", {
-    tradeValues: "Trade değerleri (Rolimons)",
-    tradeNotify: "Yeni trade teklifi bildirimi",
-    tradeGuard: "Zararlı trade uyarısı",
-    priceAlerts: "İstek listesi + fiyat alarmı",
-    itemPreview: "Item önizleme (üstüne gelince)",
-    showOwned: "Sahip olduklarını işaretle",
-    itemInfo: "Item satış/tarih bilgisi",
-    robuxCash: "Robux → nakit göster",
+  ["Games and servers", { pagedServers: "Paged server list", gameStats: "Game stats" }],
+  ["Profile and social", { profileInfo: "Profile stats", profileBadges: "Profile badges", friendNotify: "Notify when a friend joins a game", notifyAllFriends: "For all friends (first 200)", playtime: "Playtime tracking" }],
+  ["Market and trading", {
+    tradeValues: "Trade values (Rolimons)",
+    tradeNotify: "New trade offer notification",
+    tradeGuard: "Bad trade warning",
+    priceAlerts: "Wishlist + price alerts",
+    itemPreview: "Item preview (on hover)",
+    showOwned: "Mark items you own",
+    itemInfo: "Item sales/date info",
+    robuxCash: "Show Robux → cash",
   }],
-  ["Avatar", { avatarStack: "Avatar stacking", outfits: "Sınırsız kıyafet kaydetme", avatarTools: "Avatar editörü araçları" }],
-  ["Arayüz", {
-    quickSearch: "Ctrl+K hızlı arama",
-    hideAds: "Reklamları gizle",
-    sidebarOpen: "Sol menü hep açık",
-    minimizeChat: "Chat'i küçült",
-    compactBadges: "Kompakt rozet istatistikleri",
-    higherRobux: "Tam Robux sayısı",
-    fastSearch: "Hızlı kullanıcı arama",
-    copyId: "Sağ tık: ID kopyala",
-    debugMode: "Hata ayıklama modu",
-    updateCheck: "Yeni sürüm kontrolü (GitHub)",
+  ["Avatar", { avatarStack: "Avatar stacking", outfits: "Unlimited outfit saving", avatarTools: "Avatar editor tools" }],
+  ["Interface", {
+    quickSearch: "Ctrl+K quick search",
+    hideAds: "Hide ads",
+    sidebarOpen: "Keep left menu open",
+    minimizeChat: "Minimize chat",
+    compactBadges: "Compact badge stats",
+    higherRobux: "Exact Robux count",
+    fastSearch: "Fast user search",
+    copyId: "Right-click: copy ID",
+    debugMode: "Debug mode",
+    updateCheck: "Update check (GitHub)",
   }],
 ];
 
@@ -263,17 +264,31 @@ const loadSettings = async () => {
   const box = $("#settings");
   const s = { ...RBX_DEFAULTS, ...(await chrome.storage.sync.get(null)) };
   box.replaceChildren();
-  const set = (key, v) => chrome.storage.sync.set({ [key]: v }).catch((e) => alert("Ayar kaydedilemedi (senkron depolama dolmuş olabilir): " + e.message));
+  const set = (key, v) => chrome.storage.sync.set({ [key]: v }).catch((e) => alert(rbxT("Couldn't save setting (sync storage may be full):") + " " + e.message));
 
   const look = el("div", "group");
   const lr = el("div", "row");
-  const names = { default: "Roblox varsayılanı", amoled: "AMOLED siyah", glass: "Liquid glass" };
-  const lt = el("span", null, `Tema: ${names[s.theme] || names.default}`);
-  const open = el("button", "btn", "Tema ve arka plan");
+  const names = { default: "Roblox default", amoled: "AMOLED black", glass: "Liquid glass" };
+  const lt = el("span", null, `${rbxT("Theme")}: ${rbxT(names[s.theme] || names.default)}`);
+  const open = el("button", "btn", rbxT("Theme and background"));
   open.onclick = () => chrome.runtime.openOptionsPage();
   lr.append(lt, open);
-  look.append(lr);
-  box.append(el("div", "sec", "Görünüm"), look);
+  const langRow = el("div", "row");
+  const lang = el("select");
+  for (const [v, l] of [["auto", rbxT("Auto")], ["en", "English"], ["tr", "Türkçe"]]) {
+    const o = el("option", null, l);
+    o.value = v;
+    lang.append(o);
+  }
+  lang.value = s.lang || "auto";
+  lang.onchange = async () => {
+    await chrome.storage.sync.set({ lang: lang.value });
+    localStorage.setItem("rbxs-lang", lang.value);
+    location.reload();
+  };
+  langRow.append(el("span", null, rbxT("Language")), lang);
+  look.append(lr, langRow);
+  box.append(el("div", "sec", rbxT("Appearance")), look);
 
   for (const [title, items] of GROUPS) {
     const g = el("div", "group");
@@ -285,7 +300,7 @@ const loadSettings = async () => {
         t.classList.toggle("on", s[key]);
         set(key, s[key]);
       };
-      r.append(el("span", null, label), t);
+      r.append(el("span", null, rbxT(label)), t);
       if (key === "robuxCash") {
         const rate = el("select");
         for (const [v, l] of [["499-500", "$4.99/500"], ["999-1000", "$9.99/1000"], ["1999-2000", "$19.99/2000"], ["380-1000", "DevEx $3.80/1000"]]) {
@@ -304,7 +319,7 @@ const loadSettings = async () => {
           cur.append(o);
         }
         cur.value = s.cashCurrency || "USD";
-        cur.title = "Para birimi. Kur günlük güncellenir (Rates By Exchange Rate API)";
+        cur.title = rbxT("Currency. Rate updates daily (Rates By Exchange Rate API)");
         cur.onchange = async () => {
           if (cur.value === "USD") return chrome.storage.sync.set({ cashCurrency: "USD", cashFx: 1 });
           try {
@@ -314,7 +329,7 @@ const loadSettings = async () => {
             await chrome.storage.sync.set({ cashCurrency: cur.value, cashFx: fx });
             await chrome.storage.local.set({ fxAt: Date.now() });
           } catch (e) {
-            alert("Kur alınamadı: " + e.message);
+            alert(rbxT("Couldn't get exchange rate: ") + e.message);
             cur.value = s.cashCurrency || "USD";
           }
         };
@@ -328,27 +343,27 @@ const loadSettings = async () => {
           iv.append(o);
         }
         iv.value = s.friendInterval || 30;
-        iv.title = "Ne sıklıkla kontrol edilsin";
+        iv.title = rbxT("How often to check");
         iv.onchange = () => set("friendInterval", +iv.value);
         r.insertBefore(iv, t);
       }
       g.append(r);
     }
-    box.append(el("div", "sec", title), g);
+    box.append(el("div", "sec", rbxT(title)), g);
   }
   const test = el("div", "group");
   const tr = el("div", "row");
-  const tBtn = el("button", "btn ghost", "Test bildirimi");
-  const tOut = el("span", null, "Bildirimler çalışıyor mu?");
+  const tBtn = el("button", "btn ghost", rbxT("Test notification"));
+  const tOut = el("span", null, rbxT("Are notifications working?"));
   tOut.style.cssText = "font-size:12px;color:var(--sub)";
   tBtn.onclick = () =>
     chrome.runtime.sendMessage({ type: "rbxs-test" }, (r) => {
-      tOut.textContent = r?.id ? `Hesap görünüyor · ${r.watch} kişi takipte` : "Arka plan hesabını göremiyor!";
+      tOut.textContent = r?.id ? rbxT("Account visible · watching {n}", { n: r.watch }) : rbxT("Background can't see your account!");
     });
   tr.append(tOut, tBtn);
   test.append(tr);
-  box.append(el("div", "sec", "Bildirim testi"), test);
-  box.append(el("div", "muted", "Çoğu ayar anında uygulanır; uygulanmazsa sayfayı yenile."));
+  box.append(el("div", "sec", rbxT("Notification test")), test);
+  box.append(el("div", "muted", rbxT("Most settings apply instantly; if not, reload the page.")));
 };
 
 const TABS = { friends: loadFriends, time: loadTime, wish: loadWish, settings: loadSettings };

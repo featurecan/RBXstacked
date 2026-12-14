@@ -1,5 +1,8 @@
 // Arka plan: ID kopyala menusu, server katilim, Rolimons cache, oynama suresi, arkadas ve fiyat bildirimleri
-importScripts("js/settings.js");
+importScripts("js/settings.js", "js/i18n.js");
+// Dil ayari (arka planda localStorage yok)
+chrome.storage.sync.get("lang", (s) => (rbxLangSet = s.lang || "auto"));
+chrome.storage.onChanged.addListener((ch, area) => area === "sync" && ch.lang && (rbxLangSet = ch.lang.newValue || "auto"));
 
 const PATTERNS = [
   /roblox\.com\/(?:catalog|bundles)\/(\d+)/,
@@ -15,7 +18,7 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
   chrome.contextMenus.create({
     id: "rbxs-copyid",
-    title: "ID'yi Kopyala",
+    title: chrome.i18n.getMessage("copyId") || "Copy ID",
     contexts: ["link"],
     targetUrlPatterns: ["*://*.roblox.com/*"],
   });
@@ -128,7 +131,7 @@ const trackPlaytime = async () => {
   const { playtime = {}, playDaily = {} } = await chrome.storage.local.get(["playtime", "playDaily"]);
   const g = (playtime[key] ||= { minutes: 0 });
   g.minutes += TICK_MIN;
-  g.name = p.lastLocation || g.name || "Bilinmeyen oyun";
+  g.name = p.lastLocation || g.name || rbxT("Unknown game");
   g.placeId = p.rootPlaceId || p.placeId || g.placeId;
   g.universeId = p.universeId || g.universeId;
   g.last = Date.now();
@@ -174,7 +177,7 @@ const checkFriends = async (all) => {
     const url = page
       ? `https://www.roblox.com/games/${page}${p.placeId && p.gameId ? `#rbxs-join=${p.placeId}:${p.gameId}` : ""}`
       : `https://www.roblox.com/users/${p.userId}/profile`;
-    notify(`${names.get(p.userId) || "Arkadaşın"} oyuna girdi`, (p.lastLocation || "Bir oyun") + " · tıkla ve katıl", url, "friend");
+    notify(rbxT("{name} joined a game", { name: names.get(p.userId) || rbxT("Your friend") }), rbxT("{game} · click to join", { game: p.lastLocation || rbxT("A game") }), url, "friend");
   }
 };
 
@@ -220,7 +223,7 @@ chrome.storage.onChanged.addListener(async (ch, area) => {
       const keep = {};
       for (const [type, id, target] of list) {
         const k = type + ":" + id;
-        keep[k] = { ...(wishlist[k] || { type, id, name: "Yükleniyor", price: 0, onSale: false, added: Date.now() }), target };
+        keep[k] = { ...(wishlist[k] || { type, id, name: rbxT("Loading"), price: 0, onSale: false, added: Date.now() }), target };
       }
       if (JSON.stringify(keep) !== JSON.stringify(wishlist)) await chrome.storage.local.set({ wishlist: keep });
     }
@@ -233,7 +236,7 @@ const wishInit = async () => {
   if (wishSync?.length) {
     for (const [type, id, target] of wishSync) {
       const k = type + ":" + id;
-      wishlist[k] = { ...(wishlist[k] || { type, id, name: "Yükleniyor", price: 0, onSale: false, added: Date.now() }), target };
+      wishlist[k] = { ...(wishlist[k] || { type, id, name: rbxT("Loading"), price: 0, onSale: false, added: Date.now() }), target };
     }
     await chrome.storage.local.set({ wishlist });
   } else if (Object.keys(wishlist).length) await chrome.storage.sync.set({ wishSync: wishCompact(wishlist) });
@@ -245,7 +248,7 @@ const checkTrades = async () => {
   const { tradeCount } = await chrome.storage.local.get("tradeCount");
   await chrome.storage.local.set({ tradeCount: count });
   if (tradeCount != null && count > tradeCount) {
-    notify("Yeni trade teklifi", `${count} bekleyen teklifin var`, "https://www.roblox.com/trades", "trade");
+    notify(rbxT("New trade offer"), rbxT("You have {n} pending offers", { n: count }), "https://www.roblox.com/trades", "trade");
   }
 };
 
@@ -266,9 +269,9 @@ const checkPrices = async () => {
     const onSale = isLimited(x) ? price > 0 : x.priceStatus !== "Off Sale" && x.price != null;
     const url = `https://www.roblox.com/${w.type === "Bundle" ? "bundles" : "catalog"}/${w.id}`;
     let alert = null;
-    if (onSale && !w.onSale) alert = ["Satışa çıktı", `${x.name}: ${price} R$`];
-    else if (onSale && w.target && price <= w.target && !(w.price <= w.target)) alert = ["Hedef fiyata indi", `${x.name}: ${price} R$ (hedef ${w.target})`];
-    else if (onSale && w.onSale && price < w.price) alert = ["Fiyat düştü", `${x.name}: ${w.price} → ${price} R$`];
+    if (onSale && !w.onSale) alert = [rbxT("Now on sale"), `${x.name}: ${price} R$`];
+    else if (onSale && w.target && price <= w.target && !(w.price <= w.target)) alert = [rbxT("Hit your target price"), `${x.name}: ${price} R$ (${rbxT("target")} ${w.target})`];
+    else if (onSale && w.onSale && price < w.price) alert = [rbxT("Price dropped"), `${x.name}: ${w.price} → ${price} R$`];
     if (alert) {
       notify(alert[0], alert[1], url, "price");
       await bump("alerts");
@@ -310,9 +313,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       const id = await myId();
       const { watchFriends = [] } = await chrome.storage.sync.get("watchFriends");
       const msgText = id
-        ? `Arka plan hesabını görüyor (id ${id}). Takip edilen: ${watchFriends.length} kişi.`
-        : "Arka plan Roblox hesabını GÖREMİYOR. Brave'de roblox.com için çerez engelini kaldır.";
-      notify("RBXstacked bildirim testi", msgText, "");
+        ? rbxT("Background sees your account (id {id}). Watching {n} people.", { id, n: watchFriends.length })
+        : rbxT("Background CAN'T see your Roblox account. In Brave, allow cookies for roblox.com.");
+      notify(rbxT("RBXstacked notification test"), msgText, "");
       sendResponse({ id, watch: watchFriends.length });
     })();
     return true;

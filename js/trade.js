@@ -29,7 +29,7 @@
     b.className = "rbxs-tv";
     b.textContent = rbxShort(v.value);
     const warn = rbxRoliWarn(v);
-    b.title = rbxRoliLine(v) + (warn.length ? "\nDikkat: " + warn.join(", ") : "");
+    b.title = rbxRoliLine(v) + (warn.length ? "\n" + rbxT("Warning:") + " " + warn.join(", ") : "");
     if (warn.length) b.textContent += " !";
     b.style.cssText = `position:absolute;top:4px;right:4px;z-index:5;padding:1px 6px;border-radius:4px;font:700 11px Arial;color:#fff;background:${warn.length ? "#d9822b" : "#00b06f"};pointer-events:none`;
     if (getComputedStyle(card).position === "static") card.style.position = "relative";
@@ -56,7 +56,15 @@
       if (!e.target.closest?.(".btn-cta-md, .btn-cta-lg, .btn-cta-sm, .btn-cta-xs")) return;
       const loss = guard.give - guard.get;
       if (loss <= 0 || loss / (guard.give || 1) <= 0.1) return;
-      const ok = confirm(`RBXstacked: Bu trade'de yaklaşık ${rbxNum(loss)} değer kaybediyorsun (%${Math.round((loss / guard.give) * 100)}).\nVerdiğin: ${rbxNum(guard.give)} · Aldığın: ${rbxNum(guard.get)}\n\nYine de devam edilsin mi?`);
+      const ok = confirm(
+        "RBXstacked: " +
+          rbxT("You lose about {loss} value in this trade ({p}%).\nYou give: {give} · You get: {get}\n\nContinue anyway?", {
+            loss: rbxNum(loss),
+            p: Math.round((loss / guard.give) * 100),
+            give: rbxNum(guard.give),
+            get: rbxNum(guard.get),
+          })
+      );
       if (!ok) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -80,7 +88,7 @@
         const sum = document.createElement("div");
         sum.className = "rbxs-trade-sum";
         sum.style.cssText = "margin:6px 0;padding:6px 10px;border-radius:6px;font:600 13px 'Builder Sans',Arial;color:#fff;background:#3a2326;border:1px solid #5a3236";
-        sum.textContent = "Rolimons'a ulaşılamadı, değerler gösterilemiyor";
+        sum.textContent = rbxT("Couldn't reach Rolimons, values unavailable");
         box.prepend(sum);
       }
       return;
@@ -114,14 +122,14 @@
         sum.style.cssText = "margin:6px 0;padding:6px 10px;border-radius:6px;font:600 13px 'Builder Sans',Arial;color:#fff;background:#232527;border:1px solid #393b3d";
         box.prepend(sum);
       }
-      let text = `Değer: ${rbxNum(value)} · RAP: ${rbxNum(rap)}`;
+      let text = `${rbxT("Value")}: ${rbxNum(value)} · RAP: ${rbxNum(rap)}`;
       if (totals.length === 2 && mine >= 0 && i !== mine) {
         const diff = value - totals[mine].value;
-        text += diff >= 0 ? `  ·  +${rbxNum(diff)} kazanç` : `  ·  ${rbxNum(diff)} zarar`;
+        text += "  ·  " + (diff >= 0 ? rbxT("+{n} gain", { n: rbxNum(diff) }) : rbxT("{n} loss", { n: rbxNum(diff) }));
       } else if (totals.length === 2 && mine < 0 && i === 1) {
-        text += `  ·  fark ${rbxNum(Math.abs(value - totals[0].value))}`; // taraf belli degil
+        text += "  ·  " + rbxT("difference {n}", { n: rbxNum(Math.abs(value - totals[0].value)) }); // taraf belli degil
       }
-      if (warns) text += `  ·  ${warns} item projected/hyped!`;
+      if (warns) text += "  ·  " + rbxT("{n} items projected/hyped!", { n: warns });
       if (sum.textContent !== text) sum.textContent = text;
     });
   };

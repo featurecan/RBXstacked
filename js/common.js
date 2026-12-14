@@ -16,7 +16,7 @@ function rbxExpect(name, found, ms = 10000) {
   setTimeout(() => {
     if (found() || rbxWarned.has(name)) return;
     rbxWarned.add(name);
-    rbxWarn(`${name} bulunamadı: Roblox sayfa yapısını değiştirmiş olabilir`);
+    rbxWarn(rbxT("{name} not found: Roblox may have changed the page", { name }));
   }, ms);
 }
 
@@ -124,16 +124,16 @@ function rbxMyId() {
   return (rbxMeP ??= rbxGet("https://users.roblox.com/v1/users/authenticated").then((d) => d.id || null, () => null));
 }
 
-const rbxNum = (x) => Math.round(x || 0).toLocaleString("tr-TR");
-const rbxShort = (x) => Intl.NumberFormat("tr-TR", { notation: "compact", maximumFractionDigits: 1 }).format(x || 0);
+const rbxNum = (x) => Math.round(x || 0).toLocaleString(rbxLocale());
+const rbxShort = (x) => Intl.NumberFormat(rbxLocale(), { notation: "compact", maximumFractionDigits: 1 }).format(x || 0);
 
 function rbxAgo(iso) {
   const s = (new Date(iso) - Date.now()) / 1000;
-  const rtf = new Intl.RelativeTimeFormat("tr", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(rbxLang(), { numeric: "auto" });
   for (const [u, sec] of [["year", 31536000], ["month", 2592000], ["day", 86400], ["hour", 3600], ["minute", 60]]) {
     if (Math.abs(s) >= sec) return rtf.format(Math.round(s / sec), u);
   }
-  return "az önce";
+  return rbxT("just now");
 }
 
 // Sayfada tam olarak `text` yazan en buyuk fontlu elementi bulur (Roblox sinif adlarina baglanmamak icin)
@@ -225,25 +225,25 @@ function rbxRolimons() {
     }
   }));
 }
-const RBX_DEMAND = { 0: "Berbat", 1: "Düşük", 2: "Normal", 3: "Yüksek", 4: "Muhteşem" };
+const RBX_DEMAND = { 0: "Terrible", 1: "Low", 2: "Normal", 3: "High", 4: "Amazing" };
 function rbxRoliValue(items, id) {
   const it = items?.[id];
   if (!it) return null;
   return {
     rap: it[2],
     value: it[3] > 0 ? it[3] : it[2],
-    demand: RBX_DEMAND[it[5]] || null,
-    trend: RBX_TREND[it[6]] || null,
+    demand: it[5] in RBX_DEMAND ? rbxT(RBX_DEMAND[it[5]]) : null,
+    trend: it[6] in RBX_TREND ? rbxT(RBX_TREND[it[6]]) : null,
     projected: it[7] === 1,
     hyped: it[8] === 1,
     rare: it[9] === 1,
   };
 }
-const RBX_TREND = { 0: "Düşüyor", 1: "Dengesiz", 2: "Sabit", 3: "Yükseliyor", 4: "Dalgalı" };
+const RBX_TREND = { 0: "Lowering", 1: "Unstable", 2: "Stable", 3: "Raising", 4: "Fluctuating" };
 // Dikkat edilmesi gerekenler: projected = fiyati yapay sisirilmis, hyped = gecici ilgi
-const rbxRoliWarn = (v) => [v?.projected && "Projected (fiyatı şişirilmiş)", v?.hyped && "Hyped (geçici ilgi)"].filter(Boolean);
+const rbxRoliWarn = (v) => [v?.projected && rbxT("Projected (price inflated)"), v?.hyped && rbxT("Hyped (temporary interest)")].filter(Boolean);
 const rbxRoliLine = (v) =>
-  [`Değer ${rbxNum(v.value)}`, `RAP ${rbxNum(v.rap)}`, v.demand && `Talep ${v.demand}`, v.trend && `Trend ${v.trend}`, v.rare && "Nadir"].filter(Boolean).join(" · ");
+  [rbxT("Value {n}", { n: rbxNum(v.value) }), `RAP ${rbxNum(v.rap)}`, v.demand && rbxT("Demand {d}", { d: v.demand }), v.trend && rbxT("Trend {t}", { t: v.trend }), v.rare && rbxT("Rare")].filter(Boolean).join(" · ");
 
 // Mini fiyat grafigi (SVG): points = [{ value, date }] yeniden eskiye
 function rbxSparkline(points, w = 220, h = 44) {
@@ -351,7 +351,7 @@ function rbxModal(title) {
   rbxActiveModal?.close();
   const wrap = document.createElement("div");
   wrap.id = "rbxs-modal";
-  wrap.innerHTML = `<div class="rbxs-m-box"><div class="rbxs-m-head"><span class="rbxs-m-title"></span><button class="rbxs-m-x" title="Kapat">✕</button></div><div class="rbxs-m-body"></div></div>`;
+  wrap.innerHTML = `<div class="rbxs-m-box"><div class="rbxs-m-head"><span class="rbxs-m-title"></span><button class="rbxs-m-x" title="${rbxT("Close")}">✕</button></div><div class="rbxs-m-body"></div></div>`;
   wrap.querySelector(".rbxs-m-title").textContent = title;
   // odak pencerede degilken Esc
   const esc = (e) => e.key === "Escape" && modal.close();

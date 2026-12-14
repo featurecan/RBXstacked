@@ -6,7 +6,7 @@
   const gameUrl = (placeId) => placeId && `https://www.roblox.com/games/${placeId}`;
 
   // Her istatistik: string | { text, href, onClick, title, on } | null (null = gosterme)
-  const STATUS = [["Çevrimdışı", ""], ["Sitede", "b"], ["Oyunda", "g"], ["Studio'da", "o"]];
+  const STATUS = [[rbxT("Offline"), ""], [rbxT("Online"), "b"], [rbxT("In game"), "g"], [rbxT("In Studio"), "o"]];
   const presenceP = new Map(); // durum ve "birlikte oynuyor" ayni istegi paylassin
   const presenceOf = (id) => {
     if (!presenceP.has(id)) presenceP.set(id, postJson("https://presence.roblox.com/v1/presence/users", { userIds: [+id] }).then((d) => d?.userPresences?.[0] || null));
@@ -38,7 +38,7 @@
   };
 
   const openPlayingWith = (groups, names, heads) => {
-    const m = rbxModal("Birlikte oynadıkları");
+    const m = rbxModal(rbxT("Playing with"));
     for (const [label, list, sub] of groups) {
       if (!list.length) continue;
       const sec = document.createElement("div");
@@ -86,21 +86,21 @@
     const label = (p) => names.get(p.userId)?.displayName || "?";
     const first = together.slice(0, 2).map(label).join(", ");
     const text = together.length
-      ? `Birlikte oynuyor: ${first}${together.length > 2 ? ` +${together.length - 2}` : ""}${hidden.length ? ` · ${hidden.length} gizli` : ""}`
+      ? rbxT("Playing with: {names}", { names: first + (together.length > 2 ? ` +${together.length - 2}` : "") }) + (hidden.length ? " · " + rbxT("{n} hidden", { n: hidden.length }) : "")
       : other.length
-        ? `Oyundaki arkadaşları: ${other.length}${hidden.length ? ` · ${hidden.length} gizli` : ""}`
-        : `Oyunda ${hidden.length} arkadaşı var (oyunları gizli)`;
+        ? `${rbxT("Friends in game")}: ${other.length}` + (hidden.length ? " · " + rbxT("{n} hidden", { n: hidden.length }) : "")
+        : rbxT("{n} friends in game (games hidden)", { n: hidden.length });
     return {
       text: text + " ›",
       imgs: together.slice(0, 3).map((p) => heads.get(p.userId)).filter(Boolean),
-      title: "Listeyi aç",
+      title: rbxT("Open list"),
       onClick: () =>
         openPlayingWith(
           [
-            ["Aynı serverda", sameServer, () => ""],
-            ["Aynı oyunda, başka serverda", sameGame, () => ""],
-            ["Oyundaki arkadaşları", other, (p) => (p.lastLocation ? ` · ${p.lastLocation}` : "")],
-            ["Oyunda ama oyunu gizli", hidden, () => ""],
+            [rbxT("Same server"), sameServer, () => ""],
+            [rbxT("Same game, other server"), sameGame, () => ""],
+            [rbxT("Friends in game"), other, (p) => (p.lastLocation ? ` · ${p.lastLocation}` : "")],
+            [rbxT("In game, game hidden"), hidden, () => ""],
           ],
           names,
           heads
@@ -112,12 +112,12 @@
     const ids = (await getJson(`https://avatar.roblox.com/v1/users/${id}/currently-wearing`))?.assetIds || [];
     if (!ids.length) return null;
     const { total, offsale } = await rbxOutfitCost(ids);
-    return `Avatar: ${rbxNum(total)} R$${offsale ? ` (+${offsale} satışta değil)` : ""}`;
+    return `Avatar: ${rbxNum(total)} R$` + (offsale ? " " + rbxT("(+{n} off sale)", { n: offsale }) : "");
   };
 
   const openLimiteds = async (list) => {
-    const m = rbxModal(`Limited'lar (${list.length})`);
-    m.body.innerHTML = `<div class="rbxs-empty">Yükleniyor...</div>`;
+    const m = rbxModal(`${rbxT("Limiteds")} (${list.length})`);
+    m.body.innerHTML = `<div class="rbxs-empty">${rbxT("Loading...")}</div>`;
     const [roli, thumbs] = await Promise.all([rbxRolimons(), rbxThumbs("Asset", [...new Set(list.map((x) => x.assetId))], "110x110")]);
     const rows = list.map((x) => ({ ...x, roli: rbxRoliValue(roli, x.assetId) }));
     const val = (x) => x.roli?.value ?? x.recentAveragePrice ?? 0;
@@ -129,9 +129,9 @@
       const top = document.createElement("div");
       top.className = "rbxs-row";
       top.innerHTML = `<div style="flex:1"><b></b><div style="font-size:12px;opacity:.6"></div></div>`;
-      top.querySelector("b").textContent = `Toplam değer: ${rbxNum(totalVal)} R$`;
-      top.querySelector("div div").textContent = `RAP: ${rbxNum(totalRap)} R$${roli ? " · değerler Rolimons" : ""}`;
-      for (const [k, label] of [["value", "Değer"], ["rap", "RAP"], ["name", "İsim"]]) {
+      top.querySelector("b").textContent = rbxT("Total value: {n} R$", { n: rbxNum(totalVal) });
+      top.querySelector("div div").textContent = `RAP: ${rbxNum(totalRap)} R$${roli ? " · " + rbxT("values from Rolimons") : ""}`;
+      for (const [k, label] of [["value", rbxT("Value")], ["rap", "RAP"], ["name", rbxT("Name")]]) {
         const b = document.createElement("button");
         b.className = "rbxs-btn" + (sort === k ? "" : " ghost");
         b.textContent = label;
@@ -141,7 +141,7 @@
       m.body.append(top);
       const cmp = { value: (a, b) => val(b) - val(a), rap: (a, b) => (b.recentAveragePrice || 0) - (a.recentAveragePrice || 0), name: (a, b) => a.name.localeCompare(b.name) }[sort];
       for (const x of [...rows].sort(cmp)) {
-        const extra = [x.serialNumber ? `#${x.serialNumber}` : "", x.roli?.demand ? `Talep: ${x.roli.demand}` : "", x.roli?.projected ? "şişirilmiş" : ""].filter(Boolean);
+        const extra = [x.serialNumber ? `#${x.serialNumber}` : "", x.roli?.demand ? `${rbxT("Demand")}: ${x.roli.demand}` : "", x.roli?.projected ? rbxT("inflated") : ""].filter(Boolean);
         m.body.append(
           rbxListItem({
             img: thumbs.get(x.assetId),
@@ -163,8 +163,8 @@
     const roli = await rbxRolimons();
     const value = roli ? list.reduce((s, x) => s + (rbxRoliValue(roli, x.assetId)?.value ?? x.recentAveragePrice ?? 0), 0) : 0;
     return {
-      text: `Limited: ${list.length} adet · ${rbxNum(sum)} R$ RAP${value ? ` · ${rbxNum(value)} değer` : ""} ›`,
-      title: "Toplam hesap değeri Rolimons değerleriyle hesaplanır. Listeyi aç",
+      text: rbxT("Limiteds: {n} · {rap} R$ RAP", { n: list.length, rap: rbxNum(sum) }) + (value ? " · " + rbxT("{n} value", { n: rbxNum(value) }) : "") + " ›",
+      title: rbxT("Total account value uses Rolimons values. Open list"),
       onClick: () => openLimiteds(list),
     };
   };
@@ -173,21 +173,21 @@
     const b = (await getJson(`https://badges.roblox.com/v1/users/${id}/badges?limit=10&sortOrder=Desc`))?.data?.[0];
     if (!b) return null;
     const when = (await getJson(`https://badges.roblox.com/v1/users/${id}/badges/awarded-dates?badgeIds=${b.id}`))?.data?.[0]?.awardedDate;
-    return { text: `Son rozet: ${b.awardingUniverse?.name || b.name}${when ? ` (${rbxAgo(when)})` : ""}`, href: gameUrl(b.awardingUniverse?.rootPlaceId) };
+    return { text: `${rbxT("Last badge:")} ${b.awardingUniverse?.name || b.name}${when ? ` (${rbxAgo(when)})` : ""}`, href: gameUrl(b.awardingUniverse?.rootPlaceId) };
   };
 
   const groups = async (id) => {
     const d = (await getJson(`https://groups.roblox.com/v1/users/${id}/groups/roles`))?.data;
     if (!d?.length) return null;
     const owned = d.filter((g) => g.group?.owner?.userId === +id).length;
-    return `${d.length} grup${owned ? ` (${owned} tanesinin sahibi)` : ""}`;
+    return rbxT("{n} groups", { n: d.length }) + (owned ? " " + rbxT("(owns {n})", { n: owned }) : "");
   };
 
   const games = async (id) => {
     const d = (await getJson(`https://games.roblox.com/v2/users/${id}/games?accessFilter=Public&limit=50`))?.data;
     if (!d?.length) return null;
     const visits = d.reduce((s, g) => s + (g.placeVisits || 0), 0);
-    return `${d.length}${d.length === 50 ? "+" : ""} oyun · ${rbxNum(visits)} ziyaret`;
+    return rbxT("{n} games · {v} visits", { n: d.length + (d.length === 50 ? "+" : ""), v: rbxNum(visits) });
   };
 
   const premium = async (id) =>
@@ -199,18 +199,18 @@
     const { watchFriends = [] } = await chrome.storage.sync.get("watchFriends");
     const on = watchFriends.includes(+id);
     return {
-      text: on ? "Bildirim açık" : "Oyuna girince bildir",
+      text: on ? rbxT("Notifications on") : rbxT("Notify when they play"),
       on,
-      title: "Bu kişi oyuna girince Windows bildirimi gelir",
+      title: rbxT("You'll get a notification when this person joins a game"),
       onClick: async (e) => {
         const btn = e.currentTarget; // await sonrasi currentTarget null olur
         const { watchFriends: list = [] } = await chrome.storage.sync.get("watchFriends");
         const next = list.includes(+id) ? list.filter((x) => x !== +id) : [...list, +id].slice(-100);
         await chrome.storage.sync.set({ watchFriends: next });
         const now = next.includes(+id);
-        btn.textContent = now ? "Bildirim açık" : "Oyuna girince bildir";
+        btn.textContent = now ? rbxT("Notifications on") : rbxT("Notify when they play");
         btn.classList.toggle("on", now);
-        rbxToast(now ? "Oyuna girince haber vereceğim" : "Bildirim kapatıldı");
+        rbxToast(now ? rbxT("I'll tell you when they play") : rbxT("Notifications off"));
       },
     };
   };
@@ -225,11 +225,11 @@
     if (!both.length) return null;
     const heads = await rbxThumbs("User", both.slice(0, 100), "48x48");
     return {
-      text: `${both.length} ortak arkadaş ›`,
+      text: rbxT("{n} mutual friends", { n: both.length }) + " ›",
       imgs: both.slice(0, 3).map((x) => heads.get(x)).filter(Boolean),
-      title: "Listeyi aç",
+      title: rbxT("Open list"),
       onClick: async () => {
-        const m = rbxModal(`Ortak arkadaşlar (${both.length})`);
+        const m = rbxModal(`${rbxT("Mutual friends")} (${both.length})`);
         const users = await postJson("https://users.roblox.com/v1/users", { userIds: both.slice(0, 100), excludeBannedUsers: false });
         for (const u of users?.data || []) m.body.append(rbxListItem({ img: heads.get(u.id), title: u.displayName, sub: "@" + u.name, href: `https://www.roblox.com/users/${u.id}/profile` }));
       },
@@ -310,10 +310,10 @@
     box.id = "rbxs-profile-info";
     box.dataset.userId = m[1];
     box.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;font-size:12px;font-weight:400;margin:6px 0";
-    box.append(chip(`Hesap: ${new Date(user.created).toLocaleDateString("tr-TR")} (${rbxAgo(user.created)})`));
+    box.append(chip(`${rbxT("Joined:")} ${new Date(user.created).toLocaleDateString(rbxLocale())} (${rbxAgo(user.created)})`));
     const names = (hist?.data || []).map((x) => x.name).filter((x) => x !== user.name);
     if (names.length) {
-      box.append(chip({ text: `Eski isimler: ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` (+${names.length - 5})` : ""}`, title: names.join(", ") }));
+      box.append(chip({ text: `${rbxT("Past names:")} ${names.slice(0, 5).join(", ")}${names.length > 5 ? ` (+${names.length - 5})` : ""}`, title: names.join(", ") }));
     }
     // sira sabit kalsin diye her istatistige yer tutucu
     for (const p of [...extra, watch(m[1]).catch(() => null)]) {

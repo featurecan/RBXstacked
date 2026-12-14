@@ -39,9 +39,9 @@
     if (!d || !row.isConnected || document.querySelector(".rbxs-info-row")) return;
 
     const rows = [];
-    if (Number.isSafeInteger(d.Sales) && d.Sales > 0) rows.push(makeRow("Sales", d.Sales.toLocaleString("en-US")));
-    if (d.Created) rows.push(makeRow("Created", fmtDate(d.Created)));
-    if (d.Updated) rows.push(makeRow("Updated", fmtDate(d.Updated)));
+    if (Number.isSafeInteger(d.Sales) && d.Sales > 0) rows.push(makeRow(rbxT("Sales"), d.Sales.toLocaleString(rbxLocale())));
+    if (d.Created) rows.push(makeRow(rbxT("Created"), fmtDate(d.Created)));
+    if (d.Updated) rows.push(makeRow(rbxT("Updated"), fmtDate(d.Updated)));
     row.after(...rows);
   };
 

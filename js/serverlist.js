@@ -62,7 +62,7 @@
     for (let i = 0; ; i++) {
       const res = await fetch(url, opts);
       if (res.ok) return res.json();
-      if (res.status !== 429 || i >= 3) throw new Error(res.status === 429 ? "Roblox istek limiti doldu, 1 dk bekleyip ↻ bas" : "Roblox API hatası " + res.status);
+      if (res.status !== 429 || i >= 3) throw new Error(res.status === 429 ? rbxT("Roblox rate limit hit, wait 1 min and press ↻") : rbxT("Roblox API error") + " " + res.status);
       await sleep((+res.headers.get("retry-after") || 3 * (i + 1)) * 1000);
     }
   };
@@ -149,7 +149,7 @@
     if (!slice.length) {
       const msg = document.createElement("div");
       msg.className = "rbxs-sl-msg";
-      msg.textContent = state.loading ? "Yükleniyor..." : state.error || "Server bulunamadı";
+      msg.textContent = state.loading ? rbxT("Loading...") : state.error || rbxT("No servers found");
       list.append(msg);
     }
     for (const s of slice) {
@@ -162,25 +162,25 @@
           <div class="rbxs-sl-bar"><i class="${fill >= 85 ? "hi" : ""}" style="width:${fill}%"></i></div>
           <div class="rbxs-sl-sub"></div>
         </div>`;
-      row.querySelector(".rbxs-sl-count").textContent = `${s.playing}/${s.maxPlayers} oyuncu`;
+      row.querySelector(".rbxs-sl-count").textContent = rbxT("{n}/{max} players", { n: s.playing, max: s.maxPlayers });
       row.querySelector(".rbxs-sl-sub").textContent = `ping ${Math.round(s.ping ?? 0)} · fps ${Math.round(s.fps ?? 0)}`;
 
       const copy = document.createElement("button");
       copy.className = "rbxs-sl-copy";
       copy.textContent = "Link";
-      copy.title = "Bu server'ın davet linkini kopyala";
+      copy.title = rbxT("Copy this server's invite link");
       copy.onclick = () =>
         navigator.clipboard
           .writeText(`https://www.roblox.com/games/start?placeId=${state.placeId}&gameInstanceId=${s.id}`)
-          .then(() => flash(copy, "Kopyalandı", "Link"), () => flash(copy, "Olmadı", "Link"));
+          .then(() => flash(copy, rbxT("Copied"), "Link"), () => flash(copy, rbxT("Failed"), "Link"));
 
       const btn = document.createElement("button");
-      btn.textContent = s.playing >= s.maxPlayers ? "Dolu" : "Katıl";
+      btn.textContent = s.playing >= s.maxPlayers ? rbxT("Full") : rbxT("Join");
       btn.disabled = s.playing >= s.maxPlayers;
       btn.onclick = async () => {
         btn.textContent = "...";
         await join(state.placeId, s.id);
-        flash(btn, "Açılıyor", "Katıl", 3000);
+        flash(btn, rbxT("Opening"), rbxT("Join"), 3000);
       };
       row.append(copy, btn);
       list.append(row);
@@ -245,17 +245,17 @@
     panel.dataset.placeId = state.placeId;
     panel.innerHTML = `
       <div class="rbxs-sl-head">
-        <span><span class="rbxs-sl-title">Server listesi</span><span class="rbxs-sl-info"></span></span>
+        <span><span class="rbxs-sl-title">${rbxT("Server list")}</span><span class="rbxs-sl-info"></span></span>
         <span class="rbxs-sl-ctrl">
-          <button class="rbxs-sl-random" title="Uygun bir servera rastgele katıl">Rastgele katıl</button>
-          <button class="rbxs-sl-last" title="Son katıldığın servera geri dön">Son server</button>
-          <button class="rbxs-sl-refresh" title="Listeyi yenile">↻</button>
-          <label><input type="checkbox" class="rbxs-sl-hidefull"> Dolu gizle</label>
+          <button class="rbxs-sl-random" title="${rbxT("Join a random open server")}">${rbxT("Random join")}</button>
+          <button class="rbxs-sl-last" title="${rbxT("Go back to the last server you joined")}">${rbxT("Last server")}</button>
+          <button class="rbxs-sl-refresh" title="${rbxT("Refresh list")}">↻</button>
+          <label><input type="checkbox" class="rbxs-sl-hidefull"> ${rbxT("Hide full")}</label>
           <select class="rbxs-sl-sort">
-            <option value="full">En dolu</option>
-            <option value="empty">En boş</option>
-            <option value="ping">En düşük ping</option>
-            <option value="fps">En yüksek FPS</option>
+            <option value="full">${rbxT("Most full")}</option>
+            <option value="empty">${rbxT("Most empty")}</option>
+            <option value="ping">${rbxT("Lowest ping")}</option>
+            <option value="fps">${rbxT("Highest FPS")}</option>
           </select>
           
         </span>
@@ -301,7 +301,7 @@
       const l = lastServer();
       if (!l) return;
       await join(l.placeId, l.jobId);
-      flash(lastBtn, "Açılıyor", "Son server", 3000);
+      flash(lastBtn, rbxT("Opening"), rbxT("Last server"), 3000);
     };
 
     const random = panel.querySelector(".rbxs-sl-random");
@@ -313,17 +313,17 @@
         .filter((s) => s.playing < s.maxPlayers)
         .slice(0, 30);
       random.disabled = false;
-      if (!pool.length) return flash(random, "Server yok", "Rastgele katıl");
+      if (!pool.length) return flash(random, rbxT("No servers"), rbxT("Random join"));
       const pick = pool[Math.floor(Math.random() * pool.length)];
       await join(state.placeId, pick.id);
-      flash(random, "Açılıyor", "Rastgele katıl", 3000);
+      flash(random, rbxT("Opening"), rbxT("Random join"), 3000);
     };
 
     show(panel, 1);
     return panel;
   };
 
-  // popup'taki "Katıl" buraya #rbxs-join=placeId:jobId ile gelir
+  // popup'taki rbxT("Join") buraya #rbxs-join=placeId:jobId ile gelir
   const hashJoin = () => {
     const h = location.hash.match(/rbxs-join=(\d+):([\w-]+)/);
     if (!h) return;
@@ -337,7 +337,7 @@
     const m = location.pathname.match(/\/games\/(\d+)/);
     if (m && !run.expected) {
       run.expected = true;
-      rbxExpect("Server listesi yeri", () => document.getElementById("rbxs-server-panel"), 15000);
+      rbxExpect(rbxT("Server list anchor"), () => document.getElementById("rbxs-server-panel"), 15000);
     }
     if (!m) return;
     const anchor =

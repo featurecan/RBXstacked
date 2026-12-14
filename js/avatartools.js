@@ -4,25 +4,25 @@
   const AV = "https://avatar.roblox.com";
   const TAB_KEY = "rbxs-avtools-tab";
   const TABS = [
-    ["wear", "Giyilenler"],
-    ["scale", "Boyut"],
-    ["fit", "İnce ayar"],
-    ["skin", "Ten rengi"],
+    ["wear", rbxT("Worn")],
+    ["scale", rbxT("Scale")],
+    ["fit", rbxT("Fine tune")],
+    ["skin", rbxT("Skin color")],
   ];
   const SCALES = [
-    ["height", "Boy"],
-    ["width", "Genişlik"],
-    ["head", "Kafa"],
-    ["proportion", "Oran"],
-    ["bodyType", "Vücut tipi"],
+    ["height", rbxT("Height")],
+    ["width", rbxT("Width")],
+    ["head", rbxT("Head")],
+    ["proportion", rbxT("Proportion")],
+    ["bodyType", rbxT("Body type")],
   ];
   const BODY = [
-    ["headColor3", "Kafa"],
-    ["torsoColor3", "Gövde"],
-    ["leftArmColor3", "Sol kol"],
-    ["rightArmColor3", "Sağ kol"],
-    ["leftLegColor3", "Sol bacak"],
-    ["rightLegColor3", "Sağ bacak"],
+    ["headColor3", rbxT("Head")],
+    ["torsoColor3", rbxT("Torso")],
+    ["leftArmColor3", rbxT("Left arm")],
+    ["rightArmColor3", rbxT("Right arm")],
+    ["leftLegColor3", rbxT("Left leg")],
+    ["rightLegColor3", rbxT("Right leg")],
   ];
 
   const CSS = `
@@ -42,7 +42,7 @@
     #rbxs-avtools .it img{width:100%;aspect-ratio:1;border-radius:6px;background:rgba(128,128,128,.2);display:block}
     #rbxs-avtools .it small{display:block;font-size:11px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #rbxs-avtools .it.out{opacity:.35}
-    #rbxs-avtools .it.out:after{content:"Çıkacak";position:absolute;top:24px;left:0;right:0;font-size:11px;font-weight:700;color:#ff6b6b}
+    #rbxs-avtools .it.out:after{content:"${rbxT("Removing")}";position:absolute;top:24px;left:0;right:0;font-size:11px;font-weight:700;color:#ff6b6b}
     #rbxs-avtools .row{display:flex;align-items:center;gap:8px;margin:6px 0}
     #rbxs-avtools .row label{width:76px;flex-shrink:0}
     #rbxs-avtools .row input[type=range]{flex:1;accent-color:var(--rbxs-accent,#335fff)}
@@ -85,20 +85,20 @@
   // set-wearing-assets basarisiz olsa bile 200 donebilir
   const setWearing = async (assets) => {
     const r = await rbxPost(`${AV}/v2/avatar/set-wearing-assets`, wearBody(assets));
-    if (r.success === false) throw new Error("Roblox kabul etmedi" + (r.invalidAssetIds?.length ? ` (${r.invalidAssetIds.join(", ")})` : ""));
+    if (r.success === false) throw new Error(rbxT("Roblox rejected it") + (r.invalidAssetIds?.length ? ` (${r.invalidAssetIds.join(", ")})` : ""));
   };
 
   // Kayit sonrasi: Roblox editoru tazelensin
   const commit = async (btn, fn) => {
     btn.disabled = true;
-    btn.textContent = "Kaydediliyor...";
+    btn.textContent = rbxT("Saving...");
     try {
       await fn();
       location.reload();
     } catch (e) {
-      rbxToast("Kaydedilemedi: " + e.message);
+      rbxToast(rbxT("Couldn't save:") + " " + e.message);
       btn.disabled = false;
-      btn.textContent = "Kaydet";
+      btn.textContent = rbxT("Save");
     }
   };
 
@@ -106,27 +106,27 @@
   const wearTab = async (data, foot) => {
     const box = el("div");
     const ids = data.avatar.assets.map((a) => a.id);
-    if (!ids.length) return box.append(el("div", "note", "Üstünde item yok.")), box;
-    box.append(el("div", "note", "Yükleniyor..."));
+    if (!ids.length) return box.append(el("div", "note", rbxT("You're not wearing any items."))), box;
+    box.append(el("div", "note", rbxT("Loading...")));
     const out = new Set();
     Promise.all([rbxThumbs("Asset", ids, "110x110"), rbxOutfitCost(ids)]).then(([thumbs, cost]) => {
       const grid = el("div", "grid");
       for (const a of data.avatar.assets) {
         const p = cost.prices.get(a.id);
         const it = el("div", "it");
-        it.title = `${a.name} · ${a.assetType?.name || ""}\nTıkla: çıkarmak için işaretle`;
+        it.title = `${a.name} · ${a.assetType?.name || ""}\n${rbxT("Click: mark to remove")}`;
         const img = el("img");
         img.src = thumbs.get(a.id) || "";
-        it.append(img, el("small", null, p > 0 ? `${rbxShort(p)} R$` : p === "bundle" ? "Paket" : p === "offsale" ? "Satışta yok" : p === 0 ? "Ücretsiz" : "—"));
+        it.append(img, el("small", null, p > 0 ? `${rbxShort(p)} R$` : p === "bundle" ? rbxT("Bundle") : p === "offsale" ? rbxT("Off sale") : p === 0 ? rbxT("Free") : "—"));
         it.onclick = () => {
           out.has(a.id) ? out.delete(a.id) : out.add(a.id);
           it.classList.toggle("out", out.has(a.id));
           foot.save.disabled = !out.size;
-          foot.save.textContent = out.size ? `${out.size} item çıkar` : "Kaydet";
+          foot.save.textContent = out.size ? rbxT("Remove {n} items", { n: out.size }) : rbxT("Save");
         };
         grid.append(it);
       }
-      foot.info.textContent = `Kombin: ${rbxNum(cost.total)} R$${cost.offsale ? ` (+${cost.offsale} satışta değil)` : ""}`;
+      foot.info.textContent = rbxT("Outfit: {n} R$", { n: rbxNum(cost.total) }) + (cost.offsale ? " " + rbxT("(+{n} off sale)", { n: cost.offsale }) : "");
       box.replaceChildren(grid);
     });
     foot.save.onclick = () => commit(foot.save, () => setWearing(data.avatar.assets.filter((a) => !out.has(a.id))));
@@ -136,7 +136,7 @@
   const scaleTab = (data, foot) => {
     const box = el("div");
     if (data.avatar.playerAvatarType !== "R15") {
-      box.append(el("div", "note", "Boyut ayarları sadece R15 avatarlarda çalışır. Avatar tipini R15 yap, sonra buraya dön."));
+      box.append(el("div", "note", rbxT("Scale settings only work on R15 avatars. Switch your avatar to R15, then come back.")));
       return box;
     }
     const next = { ...data.avatar.scales };
@@ -150,7 +150,7 @@
         })
       );
     }
-    box.append(el("div", "note", "Roblox'un izin verdiği en küçük ve en büyük değerler arasında."));
+    box.append(el("div", "note", rbxT("Within the smallest and largest values Roblox allows.")));
     foot.save.onclick = () => commit(foot.save, () => rbxPost(`${AV}/v1/avatar/set-scales`, next));
     return box;
   };
@@ -175,7 +175,7 @@
     const assets = data.avatar.assets.map((a) => ({ ...a }));
     const list = assets.filter((a) => types.includes(a.assetType?.id) && boundsFor(data.rules, a.assetType.id));
     if (!list.length) {
-      box.append(el("div", "note", types.length ? "Üstünde ince ayar yapılabilen aksesuar yok." : "Roblox bu hesapta aksesuar ince ayarını açmamış."));
+      box.append(el("div", "note", types.length ? rbxT("You're not wearing any adjustable accessories.") : rbxT("Roblox hasn't enabled accessory adjustment on this account.")));
       return box;
     }
     const dirty = () => (foot.save.disabled = false);
@@ -187,20 +187,20 @@
       const draw = () => {
         d.querySelectorAll(".row,.mini").forEach((x) => x.remove());
         for (const ax of ["X", "Y", "Z"]) {
-          if (b.position?.[ax]) d.append(slider(`Konum ${ax}`, b.position[ax].min, b.position[ax].max, 0.01, a.meta.position[ax], (v) => v.toFixed(2), (v) => ((a.meta.position[ax] = round(v)), dirty())));
+          if (b.position?.[ax]) d.append(slider(`${rbxT("Position")} ${ax}`, b.position[ax].min, b.position[ax].max, 0.01, a.meta.position[ax], (v) => v.toFixed(2), (v) => ((a.meta.position[ax] = round(v)), dirty())));
         }
         for (const ax of ["X", "Y", "Z"]) {
-          if (b.rotation?.[ax]) d.append(slider(`Açı ${ax}`, b.rotation[ax].min, b.rotation[ax].max, 1, a.meta.rotation[ax], (v) => Math.round(v) + "°", (v) => ((a.meta.rotation[ax] = Math.round(v)), dirty())));
+          if (b.rotation?.[ax]) d.append(slider(`${rbxT("Rotation")} ${ax}`, b.rotation[ax].min, b.rotation[ax].max, 1, a.meta.rotation[ax], (v) => Math.round(v) + "°", (v) => ((a.meta.rotation[ax] = Math.round(v)), dirty())));
         }
         if (b.scale?.X) {
           d.append(
-            slider("Boyut", b.scale.X.min, b.scale.X.max, 0.01, a.meta.scale.X, pct, (v) => {
+            slider(rbxT("Scale"), b.scale.X.min, b.scale.X.max, 0.01, a.meta.scale.X, pct, (v) => {
               a.meta.scale = { X: round(v), Y: round(v), Z: round(v) };
               dirty();
             })
           );
         }
-        const reset = el("button", "mini", "Sıfırla");
+        const reset = el("button", "mini", rbxT("Reset"));
         reset.onclick = () => {
           a.meta = metaOf({ meta: { version: a.meta.version, order: a.meta.order, puffiness: a.meta.puffiness } });
           dirty();
@@ -218,7 +218,7 @@
   const skinTab = (data, foot) => {
     const box = el("div");
     const colors = { ...data.avatar.bodyColor3s };
-    if (!colors.headColor3) return box.append(el("div", "note", "Ten rengi alınamadı.")), box;
+    if (!colors.headColor3) return box.append(el("div", "note", rbxT("Couldn't load skin color."))), box;
     const inputs = {};
     const set = (k, hex) => {
       colors[k] = hex.replace("#", "").toUpperCase();
@@ -228,7 +228,7 @@
     const all = Object.assign(el("input"), { type: "color", value: "#" + colors.headColor3 });
     all.oninput = () => BODY.forEach(([k]) => set(k, all.value));
     const top = el("div", "row");
-    top.append(el("label", null, "Hepsi"), all, el("span", "note", "Paletin dışında istediğin rengi seç"));
+    top.append(el("label", null, rbxT("All")), all, el("span", "note", rbxT("Pick any color, not just the palette")));
     box.append(top);
     for (const [k, label] of BODY) {
       const row = el("div", "row");
@@ -265,7 +265,7 @@
     const body = el("div", "body");
     const foot = el("div", "foot");
     foot.info = el("span");
-    foot.save = el("button", "save", "Kaydet");
+    foot.save = el("button", "save", rbxT("Save"));
     foot.append(foot.info, foot.save);
 
     const show = async (key) => {
@@ -273,15 +273,15 @@
       tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === key));
       foot.info.textContent = "";
       foot.save.disabled = true;
-      foot.save.textContent = "Kaydet";
+      foot.save.textContent = rbxT("Save");
       foot.save.onclick = null;
-      body.replaceChildren(el("div", "note", "Yükleniyor..."));
+      body.replaceChildren(el("div", "note", rbxT("Loading...")));
       try {
         const data = await load();
         if (sessionStorage.getItem(TAB_KEY) !== key) return; // bu arada baska sekmeye gecildi
         body.replaceChildren(await BUILD[key](data, foot));
       } catch (e) {
-        body.replaceChildren(el("div", "note", "Avatar bilgisi alınamadı: " + e.message));
+        body.replaceChildren(el("div", "note", rbxT("Couldn't load avatar:") + " " + e.message));
       }
     };
     for (const [k, label] of TABS) {
@@ -301,7 +301,7 @@
     if (!on) return old?.remove();
     if (!run.expected) {
       run.expected = true;
-      rbxExpect("Avatar editörü (.redraw-avatar)", () => document.querySelector(".redraw-avatar"), 15000);
+      rbxExpect("Avatar editor (.redraw-avatar)", () => document.querySelector(".redraw-avatar"), 15000);
     }
     const anchor = document.querySelector(".redraw-avatar");
     if (anchor && !old) build(anchor);

@@ -1,118 +1,121 @@
 # RBXstacked
 
-Roblox için ücretsiz bir Chrome eklentisi. Sayfalı server listesi, profil rozetleri, cam (liquid glass) tema, sayfada gezen 3D avatarın ve Roblox'u daha rahat kullanmak için bir sürü küçük özellik.
+**English** · [Türkçe](README.tr.md)
 
-Chrome, Brave, Edge ve diğer Chromium tabanlı tarayıcılarda çalışır.
+A free browser extension for Roblox. Paged server list, trade values, profile badges, a liquid glass theme, your 3D avatar walking around the page, and lots of small features that make Roblox easier to use.
 
-![Profil sayfası: rozetler, istatistikler, cam tema ve arka plan](docs/profile.png)
+Works in Chrome, Brave, Edge and other Chromium-based browsers. Available in English and Turkish.
 
-## Kurulum
+![Profile page: badges, stats, glass theme and background](docs/profile.png)
 
-Eklenti henüz Chrome Web Store'da yok, elle yükleniyor:
+## Install
 
-1. Bu sayfada **Code → Download ZIP** ile indir ve bir klasöre çıkar.
-2. Tarayıcıda eklentiler sayfasını aç: `chrome://extensions` (Brave: `brave://extensions`, Edge: `edge://extensions`).
-3. Sağ üstten **Geliştirici modu**nu aç.
-4. **Paketlenmemiş öğe yükle** butonuna bas ve çıkardığın klasörü seç (içinde `manifest.json` olan klasör).
+The extension isn't on the Chrome Web Store yet, so it's installed manually:
 
-Güncellemek için yeni sürümü aynı klasöre çıkarıp eklentiler sayfasında eklentinin yenile (↻) butonuna basman yeterli.
+1. On this page, use **Code → Download ZIP** and extract it to a folder.
+2. Open the extensions page: `chrome://extensions` (Brave: `brave://extensions`, Edge: `edge://extensions`).
+3. Turn on **Developer mode** in the top right.
+4. Click **Load unpacked** and pick the extracted folder (the one with `manifest.json` in it).
 
-## Özellikler
+To update, extract the new version into the same folder and press the reload (↻) button on the extensions page. The popup tells you when a new version is out.
 
-### Server listesi
+## Features
 
-![Server listesi](docs/servers.png)
+### Server list
 
-- Oyun sayfasında sayfalı server listesi: oyuncu sayısı, doluluk çubuğu, ping ve fps
-- En dolu / en boş sıralama, dolu serverları gizleme
-- **Rastgele katıl**, son girdiğin servera geri dön
-- Her server için paylaşılabilir **Link**: linke tıklayan kişi aynı servera katılır
-- Oyun sayfasında beğeni oranı, toplam ziyaret, aktif oyuncu ve son güncelleme
+![Server list](docs/servers.png)
 
-### Profil ve rozetler
+- Paged server list on game pages: player count, fill bar, ping and FPS
+- Sort by most full, most empty, lowest ping or highest FPS (across up to 500 servers), hide full servers
+- **Random join**, go back to your last server
+- A shareable **Link** for every server: whoever clicks it joins the same server
+- Like ratio (likes / dislikes), total visits, active players and last update on game pages, refreshed live
 
-![Rozetler](docs/badges.png)
+### Profile and badges
 
-- Her profilde rozetler. Seviyeler: Bronz, Gümüş, Altın, Elmas.
-  - Herkes için: Kıdemli (hesap yaşı), Koleksiyoncu (limited değeri), Rozet avcısı, Yapımcı (oyun ziyareti), Grup lideri, Ünlü (takipçi), Sosyal (arkadaş), Abone (Roblox Plus / Premium), Doğrulanmış.
-  - Kendi profilinde ayrıca: Oyuncu (oynama saati), Kaşif (farklı oyun), İstikrarlı (üst üste gün), Fırsatçı (yakalanan fiyat alarmı).
-- Rozet listesinde kilitli rozetler ve bir sonraki seviyeye ilerleme çubuğu
-- Profil istatistikleri: hesap yaşı, durum, avatar değeri, limited sayısı ve RAP, grup ve oyun sayısı, kimlerle oynadığı
-- Arkadaşın oyuna girince bildirim, oyun başına oynama süresi takibi
+![Badges](docs/badges.png)
 
-### Tema ve arka plan
+- Badges on every profile. Tiers: Bronze, Silver, Gold, Diamond.
+  - For everyone: Veteran (account age), Collector (limited value), Badge hunter, Creator (game visits), Group leader, Famous (followers), Social (friends), Subscriber (Roblox Plus / Premium), Verified.
+  - On your own profile: Gamer (hours played), Explorer (different games), Consistent (days in a row), Bargain hunter (price alerts caught).
+- Profile stats: account age, status, avatar value, limiteds with RAP and Rolimons value, groups, games, past names, who they're playing with, mutual friends
+- Notifications when a friend joins a game (watched friends or all friends), playtime tracking per game
 
-![Görünüm ayarları](docs/options.png)
+### Market and trading
 
-- Üç tema: Roblox varsayılanı, AMOLED siyah, Liquid glass
-- Cam rengi (koyu, açık, özel), opaklık ve bulanıklık ayarı
-- Hazır arka planlar ya da kendi resmin, GIF'in veya videon (15 MB'a kadar)
-- Vurgu rengi: Roblox'un mavi butonları seçtiğin renge döner
-- Yazılar cam rengine göre otomatik koyu ya da açık olur
+- Rolimons value on every limited in trades, both offers' totals and your gain or loss
+- Warnings for projected and hyped items, and a confirmation before you send or accept a trade that loses more than 10% value
+- Notification when a new trade offer arrives
+- Hover preview for items with price, value, demand, trend and a price history chart
+- Wishlist and price alerts: notified when an item goes on sale, drops in price or hits your target. Synced across your devices.
+- Items you own are marked in the catalog; sales and dates on item pages
+- Approximate cash value next to Robux prices, in USD, EUR, TRY and more
 
-### Sayfada gezenler
+### Theme and background
 
-- **3D avatarın** sayfada dolaşır: yürür, koşar, oturur, uyur, emote yapar
-- Tutup sürükleyebilir, fırlatabilirsin. Kartların ve resimlerin üstüne tırmanır, kenarlarında bacaklarını sallayarak oturur.
-- Sağ tık menüsünden emote seç. Boş bir yere çift tıklarsan oraya gelir.
-- Arkadaşın oyuna girince ya da fiyat alarmı tutunca konuşma balonuyla haber verir, **Katıl** butonuyla direkt girersin
-- Gece daha çok uyur, esner
-- Piksel kedi ve uğur böceği de açılabilir. Kedi avatarın peşinden gider.
+![Appearance settings](docs/options.png)
 
-3D avatar için Roblox'a giriş yapmış olman gerekir.
+- Three themes: Roblox default, AMOLED black, Liquid glass
+- Glass color (dark, light, custom), opacity and blur
+- Preset backgrounds or your own image, GIF or video (up to 15 MB)
+- Accent color: Roblox's blue buttons turn into your color
+- Share your theme with a code
 
-### Hızlı arama
+### Page buddies
 
-![Ctrl+K hızlı arama](docs/search.png)
+- Your **3D avatar** walks around the page: walks, runs, sits, sleeps and does emotes
+- Grab, drag and throw it. It climbs on cards and images and sits on their edges swinging its legs.
+- Right-click for emotes. Double-click an empty spot to call it.
+- It tells you with a speech bubble when a friend joins a game, a trade offer arrives or a price alert hits, with a **Join** button
+- A pixel cat and a ladybug are available too. The cat follows your avatar.
+- Respects your system's "reduce motion" setting
 
-Roblox'un herhangi bir sayfasında **Ctrl+K** ile oyun, kullanıcı ve sayfa ara; aktif oyuncu ve beğeni oranı sonuçlarda görünür.
+The 3D avatar needs you to be logged in to Roblox.
 
-### Market ve trade
+### Quick search
 
-- Trade sayfalarında her limited'in Rolimons değeri, iki teklifin toplamı ve kâr/zarar
-- İstek listesi ve fiyat alarmı: item satışa çıkınca, fiyatı düşünce ya da hedef fiyatına inince bildirim
-- Item'ın üstüne gelince önizleme
-- Sahip olduğun item'lar katalogda işaretli
-- Item sayfasında satış ve tarih bilgisi
-- Robux fiyatlarının yanında yaklaşık nakit karşılığı
+![Ctrl+K quick search](docs/search.png)
 
-### Avatar ve arayüz
+Press **Ctrl+K** on any Roblox page to search games, limiteds, users and pages.
 
-- Avatar stacking: aksesuarları üst üste giyme
-- Avatar editöründe karakterin altında araç paneli:
-  - Giyilenler: üstündeki her item fiyatıyla, kombinin toplam Robux değeri, tıklayıp çıkarma
-  - Boyut: boy, genişlik, kafa, oran ve vücut tipi kaydırıcıları
-  - İnce ayar: her aksesuarın yerini, açısını ve boyutunu değiştirme
-  - Ten rengi: paletin dışında istediğin renk, vücudun her parçası ayrı
-- Sınırsız kıyafet kaydetme, giyme ve JSON olarak paylaşma
-- Reklamları gizleme, sol menüyü hep açık tutma, chat'i küçültme
-- Tam Robux sayısı, kompakt rozet istatistikleri, hızlı kullanıcı arama
-- Sağ tık menüsünden ID kopyalama
+### Avatar and interface
+
+- Avatar stacking: wear accessories on top of each other
+- A tool panel under your character in the avatar editor:
+  - Worn: every item you're wearing with its price, the outfit's total Robux value, click to remove
+  - Scale: height, width, head, proportion and body type sliders
+  - Fine tune: position, rotation and size of each accessory
+  - Skin color: any color, separately for each body part
+- Unlimited outfit saving, wearing and sharing by link
+- Hide ads, keep the left menu open, minimize chat
+- Exact Robux count, compact badge stats, fast user search
+- Copy IDs from the right-click menu
+- Back up, restore or reset all settings
 
 ### Popup
 
-<img src="docs/popup.png" width="300" alt="Eklenti popup'ı">
+<img src="docs/popup.png" width="300" alt="Extension popup">
 
-Hangi arkadaşının hangi oyunda olduğu (tek tıkla yanına katıl), oynama süren, istek listen ve tüm ayarlar tek yerde. Her özellik ayrı ayrı açılıp kapatılabilir.
+Which friend is in which game (join them in one click), your playtime, your wishlist and all settings in one place. Every feature can be turned on and off separately.
 
-## Gizlilik
+## Privacy
 
-- RBXstacked'in kendi sunucusu yok. Ayarların ve oynama süresi, istek listesi gibi veriler sadece tarayıcında saklanır.
-- Eklenti yalnızca Roblox'a (`roblox.com` ve Roblox'un resim sunucuları) ve trade değerleri için Rolimons'a (`rolimons.com`) istek atar. USD dışında para birimi seçersen kur için `open.er-api.com`a, yeni sürüm kontrolü için GitHub'a bağlanır; bunlara hiçbir kişisel bilgi gitmez.
-- Şifren ya da Roblox oturum bilgilerin başka hiçbir yere gönderilmez.
-- Ayrıntılar: [PRIVACY.md](PRIVACY.md)
+- RBXstacked has no server of its own. Your settings and data like playtime and wishlist stay in your browser.
+- The extension only talks to Roblox (`roblox.com` and Roblox's image servers) and to Rolimons (`rolimons.com`) for trade values. If you choose a currency other than USD it fetches exchange rates from `open.er-api.com`, and it checks GitHub for new versions; no personal data is sent to either.
+- Your password and Roblox session are never sent anywhere else.
+- Details: [PRIVACY.md](PRIVACY.md)
 
-## Geliştirme
+## Development
 
 ```
-npm run check    # tüm betiklerin sözdizimi
-npm test         # testler
-npm run pack -- 1.14.0   # sürümü artır, kontrol et, RAR üret
+npm run check            # syntax check for all scripts
+npm test                 # tests
+npm run pack -- 1.14.0   # bump version, check, build the RAR
 ```
 
-Değişiklik geçmişi: [CHANGELOG.md](CHANGELOG.md)
+Translations live in `js/i18n.js`: the code uses English text, `RBX_TR` maps it to Turkish. Changelog: [CHANGELOG.md](CHANGELOG.md)
 
-## Notlar
+## Notes
 
-- RBXstacked, Roblox Corporation ile bağlantılı değildir; Roblox, Roblox Corporation'ın tescilli markasıdır.
-- 3D avatar görüntüsü için [three.js](https://threejs.org) (MIT lisansı, `lib/three-LICENSE.txt`) kullanılır.
+- RBXstacked is not affiliated with Roblox Corporation. Roblox is a registered trademark of Roblox Corporation.
+- The 3D avatar uses [three.js](https://threejs.org) (MIT license, `lib/three-LICENSE.txt`).

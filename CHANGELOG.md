@@ -1,5 +1,12 @@
 # Değişiklikler
 
+## 1.14.0
+- İngilizce dil desteği. Kaynak dil artık İngilizce; Türkçe çeviri `js/i18n.js` içinde.
+- Popup > Ayarlar > Görünüm: Dil seçimi (Otomatik, English, Türkçe). Otomatik, Roblox sayfasının ya da tarayıcının dilini kullanır.
+- Eklenti adı ve açıklaması `_locales` ile iki dilde
+- README ve gizlilik politikası İngilizce (Türkçeleri `README.tr.md`, `PRIVACY.tr.md`)
+- Tanıtım sayfasından rakip eklenti adları çıkarıldı
+
 ## 1.13.1
 - Yeni sürüm bildirimi denemesi
 

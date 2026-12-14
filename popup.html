@@ -10,14 +10,14 @@
       <img src="icon48.png" alt="">
       <div><b>RBXstacked</b><small id="ver"></small></div>
     </div>
-    <span><button id="openFeatures" class="link-btn">Özellikler</button>
-    <button id="openRoblox" class="link-btn">Roblox'u aç</button></span>
+    <span><button id="openFeatures" class="link-btn" data-i18n>Features</button>
+    <button id="openRoblox" class="link-btn" data-i18n>Open Roblox</button></span>
   </header>
   <nav class="tabs">
-    <button data-tab="friends">Arkadaşlar</button>
-    <button data-tab="time">Oynama süresi</button>
-    <button data-tab="wish">İstek listesi</button>
-    <button data-tab="settings">Ayarlar</button>
+    <button data-tab="friends" data-i18n>Friends</button>
+    <button data-tab="time" data-i18n>Playtime</button>
+    <button data-tab="wish" data-i18n>Wishlist</button>
+    <button data-tab="settings" data-i18n>Settings</button>
   </nav>
   <main>
     <section id="friends" class="tab"></section>
@@ -25,8 +25,9 @@
     <section id="wish" class="tab"></section>
     <section id="settings" class="tab"></section>
   </main>
-  <footer>Roblox'ta <kbd>Ctrl</kbd>+<kbd>K</kbd> ile hızlı arama</footer>
+  <footer data-i18n-html>Press <kbd>Ctrl</kbd>+<kbd>K</kbd> on Roblox for quick search</footer>
   <script src="js/settings.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/common.js"></script>
   <script src="popup.js"></script>
 </body>

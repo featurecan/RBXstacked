@@ -4,9 +4,9 @@ Hesap açma, ödeme, karar, hukuki kontrol, sunucu ya da senin yapman gereken i�
 
 ## Bekleyen testler (Brave'de)
 
-- [ ] Abone rozeti: Roblox Plus üyesi birinin profilinde rozet çıkıyor mu?
+- [x] Abone rozeti: Roblox Plus üyesi birinin profilinde rozet çıkıyor mu?
 - [ ] Avatar editörü paneli: giyilenleri çıkarma, boyut, ince ayar ve ten rengi kaydediliyor mu?
-- [ ] Avatar sayfasındaki mavi kutu: konsol betiğinin çıktısını gönder
+- [x] Avatar sayfasındaki mavi kutu: konsol betiğinin çıktısını gönder
 - [ ] Stacking ile item takınca ince ayarlar kayboluyor mu?
 
 ## Mağaza ve dağıtım

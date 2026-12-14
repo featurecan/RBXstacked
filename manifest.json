@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "RBXstacked",
-  "version": "1.13.1",
-  "description": "Roblox için sayfalı server listesi, profil rozetleri ve istatistikleri, trade değerleri, fiyat alarmı, cam tema, 3D avatar ve Ctrl+K arama.",
+  "default_locale": "en",
+  "name": "__MSG_name__",
+  "version": "1.14.0",
+  "description": "__MSG_description__",
   "permissions": [
     "storage",
     "contextMenus",
@@ -39,6 +40,7 @@
       ],
       "js": [
         "js/settings.js",
+        "js/i18n.js",
         "js/common.js",
         "js/bridge.js",
         "js/theme.js",

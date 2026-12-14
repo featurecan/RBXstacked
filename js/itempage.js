@@ -12,9 +12,9 @@
     const { wishlist = {} } = await chrome.storage.local.get("wishlist");
     const b = document.createElement("button");
     b.className = "rbxs-chip";
-    b.title = "Fiyatı düşünce, satışa çıkınca veya hedef fiyata inince bildirim gelir";
+    b.title = rbxT("Notifies you when the price drops, it goes on sale or hits your target");
     const draw = (on) => {
-      b.textContent = on ? "İstek listende · alarm açık" : "İstek listesine ekle";
+      b.textContent = on ? rbxT("On your wishlist · alert on") : rbxT("Add to wishlist");
       b.classList.toggle("on", on);
     };
     draw(!!wishlist[key]);
@@ -27,7 +27,7 @@
       }
       await chrome.storage.local.set({ wishlist: list });
       draw(!!list[key]);
-      rbxToast(list[key] ? "İstek listesine eklendi. Hedef fiyatı eklenti menüsünden ayarlayabilirsin." : "Listeden çıkarıldı");
+      rbxToast(list[key] ? rbxT("Added to wishlist. Set a target price from the extension menu.") : rbxT("Removed from list"));
     };
     return b;
   };
@@ -56,7 +56,7 @@
     bar.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;margin:6px 0;font-size:12px";
     if (s.priceAlerts) bar.append(await wishBtn(type, x));
     if (roli) {
-      for (const text of [`Değer: ${rbxNum(roli.value)} R$`, `RAP: ${rbxNum(roli.rap)} R$`, roli.demand && `Talep: ${roli.demand}`, roli.projected && "Şişirilmiş fiyat", roli.rare && "Nadir"]) {
+      for (const text of [`${rbxT("Value")}: ${rbxNum(roli.value)} R$`, `RAP: ${rbxNum(roli.rap)} R$`, roli.demand && `${rbxT("Demand")}: ${roli.demand}`, roli.projected && rbxT("Inflated price"), roli.rare && rbxT("Rare")]) {
         if (!text) continue;
         const c = document.createElement("span");
         c.className = "rbxs-chip";

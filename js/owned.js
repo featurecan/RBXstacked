@@ -56,7 +56,7 @@
     if (getComputedStyle(target).position === "static") target.style.position = "relative";
     const badge = document.createElement("span");
     badge.className = "rbxs-owned-badge";
-    badge.title = "Buna sahipsin";
+    badge.title = rbxT("You own this");
     badge.style.cssText =
       "position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:50%;background:#00b06f;color:#fff;font:700 13px/22px Arial;text-align:center;z-index:10;pointer-events:none";
     badge.textContent = "✓";

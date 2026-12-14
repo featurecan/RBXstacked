@@ -30,6 +30,7 @@ const RBX_DEFAULTS = {
   outfits: true,
   avatarTools: true,
   quickSearch: true,
+  lang: "auto", // auto | en | tr
   debugMode: false, // yutulan hatalari konsola yaz
   friendInterval: 30, // arkadas durumu kontrolu (sn)
   theme: "default", // default | amoled | glass
@@ -61,11 +62,11 @@ function rbxGetSettings() {
 
 // Hazir arka planlar (sadece CSS, telifli gorsel yok)
 const RBX_BG_PRESETS = {
-  purple: ["Mor gece", "radial-gradient(circle at 20% 20%,#6d28d9 0,transparent 45%),radial-gradient(circle at 80% 75%,#be185d 0,transparent 45%),#0f0a1f"],
-  ocean: ["Okyanus", "linear-gradient(160deg,#0f2027,#203a43 50%,#2c5364)"],
-  sunset: ["Gün batımı", "linear-gradient(160deg,#2b1055,#7c2a6b 45%,#d1495b 75%,#f6a04d)"],
-  aurora: ["Kutup ışığı", "radial-gradient(ellipse at 30% 10%,#0f9b8e 0,transparent 50%),radial-gradient(ellipse at 75% 35%,#2563eb 0,transparent 50%),radial-gradient(ellipse at 50% 95%,#7e22ce 0,transparent 55%),#060b16"],
-  forest: ["Orman", "linear-gradient(160deg,#0b1d13,#14532d 55%,#1f2d1a)"],
-  mono: ["Gri", "linear-gradient(160deg,#101010,#2a2a2a)"],
-  sky: ["Açık gökyüzü", "linear-gradient(160deg,#dbeafe,#e0e7ff 50%,#fce7f3)"],
+  purple: ["Purple night", "radial-gradient(circle at 20% 20%,#6d28d9 0,transparent 45%),radial-gradient(circle at 80% 75%,#be185d 0,transparent 45%),#0f0a1f"],
+  ocean: ["Ocean", "linear-gradient(160deg,#0f2027,#203a43 50%,#2c5364)"],
+  sunset: ["Sunset", "linear-gradient(160deg,#2b1055,#7c2a6b 45%,#d1495b 75%,#f6a04d)"],
+  aurora: ["Aurora", "radial-gradient(ellipse at 30% 10%,#0f9b8e 0,transparent 50%),radial-gradient(ellipse at 75% 35%,#2563eb 0,transparent 50%),radial-gradient(ellipse at 50% 95%,#7e22ce 0,transparent 55%),#060b16"],
+  forest: ["Forest", "linear-gradient(160deg,#0b1d13,#14532d 55%,#1f2d1a)"],
+  mono: ["Gray", "linear-gradient(160deg,#101010,#2a2a2a)"],
+  sky: ["Light sky", "linear-gradient(160deg,#dbeafe,#e0e7ff 50%,#fce7f3)"],
 };

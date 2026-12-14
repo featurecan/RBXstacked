@@ -36,21 +36,21 @@
     return JSON.parse(decodeURIComponent(escape(atob(b))));
   };
   const addShared = async (o) => {
-    if (!Array.isArray(o.avatar?.assets)) throw new Error("geçersiz kod");
+    if (!Array.isArray(o.avatar?.assets)) throw new Error(rbxT("invalid code"));
     const list = await getOutfits();
-    list.unshift({ name: String(o.name || "İçe aktarılan").slice(0, 40), created: Date.now(), thumb: null, avatar: o.avatar });
+    list.unshift({ name: String(o.name || rbxT("Imported")).slice(0, 40), created: Date.now(), thumb: null, avatar: o.avatar });
     await setOutfits(list.slice(0, 300));
   };
 
   const open = async () => {
-    const m = rbxModal("Kıyafetlerim");
+    const m = rbxModal(rbxT("My outfits"));
     const draw = async () => {
       const outfits = await getOutfits();
       m.body.replaceChildren();
 
       const save = document.createElement("div");
       save.className = "rbxs-row";
-      save.innerHTML = `<input placeholder="Kıyafet adı (ör. Kış kombini)" maxlength="40"><button class="rbxs-btn">Kaydet</button><button class="rbxs-btn ghost" title="Arkadaşının paylaştığı kodu yapıştır">İçe aktar</button>`;
+      save.innerHTML = `<input placeholder="${rbxT("Outfit name (e.g. Winter fit)")}" maxlength="40"><button class="rbxs-btn">${rbxT("Save")}</button><button class="rbxs-btn ghost" title="${rbxT("Paste a code a friend shared")}">${rbxT("Import")}</button>`;
       const [name, saveBtn, importBtn] = save.children;
       saveBtn.onclick = async () => {
         saveBtn.disabled = true;
@@ -59,12 +59,12 @@
           const me = await rbxMyId();
           const thumb = me ? (await rbxThumbs("User", [me], "150x150")).get(me) : null;
           const list = await getOutfits();
-          list.unshift({ name: name.value.trim() || `Kıyafet ${list.length + 1}`, created: Date.now(), thumb, avatar });
+          list.unshift({ name: name.value.trim() || rbxT("Outfit {n}", { n: list.length + 1 }), created: Date.now(), thumb, avatar });
           await setOutfits(list.slice(0, 300));
-          rbxToast("Kaydedildi");
+          rbxToast(rbxT("Saved"));
           draw();
         } catch (e) {
-          rbxToast("Kaydedilemedi: " + e.message);
+          rbxToast(rbxT("Couldn't save:") + " " + e.message);
           saveBtn.disabled = false;
         }
       };
@@ -72,13 +72,13 @@
       importBtn.onclick = () => {
         const box = document.createElement("div");
         box.className = "rbxs-row";
-        box.innerHTML = `<textarea rows="3" placeholder="Paylaşılan kıyafet linkini ya da kodunu buraya yapıştır"></textarea><button class="rbxs-btn">Ekle</button>`;
+        box.innerHTML = `<textarea rows="3" placeholder="${rbxT("Paste the shared outfit link or code here")}"></textarea><button class="rbxs-btn">${rbxT("Add")}</button>`;
         box.lastChild.onclick = async () => {
           try {
             await addShared(parseCode(box.firstChild.value));
             draw();
           } catch (e) {
-            rbxToast("Olmadı: " + e.message);
+            rbxToast(rbxT("Failed:") + " " + e.message);
           }
         };
         save.after(box);
@@ -87,17 +87,17 @@
 
       const sec = document.createElement("div");
       sec.className = "rbxs-sec";
-      sec.textContent = `Kayıtlı (${outfits.length})`;
+      sec.textContent = rbxT("Saved ({n})", { n: outfits.length });
       m.body.append(sec);
       if (!outfits.length) {
         const e = document.createElement("div");
         e.className = "rbxs-empty";
-        e.textContent = "Henüz kayıt yok. Avatarını giydir, ad ver ve kaydet.";
+        e.textContent = rbxT("Nothing saved yet. Dress your avatar, name it and save.");
         m.body.append(e);
       }
 
       outfits.forEach((o, i) => {
-        const li = rbxListItem({ img: o.thumb, title: o.name, sub: `${o.avatar.assets.length} item · ${rbxAgo(o.created)}` });
+        const li = rbxListItem({ img: o.thumb, title: o.name, sub: rbxT("{n} items", { n: o.avatar.assets.length }) + " · " + rbxAgo(o.created) });
         li.style.cursor = "default";
         const btn = (text, cls, fn, title) => {
           const b = document.createElement("button");
@@ -108,26 +108,26 @@
           li.append(b);
           return b;
         };
-        const w = btn("Giy", "", async () => {
+        const w = btn(rbxT("Wear"), "", async () => {
           w.disabled = true;
           w.textContent = "...";
           try {
             const bad = await wear(o.avatar);
-            rbxToast(bad ? `Giyildi (${bad} item artık sende yok). Sayfa yenileniyor...` : "Giyildi! Sayfa yenileniyor...");
+            rbxToast(bad ? rbxT("Worn ({n} items are no longer yours). Reloading page...", { n: bad }) : rbxT("Worn! Reloading page..."));
             setTimeout(() => location.reload(), 1200);
           } catch (e) {
-            rbxToast("Giyilemedi: " + e.message);
+            rbxToast(rbxT("Couldn't wear:") + " " + e.message);
             w.disabled = false;
-            w.textContent = "Giy";
+            w.textContent = rbxT("Wear");
           }
         });
-        btn("Paylaş", "ghost", () => navigator.clipboard.writeText(toLink(o)).then(() => rbxToast("Kıyafet linki kopyalandı, arkadaşına at")), "Paylaşım linkini kopyala");
+        btn(rbxT("Share"), "ghost", () => navigator.clipboard.writeText(toLink(o)).then(() => rbxToast(rbxT("Outfit link copied, send it to a friend"))), rbxT("Copy share link"));
         btn("✕", "ghost", async () => {
           const list = await getOutfits();
           list.splice(i, 1);
           await setOutfits(list);
           draw();
-        }, "Sil");
+        }, rbxT("Delete"));
         m.body.append(li);
       });
     };
@@ -143,12 +143,12 @@
     const raw = sharedHash;
     try {
       const o = parseCode(raw);
-      if (!confirm(`"${String(o.name || "Kıyafet").slice(0, 40)}" kıyafeti kayıtlarına eklensin mi? (${o.avatar?.assets?.length || 0} item)`)) return;
+      if (!confirm(rbxT('Add the outfit "{name}" to your saved outfits? ({n} items)', { name: String(o.name || rbxT("Outfit")).slice(0, 40), n: o.avatar?.assets?.length || 0 }))) return;
       await addShared(o);
-      rbxToast("Kıyafet eklendi. Kıyafetlerim'den giyebilirsin.");
+      rbxToast(rbxT("Outfit added. Wear it from My outfits."));
       open();
     } catch (e) {
-      rbxToast("Kıyafet linki okunamadı: " + e.message);
+      rbxToast(rbxT("Couldn't read outfit link:") + " " + e.message);
     }
   };
   if (/^\/my\/avatar/.test(location.pathname)) setTimeout(fromHash, 1500);
@@ -162,7 +162,7 @@
     const b = document.createElement("button");
     b.id = "rbxs-outfit-btn";
     b.className = "rbxs-btn";
-    b.textContent = "Kıyafetlerim";
+    b.textContent = rbxT("My outfits");
     b.style.cssText = "position:fixed;right:24px;bottom:84px;z-index:9999;padding:9px 16px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.35)";
     b.onclick = open;
     document.body.append(b);

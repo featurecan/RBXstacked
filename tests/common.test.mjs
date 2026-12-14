@@ -16,7 +16,7 @@ const load = () => {
     window: { addEventListener() {} },
     addEventListener() {},
   });
-  const src = ["js/settings.js", "js/common.js"].map((f) => readFileSync(f, "utf8")).join("\n");
+  const src = ["js/settings.js", "js/i18n.js", "js/common.js"].map((f) => readFileSync(f, "utf8")).join("\n");
   vm.runInContext(src + "\n;globalThis.__t = { rbxPriceOf, rbxIsLimited, rbxRoliWarn, rbxRoliLine, rbxReqCache };", ctx);
   return ctx;
 };
@@ -26,8 +26,8 @@ test("rbxRoliValue: deger yoksa RAP, talep ve uyarilar", () => {
   const items = { 1: ["Dominus", "dv", 5000, -1, 5000, 3, 2, 1, 0, 1], 2: ["Hat", "", 100, 250, 250, 1, 3, 0, 1, 0] };
   const a = c.rbxRoliValue(items, 1);
   assert.equal(a.value, 5000);
-  assert.equal(a.demand, "Yüksek");
-  assert.equal(a.trend, "Sabit");
+  assert.equal(a.demand, "High");
+  assert.equal(a.trend, "Stable");
   assert.equal(a.projected, true);
   assert.equal(a.rare, true);
   assert.equal(c.__t.rbxRoliWarn(a).length, 1);
@@ -35,7 +35,7 @@ test("rbxRoliValue: deger yoksa RAP, talep ve uyarilar", () => {
   assert.equal(b.value, 250);
   assert.equal(b.hyped, true);
   assert.equal(c.rbxRoliValue(items, 3), null);
-  assert.match(c.__t.rbxRoliLine(b), /Değer 250 · RAP 100/);
+  assert.match(c.__t.rbxRoliLine(b), /Value 250 · RAP 100/);
 });
 
 test("rbxPriceOf: limited en ucuz satisi, normal fiyat", () => {
@@ -87,4 +87,14 @@ test("rbxGet: 429 sonrasi tekrar dener", async () => {
   };
   assert.deepEqual(await c.rbxGet("https://x.test/b"), { ok: 1 });
   assert.equal(calls, 2);
+});
+
+test("rbxT: Turkce secilince cevirir, degiskenleri doldurur, bilinmeyeni Ingilizce birakir", () => {
+  const c = load();
+  vm.runInContext('rbxLangSet = "tr"', c);
+  assert.equal(c.rbxT("Save"), "Kaydet");
+  assert.equal(c.rbxT("{n} mutual friends", { n: 3 }), "3 ortak arkadaş");
+  assert.equal(c.rbxT("Something new"), "Something new");
+  vm.runInContext('rbxLangSet = "en"', c);
+  assert.equal(c.rbxT("{n} mutual friends", { n: 3 }), "3 mutual friends");
 });

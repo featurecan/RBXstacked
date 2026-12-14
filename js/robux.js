@@ -10,7 +10,7 @@
     const cur = s.cashCurrency || "USD";
     const v = r * fmtRate() * (cur === "USD" ? 1 : s.cashFx || 1);
     try {
-      return v.toLocaleString("tr-TR", { style: "currency", currency: cur, maximumFractionDigits: 2 });
+      return v.toLocaleString(rbxLocale(), { style: "currency", currency: cur, maximumFractionDigits: 2 });
     } catch {
       return "$" + (r * fmtRate()).toFixed(2);
     }

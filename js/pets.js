@@ -27,7 +27,7 @@
     el.id = "rbxs-pet-" + kind;
     el.src = src;
     el.draggable = false;
-    el.title = "Tıkla, zıplasın";
+    el.title = rbxT("Click to make it jump");
     el.style.cssText = `position:fixed;left:0;bottom:0;width:${k.w}px;z-index:99990;cursor:pointer;image-rendering:pixelated;user-select:none;will-change:transform`;
     document.body.append(el);
     const p = { el, k, x: Math.random() * Math.max(0, innerWidth - k.w), dir: Math.random() < 0.5 ? 1 : -1, rest: 0, jump: 0, tick: 0, frame: 0 };

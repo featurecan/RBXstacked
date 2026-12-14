@@ -21,13 +21,13 @@
     return cache.get(placeId);
   };
 
-  const n = (x) => (x || 0).toLocaleString("tr-TR");
+  const n = (x) => (x || 0).toLocaleString(rbxLocale());
   const textOf = ({ game, votes }) => {
     const parts = [];
     const total = (votes?.upVotes || 0) + (votes?.downVotes || 0);
-    if (total) parts.push(`%${((votes.upVotes * 100) / total).toFixed(1)} beğeni (${n(votes.upVotes)} / ${n(votes.downVotes)})`);
-    parts.push(`${n(game.visits)} ziyaret`, `${n(game.playing)} aktif`);
-    if (game.updated) parts.push(`güncellendi ${rbxAgo(game.updated)}`);
+    if (total) parts.push(rbxT("{p}% liked ({up} / {down})", { p: ((votes.upVotes * 100) / total).toFixed(1), up: n(votes.upVotes), down: n(votes.downVotes) }));
+    parts.push(rbxT("{n} visits", { n: n(game.visits) }), rbxT("{n} playing", { n: n(game.playing) }));
+    if (game.updated) parts.push(rbxT("updated {ago}", { ago: rbxAgo(game.updated) }));
     return parts.join(" · ");
   };
 
@@ -69,8 +69,8 @@
     el.dataset.placeId = m[1];
     el.style.cssText = "font-size:13px;opacity:.75;margin:4px 0 8px";
     el.textContent = textOf(d);
-    el.title = "Beğeni (beğenen / beğenmeyen), ziyaret ve aktif oyuncu 20 sn'de bir güncellenir";
-    if (game.created) el.title += "\nOluşturulma: " + new Date(game.created).toLocaleDateString("tr-TR");
+    el.title = rbxT("Likes (likes / dislikes), visits and players update every 20 s");
+    if (game.created) el.title += "\n" + rbxT("Created:") + " " + new Date(game.created).toLocaleDateString(rbxLocale());
     title.after(el);
     startLive(m[1], d.universeId);
   };

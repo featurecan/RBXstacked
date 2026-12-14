@@ -1,28 +1,30 @@
-# Gizlilik Politikası
+# Privacy Policy
 
-Son güncelleme: 11 Aralık 2026
+**English** · [Türkçe](PRIVACY.tr.md)
 
-RBXstacked bir tarayıcı eklentisidir. Kendi sunucusu yoktur; hiçbir kişisel veriyi toplamaz, satmaz ya da üçüncü kişilerle paylaşmaz.
+Last updated: December 11, 2026
 
-## Tarayıcında saklananlar
+RBXstacked is a browser extension. It has no server of its own; it does not collect, sell or share any personal data.
 
-- Ayarlar, takip ettiğin arkadaşlar ve istek listesi (item türü, ID ve hedef fiyat): `chrome.storage.sync`. Chrome senkronu açıksa Google hesabın üzerinden diğer cihazlarına taşınır.
-- Oynama süresi, kayıtlı kıyafetler, fiyat bilgileri, yüklediğin arka plan: `chrome.storage.local`, sadece bu cihazda.
-- Sayfa önbellekleri (profil istatistikleri, 3D avatar modeli): tarayıcının oturum ve önbellek depolaması.
+## Stored in your browser
 
-Eklentiyi kaldırdığında bunların hepsi silinir. Ayarlar sayfasındaki "Dışa aktar" ile kendi yedeğini alabilirsin.
+- Settings, watched friends and your wishlist (item type, ID and target price): `chrome.storage.sync`. If Chrome sync is on, these move to your other devices through your Google account.
+- Playtime, saved outfits, price data and your uploaded background: `chrome.storage.local`, on this device only.
+- Page caches (profile stats, 3D avatar model): the browser's session and cache storage.
 
-## Bağlanılan adresler
+All of this is deleted when you remove the extension. You can make your own backup with "Export" on the settings page.
 
-| Adres | Neden | Giden bilgi |
+## Connections
+
+| Address | Why | What is sent |
 | --- | --- | --- |
-| `*.roblox.com`, `*.rbxcdn.com` | Eklentinin tüm özellikleri | Roblox oturumunla, Roblox'un kendi sitesinde yaptığı isteklerin aynısı |
-| `api.rolimons.com`, `www.rolimons.com` | Limited değerleri | Hiçbir kişisel bilgi; herkese açık değer listesi indirilir |
-| `open.er-api.com` | Robux → nakit kuru (sadece USD dışı para birimi seçilirse) | Hiçbir kişisel bilgi |
-| `raw.githubusercontent.com` | Yeni sürüm kontrolü (ayarlardan kapatılabilir) | Hiçbir kişisel bilgi |
+| `*.roblox.com`, `*.rbxcdn.com` | All features of the extension | The same requests Roblox's own site makes with your Roblox session |
+| `api.rolimons.com`, `www.rolimons.com` | Limited values | No personal data; a public value list is downloaded |
+| `open.er-api.com` | Robux → cash exchange rate (only if a currency other than USD is chosen) | No personal data |
+| `raw.githubusercontent.com` | New version check (can be turned off in settings) | No personal data |
 
-Roblox şifren, çerezlerin ya da oturum bilgilerin Roblox dışındaki hiçbir adrese gönderilmez.
+Your Roblox password, cookies and session are never sent to any address other than Roblox.
 
-## İletişim
+## Contact
 
-Sorular için GitHub'da issue açabilirsin: https://github.com/featurecan/RBXstacked/issues
+Open an issue on GitHub: https://github.com/featurecan/RBXstacked/issues

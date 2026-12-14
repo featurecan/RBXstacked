@@ -1,18 +1,18 @@
 // Ctrl+K: oyun, kullanici ve sayfa arama; ok tuslari + Enter ile git
 (() => {
   const PAGES = [
-    ["Ana Sayfa", "/home"],
-    ["Listeler (Charts)", "/charts"],
+    ["Home", "/home"],
+    ["Charts", "/charts"],
     ["Marketplace", "/catalog"],
     ["Avatar", "/my/avatar"],
-    ["Envanter", "/users/{me}/inventory"],
-    ["Profilim", "/users/{me}/profile"],
-    ["Arkadaşlar", "/users/friends"],
+    ["Inventory", "/users/{me}/inventory"],
+    ["My profile", "/users/{me}/profile"],
+    ["Friends", "/users/friends"],
     ["Trade", "/trades"],
-    ["Gruplar", "/communities"],
+    ["Communities", "/communities"],
     ["Robux", "/upgrades/robux"],
-    ["İşlemler", "/transactions"],
-    ["Ayarlar", "/my/account"],
+    ["Transactions", "/transactions"],
+    ["Settings", "/my/account"],
   ];
   const sessionId = crypto.randomUUID();
 
@@ -23,7 +23,7 @@
     return games.map((g) => ({
       img: icons.get(g.universeId),
       title: g.name,
-      sub: `Oyun · ${rbxShort(g.playerCount)} aktif${g.totalUpVotes ? ` · %${Math.round((g.totalUpVotes * 100) / (g.totalUpVotes + g.totalDownVotes || 1))} beğeni` : ""}`,
+      sub: rbxT("Game · {n} playing", { n: rbxShort(g.playerCount) }) + (g.totalUpVotes ? " · " + rbxT("{p}% liked", { p: Math.round((g.totalUpVotes * 100) / (g.totalUpVotes + g.totalDownVotes || 1)) }) : ""),
       href: `https://www.roblox.com/games/${g.rootPlaceId}`,
     }));
   };
@@ -49,16 +49,16 @@
     return hits.map(({ id, it, v }) => ({
       img: icons.get(id),
       title: it[0],
-      sub: `Limited · değer ${rbxShort(v)} · RAP ${rbxShort(it[2])}`,
+      sub: `Limited · ${rbxT("value")} ${rbxShort(v)} · RAP ${rbxShort(it[2])}`,
       href: `https://www.roblox.com/catalog/${id}`,
     }));
   };
 
   const open = async () => {
     const me = await rbxMyId();
-    const m = rbxModal("Hızlı arama");
+    const m = rbxModal(rbxT("Quick search"));
     const input = document.createElement("input");
-    input.placeholder = "Oyun, limited, kullanıcı veya sayfa ara...";
+    input.placeholder = rbxT("Search games, limiteds, users or pages...");
     const list = document.createElement("div");
     m.body.append(input, list);
     input.focus();
@@ -82,7 +82,7 @@
           list.append(el);
         }
       }
-      if (!items.length) list.innerHTML = `<div class="rbxs-empty">Sonuç yok</div>`;
+      if (!items.length) list.innerHTML = `<div class="rbxs-empty">${rbxT("No results")}</div>`;
       mark(0);
     };
     const mark = (i) => {
@@ -93,21 +93,22 @@
     };
 
     const pages = (q) =>
-      PAGES.filter(([n]) => n.toLowerCase().includes(q.toLowerCase()))
+      PAGES.map(([n, p]) => [rbxT(n), p])
+        .filter(([n]) => n.toLowerCase().includes(q.toLowerCase()))
         .filter(([, p]) => me || !p.includes("{me}"))
-        .map(([title, p]) => ({ title, sub: "Sayfa", href: "https://www.roblox.com" + p.replace("{me}", me) }));
+        .map(([title, p]) => ({ title, sub: rbxT("Page"), href: "https://www.roblox.com" + p.replace("{me}", me) }));
 
     const actions = (q) => [
-      { title: `Marketplace'te ara: "${q}"`, sub: "Item ara", href: `https://www.roblox.com/catalog?Keyword=${encodeURIComponent(q)}` },
-      { title: `Oyunlarda ara: "${q}"`, sub: "Roblox araması", href: `https://www.roblox.com/discover/?Keyword=${encodeURIComponent(q)}` },
+      { title: rbxT('Search Marketplace: "{q}"', { q }), sub: rbxT("Search items"), href: `https://www.roblox.com/catalog?Keyword=${encodeURIComponent(q)}` },
+      { title: rbxT('Search games: "{q}"', { q }), sub: rbxT("Roblox search"), href: `https://www.roblox.com/discover/?Keyword=${encodeURIComponent(q)}` },
     ];
 
     let t;
     input.oninput = () => {
       clearTimeout(t);
       const q = input.value.trim();
-      if (!q) return draw([["Sayfalar", pages("")]]);
-      draw([["Sayfalar", pages(q)], ["Ara", actions(q)]]);
+      if (!q) return draw([[rbxT("Pages"), pages("")]]);
+      draw([[rbxT("Pages"), pages(q)], [rbxT("Search"), actions(q)]]);
       if (q.length < 2) return;
       const my = ++seq;
       t = setTimeout(async () => {
@@ -116,7 +117,7 @@
           searchLimiteds(q).catch(() => []),
           q.length >= 3 ? searchUsers(q).catch(() => []) : [],
         ]);
-        if (my === seq) draw([["Oyunlar", games], ["Limited'ler", limiteds], ["Kullanıcılar", users], ["Sayfalar", pages(q)], ["Ara", actions(q)]]);
+        if (my === seq) draw([[rbxT("Games"), games], [rbxT("Limiteds"), limiteds], [rbxT("Users"), users], [rbxT("Pages"), pages(q)], [rbxT("Search"), actions(q)]]);
       }, 300);
     };
     // klavye olaylari sayfaya gitmesin diye common.js uzerinden gelir
@@ -130,7 +131,7 @@
       } else return;
       e.preventDefault();
     };
-    draw([["Sayfalar", pages("")]]);
+    draw([[rbxT("Pages"), pages("")]]);
   };
 
   document.addEventListener(

@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>RBXstacked · Görünüm</title>
+  <title>RBXstacked · Appearance</title>
   <link rel="stylesheet" href="popup.css">
   <style>
     body { width: auto; min-height: 100vh; }
@@ -44,115 +44,116 @@
 <body>
   <div class="wrap">
     <div>
-      <h1>Görünüm</h1>
-      <p class="lead">Değişiklikler açık Roblox sekmelerine anında uygulanır.</p>
+      <h1 data-i18n>Appearance</h1>
+      <p class="lead" data-i18n>Changes apply instantly to open Roblox tabs.</p>
 
       <div class="box">
-        <h2>Tema</h2>
+        <h2 data-i18n>Theme</h2>
         <div class="seg" id="theme">
-          <button data-v="default">Roblox varsayılanı</button>
-          <button data-v="amoled">AMOLED siyah</button>
+          <button data-v="default" data-i18n>Roblox default</button>
+          <button data-v="amoled" data-i18n>AMOLED black</button>
           <button data-v="glass">Liquid glass</button>
         </div>
         <div id="glassOpts">
-          <div class="field"><span>Cam rengi</span>
+          <div class="field"><span data-i18n>Glass color</span>
             <div class="seg" id="tint">
-              <button data-v="dark">Koyu</button>
-              <button data-v="light">Açık</button>
-              <button data-v="custom">Özel</button>
+              <button data-v="dark" data-i18n>Dark</button>
+              <button data-v="light" data-i18n>Light</button>
+              <button data-v="custom" data-i18n>Custom</button>
               <input type="color" id="glassColor">
             </div><i></i>
           </div>
-          <div class="field"><span>Opaklık</span><input type="range" id="glassAlpha" min="5" max="95"><output></output></div>
-          <div class="field"><span>Cam bulanıklığı</span><input type="range" id="glassBlur" min="0" max="40"><output></output></div>
-          <p class="note" id="lightNote">Yazılar cam rengine göre otomatik koyu veya açık olur; Roblox'un açık/koyu modundan bağımsız.</p>
+          <div class="field"><span data-i18n>Opacity</span><input type="range" id="glassAlpha" min="5" max="95"><output></output></div>
+          <div class="field"><span data-i18n>Glass blur</span><input type="range" id="glassBlur" min="0" max="40"><output></output></div>
+          <p class="note" id="lightNote" data-i18n>Text turns dark or light automatically based on the glass color, regardless of Roblox's light/dark mode.</p>
         </div>
       </div>
 
       <div class="box">
-        <h2>Arka plan</h2>
+        <h2 data-i18n>Background</h2>
         <div class="seg" id="bgMode">
-          <button data-v="none">Yok</button>
-          <button data-v="preset">Hazır</button>
-          <button data-v="custom">Kendi dosyam</button>
+          <button data-v="none" data-i18n>None</button>
+          <button data-v="preset" data-i18n>Presets</button>
+          <button data-v="custom" data-i18n>My own file</button>
         </div>
         <div class="presets" id="presets"></div>
         <div id="customOpts">
           <div class="upload">
             <input type="file" id="file" accept="image/png,image/jpeg,image/gif,image/webp,video/mp4,video/webm" class="hide">
-            <button class="btn" id="pick">Dosya seç</button>
-            <button class="btn ghost" id="clear">Kaldır</button>
+            <button class="btn" id="pick" data-i18n>Choose file</button>
+            <button class="btn ghost" id="clear" data-i18n>Remove</button>
             <span class="note" id="fileInfo"></span>
           </div>
-          <p class="note">PNG, JPG, GIF, WEBP, MP4 veya WEBM · en fazla 15 MB. Görsel sadece senin bilgisayarında durur.</p>
+          <p class="note" data-i18n>PNG, JPG, GIF, WEBP, MP4 or WEBM · up to 15 MB. The file stays on your computer only.</p>
         </div>
-        <div class="field"><span>Karartma</span><input type="range" id="bgDim" min="0" max="90"><output></output></div>
-        <div class="field"><span>Arka plan bulanıklığı</span><input type="range" id="bgBlur" min="0" max="20"><output></output></div>
+        <div class="field"><span data-i18n>Dimming</span><input type="range" id="bgDim" min="0" max="90"><output></output></div>
+        <div class="field"><span data-i18n>Background blur</span><input type="range" id="bgBlur" min="0" max="20"><output></output></div>
       </div>
 
       <div class="box">
-        <h2>Sayfada dolaşanlar</h2>
+        <h2 data-i18n>Page buddies</h2>
         <div class="seg" id="pets">
-          <button data-k="petAvatar">Kendi avatarım</button>
-          <button data-k="petCat">Kedi</button>
-          <button data-k="petBug">Uğur böceği</button>
+          <button data-k="petAvatar" data-i18n>My avatar</button>
+          <button data-k="petCat" data-i18n>Cat</button>
+          <button data-k="petBug" data-i18n>Ladybug</button>
         </div>
-        <div class="field"><span>Avatar boyutu</span><input type="range" id="petSize" min="90" max="260" step="10"><output></output></div>
-        <p class="note">Avatarın 3D: yürür, koşar, oturur, uyur, emote yapar. Tutup sürükleyebilir, fırlatabilirsin. Oyun kartlarının, resimlerin ve butonların üstüne çıkıp durabilir; bir kartın üstüne bırakırsan orada kalır. Tıklayınca zıplar, sağ tıklayınca emote menüsü açılır, sayfada boş bir yere çift tıklayınca oraya gelir. Arkadaşın oyuna girince ya da fiyat alarmı tutunca konuşma balonuyla haber verir. Kedi avatarın peşinden gider. Kedi ve böcek tıklayınca zıplar.</p>
+        <div class="field"><span data-i18n>Avatar size</span><input type="range" id="petSize" min="90" max="260" step="10"><output></output></div>
+        <p class="note" data-i18n>Your avatar is 3D: it walks, runs, sits, sleeps and does emotes. You can grab, drag and throw it. It can climb on game cards, images and buttons; drop it on a card and it stays there. Click to make it jump, right-click for the emote menu, double-click an empty spot to call it. It tells you with a speech bubble when a friend joins a game or a price alert hits. The cat follows your avatar. The cat and ladybug jump when clicked.</p>
       </div>
 
       <div class="box">
-        <h2>Vurgu rengi</h2>
+        <h2 data-i18n>Accent color</h2>
         <div class="upload">
           <input type="color" id="accent">
-          <button class="btn ghost" id="accentReset">Roblox mavisine dön</button>
+          <button class="btn ghost" id="accentReset" data-i18n>Back to Roblox blue</button>
         </div>
-        <p class="note">Roblox'un mavi butonları, linkleri ve RBXstacked butonları bu renge döner.</p>
+        <p class="note" data-i18n>Roblox's blue buttons, links and RBXstacked buttons use this color.</p>
       </div>
 
       <div class="box">
-        <h2>Temayı paylaş</h2>
+        <h2 data-i18n>Share theme</h2>
         <div class="upload">
-          <button class="btn" id="themeCopy">Tema kodunu kopyala</button>
-          <input id="themeCode" placeholder="Arkadaşının tema kodunu yapıştır" style="flex:1;min-width:0">
-          <button class="btn ghost" id="themeApply">Uygula</button>
+          <button class="btn" id="themeCopy" data-i18n>Copy theme code</button>
+          <input id="themeCode" placeholder="Paste a friend's theme code" data-i18n-placeholder style="flex:1;min-width:0">
+          <button class="btn ghost" id="themeApply" data-i18n>Apply</button>
         </div>
-        <p class="note" id="themeNote">Tema, cam rengi, hazır arka plan ve vurgu rengi koda girer. Kendi yüklediğin resim ya da video girmez.</p>
+        <p class="note" id="themeNote" data-i18n>The code includes theme, glass color, preset background and accent color. Your own image or video isn't included.</p>
       </div>
 
       <div class="box">
-        <h2>Ayarları yedekle</h2>
+        <h2 data-i18n>Back up settings</h2>
         <div class="upload">
-          <button class="btn" id="backupSave">Dışa aktar</button>
-          <button class="btn ghost" id="backupLoad">İçe aktar</button>
+          <button class="btn" id="backupSave" data-i18n>Export</button>
+          <button class="btn ghost" id="backupLoad" data-i18n>Import</button>
           <input type="file" id="backupFile" accept=".json,application/json" hidden>
-          <button class="btn ghost" id="resetAll">Varsayılana döndür</button>
+          <button class="btn ghost" id="resetAll" data-i18n>Reset to defaults</button>
         </div>
-        <p class="note" id="backupNote">Tüm ayarlar, takip edilen arkadaşlar, istek listesi ve kayıtlı kıyafetler tek dosyaya yazılır. Oynama süresi ve arka plan dosyası girmez.</p>
+        <p class="note" id="backupNote" data-i18n>All settings, watched friends, wishlist and saved outfits go into one file. Playtime and the background file aren't included.</p>
       </div>
     </div>
 
     <div class="preview">
       <div class="box">
-        <h2>Önizleme</h2>
+        <h2 data-i18n>Preview</h2>
         <div class="stage" id="stage">
           <div class="m" id="pvMedia"></div>
           <div class="o" id="pvDim"></div>
           <div class="ui">
             <div class="pv-bar pv-glass">ROBLOX</div>
             <div class="pv-card pv-glass">
-              <b>Server listesi</b>
-              <p>12/20 oyuncu · ping 45</p>
-              <button class="btn" id="pvBtn">Katıl</button>
+              <b data-i18n>Server list</b>
+              <p data-i18n>12/20 players · ping 45</p>
+              <button class="btn" id="pvBtn" data-i18n>Join</button>
             </div>
             <div class="pv-row"><div class="pv-tile pv-glass"></div><div class="pv-tile pv-glass"></div><div class="pv-tile pv-glass"></div></div>
-            <div class="pv-card pv-glass"><b>Profil</b><p>Hesap: 2018 · 4 limited</p></div>
+            <div class="pv-card pv-glass"><b data-i18n>Profile</b><p data-i18n>Joined: 2018 · 4 limiteds</p></div>
           </div>
         </div>
       </div>
     </div>
   </div>
   <script src="js/settings.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="options.js"></script>
 </body>
 </html>

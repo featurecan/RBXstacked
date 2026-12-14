@@ -47,17 +47,17 @@
       if (cls) s.className = cls;
       tip.append(s);
     };
-    line(x.creatorName && `Yapan: ${x.creatorName}`);
+    line(x.creatorName && rbxT("By {name}", { name: x.creatorName }));
     const price = rbxPriceOf(x);
-    line(price > 0 ? `${rbxIsLimited(x) ? "En ucuz" : "Fiyat"}: ${rbxNum(price)} R$` : x.priceStatus === "Free" || x.price === 0 ? "Ücretsiz" : "Satışta değil", "v");
+    line(price > 0 ? `${rbxIsLimited(x) ? rbxT("Lowest") : rbxT("Price")}: ${rbxNum(price)} R$` : x.priceStatus === "Free" || x.price === 0 ? rbxT("Free") : rbxT("Off sale"), "v");
     if (roli) line(rbxRoliLine(roli));
-    for (const w of rbxRoliWarn(roli)) line("Dikkat: " + w, "warn");
+    for (const w of rbxRoliWarn(roli)) line(rbxT("Warning:") + " " + w, "warn");
     const spark = points?.length > 1 && rbxSparkline(points);
     if (spark) {
-      line(`Son ${Math.min(90, points.length)} satış`);
+      line(rbxT("Last {n} sales", { n: Math.min(90, points.length) }));
       tip.append(spark);
     }
-    if (x.favoriteCount) line(`${rbxNum(x.favoriteCount)} favori`);
+    if (x.favoriteCount) line(rbxT("{n} favorites", { n: rbxNum(x.favoriteCount) }));
     document.body.append(tip);
     const r = link.getBoundingClientRect();
     const w = tip.offsetWidth;

@@ -6,10 +6,10 @@
 
 - [x] Cam temada item sayfasında pasif "Sepete ekle" butonunun yazısı okunmuyor
 - [x] Açık temada profil adı, arka planı resimli avatar kartının üstüne denk gelince yarısı görünmüyor
-- [ ] Avatar editöründe karakterin çevresindeki mavi kutu (konsol çıktısı bekleniyor, TODO-2'ye bak)
+- [x] Avatar editöründe karakterin çevresindeki mavi kutu (konsol çıktısı bekleniyor, TODO-2'ye bak)
 - [x] Stacking item takarken aksesuar ince ayarlarını silebilir: `content.js` eski `v4/avatar` PATCH ile ve `meta` olmadan kaydediyor. `v2/avatar/set-wearing-assets` + mevcut `meta`'ya geçilmeli.
 - [x] Profil rozetlerinde "Rozet avcısı" bazı hesaplarda "Bilgi alınamadı" gösteriyor (Roblox resmi hesabında görüldü), sebebi incelenmeli
-- [ ] Abone rozeti Roblox Plus'ı algılamıyorsa başka bir yöntem bulunmalı (test sonucuna bağlı)
+- [x] Abone rozeti Roblox Plus'ı algılamıyorsa başka bir yöntem bulunmalı (test sonucuna bağlı)
 - [x] Trade kâr/zarar hesabı "ilk teklif senin verdiğin" varsayımına dayanıyor (`js/trade.js:74`). Taraf, kullanıcı adı ya da avatarla doğrulanmalı.
 - [x] Hızlı arama kutusu tespiti kısmen İngilizce `placeholder*='Search'` seçicisine bağlı (`js/search.js:34`), dile bağımsız hale getirilmeli
 - [x] Manifest açıklamasında rakip adları geçiyor ("BTRoblox/RoPro alternatifi"). Web Store öncesi kaldırılmalı.
@@ -62,9 +62,9 @@
 
 ## 6. Dil
 
-- [ ] i18n altyapısı: metinler `_locales/tr` ve `_locales/en` dosyalarına taşınmalı (`chrome.i18n`)
-- [ ] İngilizce çeviri (Web Store için gerekli)
-- [ ] README'nin İngilizce sürümü
+- [x] i18n altyapısı: `js/i18n.js` (`rbxT`), kaynak dil İngilizce, ayarlardan dil seçimi; manifest için `_locales`
+- [x] İngilizce çeviri (Web Store için gerekli)
+- [x] README'nin İngilizce sürümü (Türkçesi README.tr.md)
 
 ## 7. Proje hijyeni
 

@@ -213,12 +213,12 @@ const rbxAvatar3D = (() => {
 
   // --- Animasyonlar: (tau sn, hedef poz, u = 0..1 ilerleme, U = boy olcegi) ---
   const EMOTES = {
-    wave: ["El salla", 2.6, (t, T) => {
+    wave: ["Wave", 2.6, (t, T) => {
       T.armR[2] = -2.75 + Math.sin(t * 11) * 0.35;
       T.armR[0] = -0.2;
       T.head[2] = 0.12;
     }],
-    dance: ["Dans et", 4.5, (t, T, u, U) => {
+    dance: ["Dance", 4.5, (t, T, u, U) => {
       const b = t * 7.5;
       const s = Math.sin(b);
       T.rootY = Math.abs(s) * 0.25 * U;
@@ -231,39 +231,39 @@ const rbxAvatar3D = (() => {
       T.head[2] = s * 0.15;
       T.yaw = Math.sin(t * 1.6) * 0.5;
     }],
-    cheer: ["Sevin", 2.4, (t, T, u, U) => {
+    cheer: ["Cheer", 2.4, (t, T, u, U) => {
       const s = Math.sin(t * 14) * 0.25;
       T.armL[2] = 2.6 + s;
       T.armR[2] = -2.6 + s;
       T.rootY = Math.abs(Math.sin(t * 6)) * 0.6 * U;
       T.head[0] = -0.2;
     }],
-    clap: ["Alkışla", 2.4, (t, T) => {
+    clap: ["Clap", 2.4, (t, T) => {
       const s = (1 + Math.sin(t * 16)) / 2;
       T.armL[0] = T.armR[0] = -1.25;
       T.armL[2] = -(0.1 + 0.3 * s);
       T.armR[2] = 0.1 + 0.3 * s;
       T.head[2] = Math.sin(t * 4) * 0.1;
     }],
-    bow: ["Selam ver", 2.2, (t, T, u) => {
+    bow: ["Bow", 2.2, (t, T, u) => {
       const a = Math.sin(Math.PI * Math.min(1, u * 1.15));
       T.body[0] = 0.9 * a;
       T.armR[0] = -0.4 * a;
       T.armR[2] = 0.5 * a;
     }],
-    spin: ["Dön", 1.8, (t, T, u) => {
+    spin: ["Spin", 1.8, (t, T, u) => {
       T.yaw = Math.PI * 2 * ease(u);
       T.armL[2] = 1.4;
       T.armR[2] = -1.4;
     }],
-    flip: ["Takla at", 1.4, (t, T, u, U) => {
+    flip: ["Flip", 1.4, (t, T, u, U) => {
       const a = Math.sin(Math.PI * u);
       T.rootY = 4 * 1.4 * U * u * (1 - u);
       T.sx = -Math.PI * 2 * ease(u);
       T.legL[0] = T.legR[0] = -1.3 * a;
       T.armL[0] = T.armR[0] = -1.1 * a;
     }],
-    yawn: ["Esne", 2.6, (t, T, u) => {
+    yawn: ["Yawn", 2.6, (t, T, u) => {
       const a = Math.sin(Math.PI * Math.min(1, u * 1.1));
       T.armL[2] = 2.6 * a;
       T.armR[2] = -2.6 * a;
@@ -400,7 +400,7 @@ const rbxAvatar3D = (() => {
     box.id = "rbxs-pet3d";
     box.style.cssText = `width:${W}px;height:${Hc}px;opacity:0`;
     const canvas = renderer.domElement;
-    canvas.title = "Sürükle, fırlat, tıkla, sağ tıkla";
+    canvas.title = rbxT("Drag, throw, click, right-click");
     const zz = document.createElement("span");
     zz.className = "z";
     zz.textContent = "z Z";
@@ -474,7 +474,7 @@ const rbxAvatar3D = (() => {
       if (url) {
         const a = document.createElement("a");
         a.href = url;
-        a.textContent = url.includes("#rbxs-join=") || url.includes("/games/") ? "Katıl" : "Aç";
+        a.textContent = url.includes("#rbxs-join=") || url.includes("/games/") ? rbxT("Join") : rbxT("Open");
         bubble.append(document.createElement("br"), a);
       }
       bubbleUntil = now + ms;
@@ -556,7 +556,7 @@ const rbxAvatar3D = (() => {
       if (st.mode === "sit" && Math.random() < (late ? 0.75 : 0.35)) {
         if (late && !sessionStorage.getItem("rbxs-pet3d-gn")) {
           sessionStorage.setItem("rbxs-pet3d-gn", "1");
-          say("", "Uykum geldi... iyi geceler!", "", 5000);
+          say("", rbxT("I'm sleepy... good night!"), "", 5000);
         }
         return setMode("sleep", rand(8000, 15000) * (late ? 2 : 1));
       }
@@ -995,21 +995,21 @@ const rbxAvatar3D = (() => {
         b.onclick = () => (closeMenu(), cls || !["air", "drag", "crouch", "climb", "mantle"].includes(st.mode) ? fn() : null);
         menu.append(b);
       };
-      for (const [k, [label]] of Object.entries(EMOTES)) add(label, () => doEmote(k));
+      for (const [k, [label]] of Object.entries(EMOTES)) add(rbxT(label), () => doEmote(k));
       menu.append(document.createElement("hr"));
-      add("Zıpla", jump);
-      add("Bir karta tırman", () => climb(true) || climb() || jump());
-      if (st.plat) add("Aşağı atla", hopDown);
-      add("Koş", () => {
+      add(rbxT("Jump"), jump);
+      add(rbxT("Climb a card"), () => climb(true) || climb() || jump());
+      if (st.plat) add(rbxT("Jump down"), hopDown);
+      add(rbxT("Run"), () => {
         st.dir = st.plat ? (Math.random() < 0.5 ? 1 : -1) : st.x < innerWidth / 2 ? 1 : -1;
         st.edgeTurn = true;
         setMode("run", 2500);
       });
-      add("Otur", () => setMode("sit", 9000));
-      if (st.plat) add("Kenarda otur", () => setMode("edgeSit", 12000));
-      add("Uyu", () => setMode("sleep", 15000));
+      add(rbxT("Sit"), () => setMode("sit", 9000));
+      if (st.plat) add(rbxT("Sit on the edge"), () => setMode("edgeSit", 12000));
+      add(rbxT("Sleep"), () => setMode("sleep", 15000));
       menu.append(document.createElement("hr"));
-      add("Kapat", () => chrome.storage.sync.set({ petAvatar: false }), "off");
+      add(rbxT("Turn off"), () => chrome.storage.sync.set({ petAvatar: false }), "off");
       document.body.append(menu);
       const r = menu.getBoundingClientRect();
       menu.style.left = clamp(e.clientX, 8, innerWidth - r.width - 8) + "px";
@@ -1029,7 +1029,7 @@ const rbxAvatar3D = (() => {
     raf = requestAnimationFrame(frame);
     if (!sessionStorage.getItem("rbxs-pet3d-hi")) {
       sessionStorage.setItem("rbxs-pet3d-hi", "1");
-      setTimeout(() => my === session && say(night() ? "İyi geceler!" : "Selam!", night() ? "Geç oldu, biraz uykum var." : "Beni sürükleyebilir, sağ tıklayıp emote seçebilir, boş bir yere çift tıklayıp çağırabilirsin.", "", 7000), 2500);
+      setTimeout(() => my === session && say(night() ? rbxT("Good night!") : rbxT("Hi!"), night() ? rbxT("It's late, I'm a bit sleepy.") : rbxT("You can drag me, right-click for emotes, or double-click an empty spot to call me."), "", 7000), 2500);
     }
 
     return {
@@ -1082,7 +1082,7 @@ const rbxAvatar3D = (() => {
       pet = run(B, my);
       return true;
     } catch (e) {
-      console.warn("[RBXstacked] 3D avatar yüklenemedi:", e);
+      console.warn("[RBXstacked] 3D avatar failed to load:", e);
       return false;
     }
   };

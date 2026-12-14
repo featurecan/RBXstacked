@@ -1,4 +1,8 @@
 (() => {
+  // MAIN dunyada calisir: sayfaya global ceviri fonksiyonu eklememek icin kendi kucuk cevirisi
+  const lang = rbxGetSettings().lang;
+  const isTr = lang === "tr" || (lang !== "en" && /^tr/i.test(document.documentElement.lang || navigator.language));
+  const L = (en, tr) => (isTr ? tr : en);
   let stack = localStorage.getItem("rbxplus-stack") !== "0";
   let busy = false;
   let csrf = document.querySelector("meta[name='csrf-token']")?.dataset.token || "";
@@ -84,7 +88,7 @@
     redraw?.click();
     // Roblox gercekten takti mi? Isareti tahmine gore degil sonuca gore koy
     const now = (await api(`https://avatar.roblox.com/v1/users/${userId}/currently-wearing`)).assetIds.map(String).includes(assetId);
-    if (added && !now) toast("Roblox bu item'ı takmadı (sınır ya da uyumsuz tür)");
+    if (added && !now) toast(L("Roblox didn't equip this item (limit or incompatible type)", "Roblox bu item'ı takmadı (sınır ya da uyumsuz tür)"));
     return now;
   };
 
@@ -144,12 +148,12 @@
     const adv = document.createElement("a");
     adv.className = "text-link rbxplus-link";
     adv.textContent = "Advanced";
-    adv.onclick = () => (findOpenFn() || (() => toast("Advanced menüsü bulunamadı")))();
+    adv.onclick = () => (findOpenFn() || (() => toast(L("Advanced menu not found", "Advanced menüsü bulunamadı"))))();
 
     const st = document.createElement("a");
     st.className = "text-link rbxplus-link";
     const render = () => {
-      st.textContent = stack ? "Stack: AÇIK" : "Stack: KAPALI";
+      st.textContent = stack ? L("Stack: ON", "Stack: AÇIK") : L("Stack: OFF", "Stack: KAPALI");
       st.classList.toggle("rbxplus-stack-on", stack);
     };
     st.onclick = () => {
@@ -168,6 +172,6 @@
   // Stacking React ic yapisina bagli: Roblox degistirirse sessizce bozulmasin, bir kez uyar
   setTimeout(() => {
     const el = document.querySelector(".redraw-avatar");
-    if (stack && el && !fiberOf(el)) toast("Roblox avatar sayfasını değiştirmiş, stacking çalışmayabilir");
+    if (stack && el && !fiberOf(el)) toast(L("Roblox changed the avatar page, stacking may not work", "Roblox avatar sayfasını değiştirmiş, stacking çalışmayabilir"));
   }, 10000);
 })();

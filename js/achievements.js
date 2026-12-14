@@ -2,12 +2,12 @@
 // Kendi profilinde ayrica eklentinin tuttugu verilerden (oynama suresi, fiyat alarmi...) rozetler.
 (() => {
   const TIERS = [
-    ["Bronz", "#b8733a", "#7e4b23"],
-    ["Gümüş", "#9aa6b2", "#646f7b"],
-    ["Altın", "#e0a91c", "#9c7409"],
-    ["Elmas", "#3fb7e0", "#1c7696"],
+    [rbxT("Bronze"), "#b8733a", "#7e4b23"],
+    [rbxT("Silver"), "#9aa6b2", "#646f7b"],
+    [rbxT("Gold"), "#e0a91c", "#9c7409"],
+    [rbxT("Diamond"), "#3fb7e0", "#1c7696"],
   ];
-  const LOCKED = ["Kilitli", "#3a3d41", "#2a2c30"];
+  const LOCKED = [rbxT("Locked"), "#3a3d41", "#2a2c30"];
 
   // 24x24 cizgi simgeler
   const ICONS = {
@@ -68,33 +68,33 @@
 
   const user = (id) => rbxGetCached(`https://users.roblox.com/v1/users/${id}`, 5 * 60e3);
   const DEFS = [
-    { name: "Kıdemli", icon: "clock", steps: [1, 3, 5, 10], unit: (v) => `${Math.floor(v)} yıllık hesap`, val: async (id) => {
+    { name: rbxT("Veteran"), icon: "clock", steps: [1, 3, 5, 10], unit: (v) => rbxT("{n}-year-old account", { n: Math.floor(v) }), val: async (id) => {
       const u = await user(id);
       return u?.created ? (Date.now() - new Date(u.created)) / 31557600000 : null;
     } },
-    { name: "Koleksiyoncu", icon: "gem", steps: [1000, 10000, 100000, 1000000], unit: (v) => `${rbxShort(v)} R$ limited değeri (RAP)`, val: async (id) => (await rbxCollectibles(id)).reduce((s, x) => s + (x.recentAveragePrice || 0), 0) },
-    { name: "Rozet avcısı", icon: "medal", steps: [100, 300, 600, 1000], unit: (v) => `${v >= 1000 ? "1000+" : v} oyun rozeti`, val: badgeCount },
-    { name: "Yapımcı", icon: "hammer", steps: [1000, 100000, 1000000, 100000000], unit: (v) => `oyunlarında ${rbxShort(v)} ziyaret`, val: async (id) => {
+    { name: rbxT("Collector"), icon: "gem", steps: [1000, 10000, 100000, 1000000], unit: (v) => rbxT("{n} R$ limited value (RAP)", { n: rbxShort(v) }), val: async (id) => (await rbxCollectibles(id)).reduce((s, x) => s + (x.recentAveragePrice || 0), 0) },
+    { name: rbxT("Badge hunter"), icon: "medal", steps: [100, 300, 600, 1000], unit: (v) => rbxT("{n} game badges", { n: v >= 1000 ? "1000+" : v }), val: badgeCount },
+    { name: rbxT("Creator"), icon: "hammer", steps: [1000, 100000, 1000000, 100000000], unit: (v) => rbxT("{n} visits on their games", { n: rbxShort(v) }), val: async (id) => {
       const d = (await rbxGetCached(`https://games.roblox.com/v2/users/${id}/games?accessFilter=Public&limit=50`, 5 * 60e3))?.data;
       return d ? d.reduce((s, g) => s + (g.placeVisits || 0), 0) : null;
     } },
-    { name: "Grup lideri", icon: "crown", steps: [10, 1000, 10000, 100000], unit: (v) => `${rbxShort(v)} üyeli grubun sahibi`, val: async (id) => {
+    { name: rbxT("Group leader"), icon: "crown", steps: [10, 1000, 10000, 100000], unit: (v) => rbxT("owns a group with {n} members", { n: rbxShort(v) }), val: async (id) => {
       const d = (await rbxGetCached(`https://groups.roblox.com/v1/users/${id}/groups/roles`, 5 * 60e3))?.data;
       return d ? Math.max(0, ...d.filter((g) => g.group?.owner?.userId === +id).map((g) => g.group.memberCount || 0)) : null;
     } },
-    { name: "Ünlü", icon: "star", steps: [100, 1000, 10000, 100000], unit: (v) => `${rbxShort(v)} takipçi`, val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/followers/count`, 5 * 60e3))?.count ?? null },
-    { name: "Sosyal", icon: "people", steps: [25, 50, 100, 200], unit: (v) => `${v} arkadaş`, val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/friends/count`, 5 * 60e3))?.count ?? null },
+    { name: rbxT("Famous"), icon: "star", steps: [100, 1000, 10000, 100000], unit: (v) => rbxT("{n} followers", { n: rbxShort(v) }), val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/followers/count`, 5 * 60e3))?.count ?? null },
+    { name: rbxT("Social"), icon: "people", steps: [25, 50, 100, 200], unit: (v) => rbxT("{n} friends", { n: v }), val: async (id) => (await rbxGetCached(`https://friends.roblox.com/v1/users/${id}/friends/count`, 5 * 60e3))?.count ?? null },
     // Roblox Premium 30.04.2026'da yerini Roblox Plus'a birakti; eski Premium aboneleri de sayilir
-    { name: "Abone", icon: "spark", special: ["Özel", "#8b5cf6", "#5631b8"], desc: "Roblox Plus ya da Premium üyesi", val: async (id) => ((await rbxGetCached(`https://premiumfeatures.roblox.com/v1/users/${id}/validate-membership`, 5 * 60e3)) === true ? 1 : 0) },
-    { name: "Doğrulanmış", icon: "check", special: ["Özel", "#335fff", "#1f3fb5"], desc: "Roblox doğrulanmış hesap rozeti var", val: async (id) => ((await user(id))?.hasVerifiedBadge ? 1 : 0) },
+    { name: rbxT("Subscriber"), icon: "spark", special: [rbxT("Special"), "#8b5cf6", "#5631b8"], desc: rbxT("Roblox Plus or Premium member"), val: async (id) => ((await rbxGetCached(`https://premiumfeatures.roblox.com/v1/users/${id}/validate-membership`, 5 * 60e3)) === true ? 1 : 0) },
+    { name: rbxT("Verified"), icon: "check", special: [rbxT("Special"), "#335fff", "#1f3fb5"], desc: rbxT("Has the Roblox verified badge"), val: async (id) => ((await user(id))?.hasVerifiedBadge ? 1 : 0) },
     // sadece kendi profilinde: eklentinin kurulumdan beri tuttugu veriler
-    { own: true, name: "Oyuncu", icon: "pad", steps: [10, 50, 200, 1000], unit: (v) => `${Math.floor(v)} saat oynadı (eklentiyle)`, val: async () => {
+    { own: true, name: rbxT("Gamer"), icon: "pad", steps: [10, 50, 200, 1000], unit: (v) => rbxT("played {n} hours (tracked)", { n: Math.floor(v) }), val: async () => {
       const { playtime = {} } = await chrome.storage.local.get("playtime");
       return Object.values(playtime).reduce((s, g) => s + (g.minutes || 0), 0) / 60;
     } },
-    { own: true, name: "Kaşif", icon: "compass", steps: [5, 20, 50, 100], unit: (v) => `${v} farklı oyun oynadı`, val: async () => Object.keys((await chrome.storage.local.get("playtime")).playtime || {}).length },
-    { own: true, name: "İstikrarlı", icon: "flame", steps: [3, 7, 14, 30], unit: (v) => `${v} gün üst üste oynadı`, val: streak },
-    { own: true, name: "Fırsatçı", icon: "tag", steps: [1, 5, 20, 50], unit: (v) => `${v} fiyat alarmı yakaladı`, val: async () => (await chrome.storage.local.get("achv")).achv?.alerts || 0 },
+    { own: true, name: rbxT("Explorer"), icon: "compass", steps: [5, 20, 50, 100], unit: (v) => rbxT("played {n} different games", { n: v }), val: async () => Object.keys((await chrome.storage.local.get("playtime")).playtime || {}).length },
+    { own: true, name: rbxT("Consistent"), icon: "flame", steps: [3, 7, 14, 30], unit: (v) => rbxT("played {n} days in a row", { n: v }), val: streak },
+    { own: true, name: rbxT("Bargain hunter"), icon: "tag", steps: [1, 5, 20, 50], unit: (v) => rbxT("caught {n} price alerts", { n: v }), val: async () => (await chrome.storage.local.get("achv")).achv?.alerts || 0 },
   ];
 
   const tierOf = (d, v) => (v == null ? -1 : d.special ? (v ? 0 : -1) : d.steps.reduce((t, s, i) => (v >= s ? i : t), -1));
@@ -115,11 +115,11 @@
     .rbxs-achv-row.off{opacity:.55}`;
 
   const openAll = (rows) => {
-    const m = rbxModal("Rozetler");
+    const m = rbxModal(rbxT("Badges"));
     const head = document.createElement("div");
     head.className = "rbxs-sec";
     const earned = rows.filter((r) => r.tier >= 0).length;
-    head.textContent = `${earned} / ${rows.length} rozet · seviyeler: Bronz, Gümüş, Altın, Elmas`;
+    head.textContent = rbxT("{n} / {total} badges · tiers: Bronze, Silver, Gold, Diamond", { n: earned, total: rows.length });
     m.body.append(head);
     for (const r of rows) {
       const { d, v, tier } = r;
@@ -132,11 +132,11 @@
       b.textContent = d.special ? d.name : `${d.name}${tier >= 0 ? " · " + TIERS[tier][0] : ""}`;
       const sub = document.createElement("span");
       t.append(b, sub);
-      if (d.special) sub.textContent = tier >= 0 ? d.desc : `Yok · ${d.desc}`;
-      else if (v == null) sub.textContent = "Bilgi alınamadı (gizli ya da giriş yapılmamış)";
+      if (d.special) sub.textContent = tier >= 0 ? d.desc : `${rbxT("Not earned")} · ${d.desc}`;
+      else if (v == null) sub.textContent = rbxT("Couldn't load (private or not logged in)");
       else {
         const next = d.steps[tier + 1];
-        sub.textContent = next == null ? `${d.unit(v)} · en üst seviye` : `${d.unit(v)} · sonraki ${TIERS[tier + 1][0]}: ${d.unit(next)}`;
+        sub.textContent = next == null ? `${d.unit(v)} · ${rbxT("top tier")}` : `${d.unit(v)} · ${rbxT("next {tier}:", { tier: TIERS[tier + 1][0] })} ${d.unit(next)}`;
         if (next != null) {
           const bar = document.createElement("div");
           bar.className = "bar";
@@ -194,7 +194,7 @@
       row.dataset.userId = id;
       const all = document.createElement("button");
       all.className = "all";
-      all.textContent = "Rozetler ›";
+      all.textContent = rbxT("Badges ›");
       all.onclick = async () => openAll(await Promise.all(list));
       row.append(all);
       // sira sabit kalsin diye yer tutucu; kazanilmayanlar kaldirilir

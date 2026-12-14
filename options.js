@@ -46,10 +46,10 @@ $("file").onchange = async () => {
   const file = $("file").files[0];
   $("file").value = "";
   if (!file) return;
-  if (file.size > MAX) return info(`Dosya ${(file.size / 1048576).toFixed(1)} MB, en fazla 15 MB olabilir.`, true);
+  if (file.size > MAX) return info(rbxT("File is {n} MB, max 15 MB.", { n: (file.size / 1048576).toFixed(1) }), true);
   const type = file.type.startsWith("video/") ? "video" : file.type.startsWith("image/") ? "image" : null;
-  if (!type) return info("Desteklenmeyen dosya türü.", true);
-  info("Hazırlanıyor...");
+  if (!type) return info(rbxT("Unsupported file type."), true);
+  info(rbxT("Preparing..."));
   try {
     const blob = type === "image" ? await shrink(file) : file;
     const data = await readDataUrl(blob);
@@ -57,7 +57,7 @@ $("file").onchange = async () => {
     save({ bgMode: "custom", bgType: type, bgVersion: Date.now() });
     loadMedia();
   } catch (e) {
-    info("Yüklenemedi: " + e.message, true);
+    info(rbxT("Couldn't load:") + " " + e.message, true);
   }
 };
 $("clear").onclick = async () => {
@@ -74,8 +74,8 @@ const loadMedia = async () => {
   if (mediaUrl) URL.revokeObjectURL(mediaUrl);
   mediaUrl = null;
   const { bgMedia } = await chrome.storage.local.get("bgMedia");
-  if (!bgMedia?.data) return info("Henüz dosya yok.");
-  info(`${bgMedia.name || "dosya"} · ${(bgMedia.size / 1048576).toFixed(1)} MB`);
+  if (!bgMedia?.data) return info(rbxT("No file yet."));
+  info(`${bgMedia.name || rbxT("file")} · ${(bgMedia.size / 1048576).toFixed(1)} MB`);
   if (s.bgMode !== "custom") return;
   if (bgMedia.type === "video") {
     mediaUrl = URL.createObjectURL(await (await fetch(bgMedia.data)).blob());
@@ -139,13 +139,16 @@ const render = () => {
   }
 };
 
+rbxPageLang();
+document.title = "RBXstacked · " + rbxT("Appearance");
+
 (async () => {
   s = { ...RBX_DEFAULTS, ...(await chrome.storage.sync.get(null)) };
 
   for (const [k, [name, css]] of Object.entries(RBX_BG_PRESETS)) {
     const b = document.createElement("button");
     b.dataset.v = k;
-    b.textContent = name;
+    b.textContent = rbxT(name);
     b.style.background = css;
     b.onclick = () => save({ bgPreset: k, bgMode: "preset" });
     $("presets").append(b);
@@ -185,22 +188,22 @@ $("themeCopy").onclick = async () => {
   t.bgMode = s.bgMode === "preset" ? "preset" : "none"; // kendi dosyan koda girmez
   const code = "RBXT1." + btoa(unescape(encodeURIComponent(JSON.stringify(t))));
   await navigator.clipboard.writeText(code);
-  $("themeNote").textContent = "Kod kopyalandı. Arkadaşın bu sayfadaki kutuya yapıştırıp Uygula'ya basabilir.";
+  $("themeNote").textContent = rbxT("Code copied. Your friend can paste it in the box on this page and press Apply.");
 };
 $("themeApply").onclick = () => {
   try {
     const raw = $("themeCode").value.trim();
-    if (!raw.startsWith("RBXT1.")) throw new Error("kod RBXT1. ile başlamalı");
+    if (!raw.startsWith("RBXT1.")) throw new Error(rbxT("code must start with RBXT1."));
     const t = JSON.parse(decodeURIComponent(escape(atob(raw.slice(6)))));
     const patch = {};
     for (const k of [...THEME_KEYS, "bgMode"]) if (k in t && typeof t[k] === typeof RBX_DEFAULTS[k]) patch[k] = t[k];
     if (patch.bgMode && !["none", "preset"].includes(patch.bgMode)) delete patch.bgMode;
     if (patch.bgPreset && !RBX_BG_PRESETS[patch.bgPreset]) delete patch.bgPreset;
-    if (!Object.keys(patch).length) throw new Error("kodda tema yok");
+    if (!Object.keys(patch).length) throw new Error(rbxT("no theme in code"));
     save(patch);
-    $("themeNote").textContent = "Tema uygulandı.";
+    $("themeNote").textContent = rbxT("Theme applied.");
   } catch (e) {
-    $("themeNote").textContent = "Kod okunamadı: " + e.message;
+    $("themeNote").textContent = rbxT("Couldn't read code:") + " " + e.message;
   }
 };
 
@@ -221,18 +224,18 @@ $("backupFile").onchange = async () => {
   if (!f) return;
   try {
     const d = JSON.parse(await f.text());
-    if (d.app !== "RBXstacked" || typeof d.sync !== "object") throw new Error("RBXstacked yedeği değil");
-    if (!confirm("Mevcut ayarların yedektekilerle değiştirilsin mi?")) return;
+    if (d.app !== "RBXstacked" || typeof d.sync !== "object") throw new Error(rbxT("not an RBXstacked backup"));
+    if (!confirm(rbxT("Replace your current settings with the backup?"))) return;
     await chrome.storage.sync.set(d.sync);
     const local = Object.fromEntries(Object.entries(d.local || {}).filter(([k]) => LOCAL_KEYS.includes(k)));
     if (Object.keys(local).length) await chrome.storage.local.set(local);
     location.reload();
   } catch (e) {
-    $("backupNote").textContent = "Yedek yüklenemedi: " + e.message;
+    $("backupNote").textContent = rbxT("Couldn't load backup:") + " " + e.message;
   }
 };
 $("resetAll").onclick = async () => {
-  if (!confirm("Tüm ayarlar varsayılana dönsün mü? Takip edilen arkadaşlar, istek listesi ve kıyafetler silinmez.")) return;
+  if (!confirm(rbxT("Reset all settings to defaults? Watched friends, wishlist and outfits are kept."))) return;
   const { watchFriends } = await chrome.storage.sync.get("watchFriends");
   await chrome.storage.sync.clear();
   if (watchFriends) await chrome.storage.sync.set({ watchFriends });
