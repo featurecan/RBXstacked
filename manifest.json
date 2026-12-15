@@ -45,6 +45,7 @@
         "js/bridge.js",
         "js/theme.js",
         "js/ads.js",
+        "js/hidegames.js",
         "js/sidebar.js",
         "js/robux.js",
         "js/search.js",

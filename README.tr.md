@@ -88,6 +88,7 @@ Roblox'un herhangi bir sayfasında **Ctrl+K** ile oyun, kullanıcı ve sayfa ara
   - Ten rengi: paletin dışında istediğin renk, vücudun her parçası ayrı
 - Sınırsız kıyafet kaydetme, giyme ve link ile paylaşma
 - Reklamları gizleme, sol menüyü hep açık tutma, chat'i küçültme
+- Oyun gizleme: Ana Sayfa, Listeler/Keşfet ve Arama'da başlık kelimesi ya da yer/evren ID'siyle oyun kartlarını gizleme
 - Tam Robux sayısı, kompakt rozet istatistikleri, hızlı kullanıcı arama
 - Sağ tık menüsünden ID kopyalama
 - Dil: İngilizce ve Türkçe (ayarlardan ya da otomatik)

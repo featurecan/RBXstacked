@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.15.0
+- Oyun gizleme: Ana Sayfa, Listeler/Keşfet ve Arama'da başlığında seçilen kelimeler geçen veya yer/evren ID'si eklenen oyun kartlarını gizle (Ayarlar sayfasından düzenlenir)
+
 ## 1.14.0
 - İngilizce dil desteği. Kaynak dil artık İngilizce; Türkçe çeviri `js/i18n.js` içinde.
 - Popup > Ayarlar > Görünüm: Dil seçimi (Otomatik, English, Türkçe). Otomatik, Roblox sayfasının ya da tarayıcının dilini kullanır.
