@@ -50,6 +50,7 @@ To update, extract the new version into the same folder and press the reload (â†
 - Wishlist and price alerts: notified when an item goes on sale, drops in price or hits your target. Synced across your devices.
 - Items you own are marked in the catalog; sales and dates on item pages
 - Approximate cash value next to Robux prices, in USD, EUR, TRY and more
+- Robux summary panel on the Transactions page showing earned and spent Robux over day, week, month and year
 
 ### Theme and background
 

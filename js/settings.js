@@ -8,6 +8,7 @@ const RBX_DEFAULTS = {
   fastSearch: true,
   sidebarOpen: false,
   robuxCash: false,
+  robuxSummary: true,
   cashCurrency: "USD", // nakit gosterilecek para birimi
   cashFx: 1, // 1 USD = cashFx birim (gunluk guncellenir)
   showOwned: true,

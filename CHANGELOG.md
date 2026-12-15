@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.15.0
+- İşlemler sayfasında gün / hafta / ay / yıl için kazanılan ve harcanan Robux özeti (nakit karşılığı ayarıyla uyumlu)
+
 ## 1.14.0
 - İngilizce dil desteği. Kaynak dil artık İngilizce; Türkçe çeviri `js/i18n.js` içinde.
 - Popup > Ayarlar > Görünüm: Dil seçimi (Otomatik, English, Türkçe). Otomatik, Roblox sayfasının ya da tarayıcının dilini kullanır.
