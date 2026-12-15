@@ -25,14 +25,17 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   setup();
   wishInit().catch(() => {});
   checkUpdate().catch(() => {});
+  fetchFlags();
 });
-chrome.runtime.onStartup.addListener(setup);
+chrome.runtime.onStartup.addListener(() => {
+  setup();
+  fetchFlags();
+});
 chrome.alarms.get("rbxs-tick", (a) => (!a || a.periodInMinutes !== TICK_MIN) && setup());
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (info.menuItemId !== "rbxs-copyid" || !tab?.id) return;
-  const stored = await chrome.storage.sync.get("copyId");
-  if (stored.copyId === false) return;
+  if (!(await settings()).copyId) return;
   const url = info.linkUrl || "";
   const m = PATTERNS.map((p) => url.match(p)).find(Boolean);
   if (!m) return;
@@ -66,7 +69,10 @@ const rpost = async (url, body) => {
   if (!r.ok) throw new Error(r.status);
   return r.json();
 };
-const settings = async () => ({ ...RBX_DEFAULTS, ...(await chrome.storage.sync.get(null)) });
+const settings = async () => {
+  const [sync, loc] = await Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get("disabledFlags")]);
+  return rbxApplyFlags({ ...RBX_DEFAULTS, ...sync }, loc?.disabledFlags);
+};
 
 const myId = async () => {
   const { me } = await chrome.storage.session.get("me");
@@ -206,6 +212,20 @@ const checkUpdate = async () => {
   await chrome.storage.local.set({ latestVersion: m?.version && newer(m.version, mine) ? m.version : null });
 };
 
+const FLAGS_URL = `https://raw.githubusercontent.com/${REPO}/master/flags.json`;
+const fetchFlags = async () => {
+  try {
+    const r = await fetch(FLAGS_URL, { cache: "no-store" });
+    if (!r.ok) return null;
+    const list = rbxParseFlags(await r.json());
+    if (!list) return null;
+    await chrome.storage.local.set({ disabledFlags: list });
+    return list;
+  } catch {
+    return null;
+  }
+};
+
 // Istek listesi cihazlar arasi: sync'te sadece [tur, id, hedef] tutulur (kota), fiyat bilgisi her cihazda yerel
 const wishCompact = (wishlist) => Object.values(wishlist).slice(0, 200).map((w) => [w.type, w.id, w.target || 0]);
 let wishSyncing = false;
@@ -293,6 +313,7 @@ chrome.alarms.onAlarm.addListener(async (a) => {
     friendsNow && checkFriends(s.notifyAllFriends),
     s.robuxCash && tick % 120 === 0 && refreshFx(s),
     s.updateCheck && tick % 720 === 0 && checkUpdate(),
+    tick % 720 === 0 && fetchFlags(),
     s.priceAlerts && tick % 10 === 0 && checkPrices(),
     s.tradeNotify && tick % 4 === 0 && checkTrades(),
   ]);

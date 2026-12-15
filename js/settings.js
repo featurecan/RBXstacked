@@ -52,12 +52,32 @@ const RBX_DEFAULTS = {
   cashRate: "499-500", // cent per robux paketi: 499 cent / 500 robux
 };
 
-function rbxGetSettings() {
-  try {
-    return { ...RBX_DEFAULTS, ...JSON.parse(localStorage.getItem("rbxstacked-settings") || "{}") };
-  } catch {
-    return { ...RBX_DEFAULTS };
+const rbxIsBoolKey = (k) => typeof k === "string" && Object.hasOwn(RBX_DEFAULTS, k) && typeof RBX_DEFAULTS[k] === "boolean";
+
+function rbxParseFlags(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data) || !Array.isArray(data.disabled)) return null;
+  return [...new Set(data.disabled.filter(rbxIsBoolKey))];
+}
+
+function rbxApplyFlags(settings, disabled) {
+  const out = { ...settings };
+  if (Array.isArray(disabled)) {
+    for (const k of disabled) if (rbxIsBoolKey(k)) out[k] = false;
   }
+  return out;
+}
+
+function rbxGetSettings() {
+  let stored = {};
+  let flags = [];
+  try {
+    const s = JSON.parse(localStorage.getItem("rbxstacked-settings") || "{}");
+    if (s && typeof s === "object" && !Array.isArray(s)) stored = s;
+  } catch {}
+  try {
+    flags = JSON.parse(localStorage.getItem("rbxstacked-flags") || "[]");
+  } catch {}
+  return rbxApplyFlags({ ...RBX_DEFAULTS, ...stored }, flags);
 }
 
 // Hazir arka planlar (sadece CSS, telifli gorsel yok)
