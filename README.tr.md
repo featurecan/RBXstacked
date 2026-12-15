@@ -67,7 +67,7 @@ Güncellemek için yeni sürümü aynı klasöre çıkarıp eklentiler sayfasın
 
 ![Ctrl+K hızlı arama](docs/search.png)
 
-Roblox'un herhangi bir sayfasında **Ctrl+K** ile oyun, kullanıcı ve sayfa ara; aktif oyuncu ve beğeni oranı sonuçlarda görünür.
+Roblox'un herhangi bir sayfasında **Ctrl+K** ile oyun, kullanıcı ve sayfa ara; aktif oyuncu ve beğeni oranı sonuçlarda görünür, arama kutusu boşken favori oyunlarına tek tıkla katılabilirsin.
 
 ### Market ve trade
 
@@ -98,7 +98,7 @@ Roblox'un herhangi bir sayfasında **Ctrl+K** ile oyun, kullanıcı ve sayfa ara
 
 <img src="docs/popup.png" width="300" alt="Eklenti popup'ı">
 
-Hangi arkadaşının hangi oyunda olduğu (tek tıkla yanına katıl), oynama süren, istek listen ve tüm ayarlar tek yerde. Her özellik ayrı ayrı açılıp kapatılabilir.
+Hangi arkadaşının hangi oyunda olduğu (tek tıkla yanına katıl), favori oyunların (tek tıkla katıl), oynama süren, istek listen ve tüm ayarlar tek yerde. Her özellik ayrı ayrı açılıp kapatılabilir.
 
 ## Gizlilik
 

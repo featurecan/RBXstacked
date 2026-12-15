@@ -360,11 +360,16 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       world: "MAIN",
       func: (placeId, jobId) => {
         const gl = window.Roblox?.GameLauncher;
-        if (typeof gl?.joinGameInstance !== "function") return false;
-        gl.joinGameInstance(Number(placeId), jobId);
+        if (jobId) {
+          if (typeof gl?.joinGameInstance !== "function") return false;
+          gl.joinGameInstance(Number(placeId), jobId);
+          return true;
+        }
+        if (typeof gl?.joinMultiplayerGame !== "function") return false;
+        gl.joinMultiplayerGame(Number(placeId));
         return true;
       },
-      args: [msg.placeId, msg.jobId],
+      args: [msg.placeId, msg.jobId || null],
     })
     .then(([r]) => sendResponse({ ok: r?.result === true }))
     .catch(() => sendResponse({ ok: false }));

@@ -77,7 +77,7 @@ The 3D avatar needs you to be logged in to Roblox.
 
 ![Ctrl+K quick search](docs/search.png)
 
-Press **Ctrl+K** on any Roblox page to search games, limiteds, users and pages.
+Press **Ctrl+K** on any Roblox page to search games, limiteds, users and pages, or launch your favorite games in one click when the search box is empty.
 
 ### Avatar and interface
 
@@ -98,7 +98,7 @@ Press **Ctrl+K** on any Roblox page to search games, limiteds, users and pages.
 
 <img src="docs/popup.png" width="300" alt="Extension popup">
 
-Which friend is in which game (join them in one click), your playtime, your wishlist and all settings in one place. Every feature can be turned on and off separately.
+Which friend is in which game (join them in one click), your favorite games with one-click join, your playtime, your wishlist and all settings in one place. Every feature can be turned on and off separately.
 
 ## Privacy
 

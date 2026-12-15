@@ -112,22 +112,10 @@
     }
   };
 
-  const join = (placeId, jobId) =>
-    new Promise((resolve) => {
-      localStorage.setItem(LAST, JSON.stringify({ placeId: String(placeId), jobId, t: Date.now() }));
-      const fallback = () => {
-        location.href = `roblox://experiences/start?placeId=${placeId}&gameInstanceId=${jobId}`;
-        resolve();
-      };
-      try {
-        chrome.runtime.sendMessage({ type: "rbxs-join", placeId, jobId }, (res) => {
-          if (chrome.runtime.lastError || !res?.ok) fallback();
-          else resolve();
-        });
-      } catch {
-        fallback();
-      }
-    });
+  const join = (placeId, jobId) => {
+    if (jobId) localStorage.setItem(LAST, JSON.stringify({ placeId: String(placeId), jobId, t: Date.now() }));
+    return rbxJoinGame(placeId, jobId);
+  };
 
   const flash = (btn, text, back, ms = 2500) => {
     btn.textContent = text;
@@ -323,9 +311,9 @@
     return panel;
   };
 
-  // popup'taki rbxT("Join") buraya #rbxs-join=placeId:jobId ile gelir
+  // popup'taki rbxT("Join") buraya #rbxs-join=placeId[:jobId] ile gelir
   const hashJoin = () => {
-    const h = location.hash.match(/rbxs-join=(\d+):([\w-]+)/);
+    const h = location.hash.match(/rbxs-join=(\d+)(?::([\w-]+))?/);
     if (!h) return;
     history.replaceState(null, "", location.pathname + location.search);
     join(h[1], h[2]);
@@ -368,4 +356,5 @@
     t = setTimeout(run, 600);
   }).observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener("rbxs-settings", run);
+  if (globalThis.__rbxsTest) Object.assign(globalThis.__rbxsTest, { hashJoin, join });
 })();

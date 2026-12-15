@@ -54,6 +54,35 @@
     }));
   };
 
+  const favRow = (g) => ({
+    img: g.icon || "",
+    title: g.name,
+    sub: g.creator ? rbxT("By {name}", { name: g.creator }) : rbxT("Favorite game"),
+    href: `https://www.roblox.com/games/${g.placeId}`,
+    action: {
+      label: rbxT("Join"),
+      onClick: async (btn) => {
+        btn.disabled = true;
+        btn.textContent = "...";
+        await rbxJoinGame(g.placeId);
+        btn.textContent = rbxT("Opening");
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = rbxT("Join");
+        }, 3000);
+      },
+    },
+  });
+
+  const favGroup = (state) => {
+    if (!state) return null;
+    if (state.status === "loading") return [rbxT("Favorites"), [], rbxT("Loading...")];
+    if (state.status === "logged_out") return [rbxT("Favorites"), [], rbxT("You're not logged in to Roblox.")];
+    if (state.status === "empty") return [rbxT("Favorites"), [], rbxT("No favorite games yet.")];
+    if (state.status === "error") return [rbxT("Favorites"), [], rbxT("Couldn't load favorite games.")];
+    return [rbxT("Favorites"), (state.items || []).map(favRow)];
+  };
+
   const open = async () => {
     const me = await rbxMyId();
     const m = rbxModal(rbxT("Quick search"));
@@ -69,12 +98,21 @@
     const draw = (groups) => {
       list.replaceChildren();
       items = [];
-      for (const [label, rows] of groups) {
-        if (!rows.length) continue;
+      for (const [label, rows, note] of groups) {
+        if (!rows.length && !note) continue;
         const s = document.createElement("div");
         s.className = "rbxs-sec";
         s.textContent = label;
         list.append(s);
+        if (!rows.length) {
+          const e = document.createElement("div");
+          e.className = "rbxs-empty";
+          e.style.padding = "8px";
+          e.style.textAlign = "left";
+          e.textContent = note;
+          list.append(e);
+          continue;
+        }
         for (const r of rows) {
           const el = rbxListItem(r);
           el.onmouseenter = () => mark(items.indexOf(el));
@@ -82,7 +120,7 @@
           list.append(el);
         }
       }
-      if (!items.length) list.innerHTML = `<div class="rbxs-empty">${rbxT("No results")}</div>`;
+      if (!items.length && !list.children.length) list.innerHTML = `<div class="rbxs-empty">${rbxT("No results")}</div>`;
       mark(0);
     };
     const mark = (i) => {
@@ -103,11 +141,21 @@
       { title: rbxT('Search games: "{q}"', { q }), sub: rbxT("Roblox search"), href: `https://www.roblox.com/discover/?Keyword=${encodeURIComponent(q)}` },
     ];
 
+    const showFavs = !!rbxGetSettings().favoriteGames;
+    let favState = showFavs ? { status: "loading", items: [] } : null;
+    const drawEmpty = () => {
+      const groups = [];
+      const fg = favGroup(favState);
+      if (fg) groups.push(fg);
+      groups.push([rbxT("Pages"), pages("")]);
+      draw(groups);
+    };
+
     let t;
     input.oninput = () => {
       clearTimeout(t);
       const q = input.value.trim();
-      if (!q) return draw([[rbxT("Pages"), pages("")]]);
+      if (!q) return drawEmpty();
       draw([[rbxT("Pages"), pages(q)], [rbxT("Search"), actions(q)]]);
       if (q.length < 2) return;
       const my = ++seq;
@@ -126,12 +174,20 @@
       if (e.key === "ArrowDown") mark(sel + 1);
       else if (e.key === "ArrowUp") mark(sel - 1);
       else if (e.key === "Enter" && items[sel]) {
-        if (e.ctrlKey) window.open(items[sel].href);
-        else location.href = items[sel].href;
+        const href = items[sel].href || items[sel].dataset?.href;
+        if (!href) return;
+        if (e.ctrlKey) window.open(href);
+        else location.href = href;
       } else return;
       e.preventDefault();
     };
-    draw([[rbxT("Pages"), pages("")]]);
+    drawEmpty();
+    if (showFavs) {
+      rbxFavoriteGames({ userId: me }).then((res) => {
+        favState = res;
+        if (!input.value.trim()) drawEmpty();
+      });
+    }
   };
 
   document.addEventListener(
@@ -146,4 +202,5 @@
     },
     true
   );
+  if (globalThis.__rbxsTest) Object.assign(globalThis.__rbxsTest, { open, favRow, favGroup });
 })();
