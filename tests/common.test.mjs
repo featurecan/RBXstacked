@@ -98,3 +98,14 @@ test("rbxT: Turkce secilince cevirir, degiskenleri doldurur, bilinmeyeni Ingiliz
   vm.runInContext('rbxLangSet = "en"', c);
   assert.equal(c.rbxT("{n} mutual friends", { n: 3 }), "3 mutual friends");
 });
+
+test("rbxListItem: tiklama sayfa tarafindan engellense de adrese gider", () => {
+  const c = load();
+  c.document = { createElement: () => ({ append() {}, dataset: {} }) };
+  c.location = { href: "" };
+  const el = c.rbxListItem({ title: "x", href: "https://www.roblox.com/games/1" });
+  let prevented = false;
+  el.onclick({ target: {}, preventDefault: () => (prevented = true), stopPropagation() {} });
+  assert.equal(prevented, true);
+  assert.equal(c.location.href, "https://www.roblox.com/games/1");
+});

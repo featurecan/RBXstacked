@@ -1,5 +1,8 @@
 # Değişiklikler
 
+## 1.15.1
+- Ctrl+K ve diğer listelerde sonuca tıklayınca açılmıyordu, düzeltildi
+
 ## 1.15.0
 - İşlemler sayfasında gün / hafta / ay / yıl için kazanılan ve harcanan Robux özeti (nakit karşılığı ayarıyla uyumlu)
 - Oyun gizleme: Ana Sayfa, Listeler/Keşfet ve Arama'da başlığında seçilen kelimeler geçen veya yer/evren ID'si eklenen oyun kartlarını gizle (Ayarlar sayfasından düzenlenir)

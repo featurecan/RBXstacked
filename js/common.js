@@ -475,16 +475,18 @@ function rbxListItem(o) {
   const el = document.createElement(href && !action ? "a" : "div");
   el.className = "rbxs-li";
   if (href) {
-    if (action) {
-      el.dataset.href = href;
-      if (!onClick) {
-        el.onclick = (e) => {
-          if (e.target.closest?.("button")) return;
-          if (e.ctrlKey || e.metaKey) window.open(href);
-          else location.href = href;
-        };
-      }
-    } else el.href = href;
+    if (action) el.dataset.href = href;
+    else el.href = href;
+    // Roblox sayfasi link tiklamalarini iptal edebiliyor: gezinmeyi kendimiz yapiyoruz
+    if (!onClick) {
+      el.onclick = (e) => {
+        if (e.target.closest?.("button")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.ctrlKey || e.metaKey || e.shiftKey) window.open(href);
+        else location.href = href;
+      };
+    }
   }
   if (onClick) el.onclick = onClick;
   if ("img" in o) {
