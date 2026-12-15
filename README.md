@@ -108,9 +108,10 @@ Which friend is in which game (join them in one click), your playtime, your wish
 ## Development
 
 ```
-npm run check            # syntax check for all scripts
-npm test                 # tests
-npm run pack -- 1.14.0   # bump version, check, build the RAR
+npm run check                      # syntax check for all scripts
+npm test                           # tests
+npm run pack -- 1.14.0             # bump version, check, test, build RAR & ZIP
+npm run pack -- 1.14.0 --release   # same, plus create a GitHub release from CHANGELOG.md
 ```
 
 Translations live in `js/i18n.js`: the code uses English text, `RBX_TR` maps it to Turkish. Changelog: [CHANGELOG.md](CHANGELOG.md)

@@ -108,9 +108,10 @@ Hangi arkadaşının hangi oyunda olduğu (tek tıkla yanına katıl), oynama s�
 ## Geliştirme
 
 ```
-npm run check    # tüm betiklerin sözdizimi
-npm test         # testler
-npm run pack -- 1.14.0   # sürümü artır, kontrol et, RAR üret
+npm run check                      # tüm betiklerin sözdizimi
+npm test                           # testler
+npm run pack -- 1.14.0             # sürümü artır, kontrol et, test et, RAR ve ZIP üret
+npm run pack -- 1.14.0 --release   # aynı işlemler + CHANGELOG.md ile GitHub release oluştur
 ```
 
 Değişiklik geçmişi: [CHANGELOG.md](CHANGELOG.md)
