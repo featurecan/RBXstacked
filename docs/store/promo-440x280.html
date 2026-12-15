@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RBXstacked · Chrome Web Store Promo Tile</title>
+  <style>
+    :root {
+      --bg: #121315;
+      --surface: #191b1d;
+      --card: #232527;
+      --line: #393b3d;
+      --sub: #bdbebe;
+      --blue: #335fff;
+      --green: #00b06f;
+      --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 440px;
+      height: 280px;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 86% 18%, rgba(51, 95, 255, .26) 0, transparent 52%),
+        radial-gradient(circle at 12% 92%, rgba(0, 176, 111, .16) 0, transparent 48%),
+        var(--bg);
+      color: #f4f4f5;
+      font: 13px "Builder Sans", "Segoe UI", Arial, sans-serif;
+    }
+    .tile {
+      width: 100%;
+      height: 100%;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #26282c;
+    }
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-name {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: .2px;
+      line-height: 1;
+    }
+    .free-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: #3fc679;
+      background: rgba(0, 176, 111, .14);
+      border: 1px solid rgba(0, 176, 111, .35);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .headline {
+      margin: 10px 0 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #e4e5e7;
+      line-height: 1.35;
+    }
+    .headline span { color: var(--sub); font-weight: 400; }
+    .cards {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .mini {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 11px;
+    }
+    .mini-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--sub);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .srv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .srv-meta { flex: 1; }
+    .srv-players { font-size: 12px; font-weight: 700; }
+    .bar {
+      height: 4px;
+      background: #393b3d;
+      border-radius: 2px;
+      margin: 5px 0 4px;
+      overflow: hidden;
+    }
+    .bar i { display: block; height: 100%; width: 65%; background: #3fc679; }
+    .srv-sub { font-size: 10px; color: var(--sub); }
+    .btn {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .gain {
+      font-size: 18px;
+      font-weight: 800;
+      color: #3fc679;
+      line-height: 1.1;
+    }
+    .gain-sub {
+      font-size: 10px;
+      color: var(--sub);
+      margin-top: 4px;
+    }
+    .tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      background: #1d1f22;
+      border: 1px solid var(--line);
+      color: #e4e5e7;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .tag.b { border-color: rgba(51, 95, 255, .55); }
+    .tag.g { border-color: rgba(0, 176, 111, .5); }
+    .tag.p { border-color: rgba(139, 92, 246, .55); }
+  </style>
+</head>
+<body>
+  <div class="tile">
+    <div>
+      <div class="top">
+        <div class="brand">
+          <svg width="40" height="40" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+            <rect width="128" height="128" rx="28" fill="#191b1d" stroke="#393b3d" stroke-width="4"/>
+            <rect x="30" y="34" width="66" height="20" rx="8" fill="#335fff"/>
+            <rect x="30" y="57" width="66" height="20" rx="8" fill="#5c6068"/>
+            <rect x="30" y="80" width="66" height="20" rx="8" fill="#43474e"/>
+            <circle cx="94" cy="34" r="20" fill="#00b06f"/>
+            <path d="M84 34.5l6.5 6.5 13-13.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">RBXstacked</span>
+        </div>
+        <span class="free-pill">100% Free</span>
+      </div>
+      <p class="headline" style="font-size:15px">Faster servers, trade values &amp; themes <span>for Roblox.</span></p>
+    </div>
+
+    <div class="cards">
+      <div class="mini">
+        <div class="mini-title"><span>Server list</span><span style="color:#3fc679">Lowest ping</span></div>
+        <div class="srv-row">
+          <div class="srv-meta">
+            <div class="srv-players">13/20 players</div>
+            <div class="bar"><i></i></div>
+            <div class="srv-sub">ping 24 &middot; fps 60</div>
+          </div>
+          <span class="btn">Join</span>
+        </div>
+      </div>
+      <div class="mini">
+        <div class="mini-title"><span>Trade value</span></div>
+        <div class="gain">+2,600</div>
+        <div class="gain-sub">Rolimons &middot; +17.6% gain</div>
+      </div>
+    </div>
+
+    <div class="tags">
+      <span class="tag b">Paged Servers</span>
+      <span class="tag g">Trade Values</span>
+      <span class="tag p">Liquid Glass</span>
+      <span class="tag">Ctrl+K Search</span>
+    </div>
+  </div>
+</body>
+</html>

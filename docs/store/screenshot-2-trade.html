@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RBXstacked · Market & Trade Values</title>
+  <style>
+    :root {
+      --bg: #121315;
+      --surface: #191b1d;
+      --card: #232527;
+      --card2: #2b2d30;
+      --line: #393b3d;
+      --sub: #bdbebe;
+      --blue: #335fff;
+      --green: #00b06f;
+      --amber: #d9822b;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 1280px;
+      height: 800px;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 80% 22%, rgba(0, 176, 111, .19) 0, transparent 48%),
+        radial-gradient(circle at 18% 85%, rgba(51, 95, 255, .15) 0, transparent 44%),
+        var(--bg);
+      color: #f4f4f5;
+      font: 15px "Builder Sans", "Segoe UI", Arial, sans-serif;
+    }
+    .canvas {
+      width: 100%;
+      height: 100%;
+      padding: 46px 56px;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 42px;
+      align-items: center;
+    }
+    .copy { display: flex; flex-direction: column; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
+    .eyebrow {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 40px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -.3px;
+    }
+    .lead { margin: 0; color: var(--sub); font-size: 16px; line-height: 1.55; }
+    .points {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .points li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #e8e9eb;
+    }
+    .check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(0, 176, 111, .18);
+      border: 1px solid rgba(0, 176, 111, .5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .note-box {
+      margin-top: 6px;
+      background: #1d1f22;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 12px;
+      color: var(--sub);
+      line-height: 1.45;
+    }
+    .note-box b { color: #f4f4f5; }
+
+    /* Trade stage */
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .trade-win {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, .55);
+    }
+    .t-head {
+      padding: 14px 20px;
+      background: #141618;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .t-head b { font-size: 16px; }
+    .t-head span { font-size: 12px; color: var(--sub); }
+    .t-body { padding: 18px 20px 20px; }
+    .offers { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .offer {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .offer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .offer-head b { font-size: 14px; }
+    .offer-head span { font-size: 12px; color: var(--sub); }
+    .sum-bar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .sum-bar span { color: var(--sub); font-weight: 600; }
+    .items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .item {
+      background: var(--card2);
+      border: 1px solid #3c3f43;
+      border-radius: 8px;
+      padding: 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .item.empty {
+      background: #1c1e21;
+      border-style: dashed;
+      border-color: #323539;
+      min-height: 104px;
+    }
+    .val-tag {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: var(--green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .val-tag.warn { background: var(--amber); }
+    .item-art {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      background: #1c1e21;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+    }
+    .item-name {
+      font-size: 11px;
+      font-weight: 600;
+      color: #e4e5e7;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .diff-bar {
+      margin-top: 14px;
+      background: rgba(0, 176, 111, .14);
+      border: 1px solid rgba(0, 176, 111, .42);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .diff-main { font-size: 15px; font-weight: 800; color: #3fc679; }
+    .diff-meta { font-size: 12px; color: var(--sub); }
+
+    /* Bottom row: hover preview + wishlist alert */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+    }
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .4);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .card-head b { font-size: 14px; }
+    .pill-mini {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(51, 95, 255, .18);
+      color: #7ea0ff;
+    }
+    .pill-mini.g { background: rgba(0, 176, 111, .16); color: #3fc679; }
+    .preview-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .ps {
+      background: var(--card);
+      border-radius: 6px;
+      padding: 7px 8px;
+    }
+    .ps small { display: block; font-size: 10px; color: var(--sub); }
+    .ps b { font-size: 13px; }
+    .chart-box {
+      background: var(--card);
+      border-radius: 6px;
+      padding: 8px 10px 4px;
+    }
+    .chart-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--sub);
+      margin-bottom: 4px;
+    }
+    .wish-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #2b2d30;
+      font-size: 13px;
+    }
+    .wish-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .wish-name b { display: block; font-size: 13px; }
+    .wish-name span { font-size: 11px; color: var(--sub); }
+    .wish-price { text-align: right; }
+    .wish-price b { display: block; color: #3fc679; font-size: 13px; }
+    .wish-price span { font-size: 11px; color: var(--sub); }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="copy">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+          <rect width="128" height="128" rx="28" fill="#191b1d" stroke="#393b3d" stroke-width="4"/>
+          <rect x="30" y="34" width="66" height="20" rx="8" fill="#335fff"/>
+          <rect x="30" y="57" width="66" height="20" rx="8" fill="#5c6068"/>
+          <rect x="30" y="80" width="66" height="20" rx="8" fill="#43474e"/>
+          <circle cx="94" cy="34" r="20" fill="#00b06f"/>
+          <path d="M84 34.5l6.5 6.5 13-13.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        RBXstacked
+      </div>
+      <span class="eyebrow">Market &amp; Trade</span>
+      <h1>Know what every trade is worth</h1>
+      <p class="lead">See Rolimons values, RAP totals, gain or loss, demand trends, and price history right inside Roblox trading and catalog pages.</p>
+      <ul class="points">
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Value badges &amp; gain/loss on every offer</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Projected warnings &amp; 10%+ loss confirmation</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Hover price charts &amp; wishlist target alerts</li>
+      </ul>
+      <div class="note-box">
+        <b>Safe by design:</b> Informational overlays and manual loss warnings only. No automated trading or sniping.
+      </div>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="trade-win">
+        <div class="t-head">
+          <b>Trade with @novacraft_studio</b>
+          <span>Rolimons values updated 4 min ago</span>
+        </div>
+        <div class="t-body">
+          <div class="offers">
+            <div class="offer">
+              <div class="offer-head"><b>Items you give</b><span>3 limiteds</span></div>
+              <div class="sum-bar"><div>Value: 14,800</div><span>RAP: 13,250</span></div>
+              <div class="items">
+                <div class="item">
+                  <span class="val-tag">8.2K</span>
+                  <div class="item-art">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 25L9 11l9 7 9-7 3 14H6z" fill="#335fff"/><rect x="7" y="25" width="22" height="4" rx="2" fill="#7ea0ff"/></svg>
+                  </div>
+                  <div class="item-name">Cobalt Crown</div>
+                </div>
+                <div class="item">
+                  <span class="val-tag">4.5K</span>
+                  <div class="item-art">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><rect x="5" y="13" width="26" height="10" rx="5" fill="#8b5cf6"/><rect x="9" y="16" width="18" height="4" rx="2" fill="#ddd6fe"/></svg>
+                  </div>
+                  <div class="item-name">Prism Shades</div>
+                </div>
+                <div class="item">
+                  <span class="val-tag warn">2.1K !</span>
+                  <div class="item-art">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M10 12h16v6c0 4.4-3.6 8-8 8s-8-3.6-8-8v-6z" fill="#d9822b"/><rect x="14" y="24" width="8" height="4" rx="2" fill="#f5c518"/></svg>
+                  </div>
+                  <div class="item-name">Amber Helm</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="offer">
+              <div class="offer-head"><b>Items you get</b><span>2 limiteds</span></div>
+              <div class="sum-bar"><div>Value: 17,400</div><span>RAP: 15,850</span></div>
+              <div class="items">
+                <div class="item">
+                  <span class="val-tag">11.5K</span>
+                  <div class="item-art">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M6 19c0-6.6 5.4-11 12-11s12 4.4 12 11v4H6v-4z" fill="#00b06f"/><rect x="8" y="17" width="20" height="5" rx="2.5" fill="#a7f3d0"/></svg>
+                  </div>
+                  <div class="item-name">Azure Visor</div>
+                </div>
+                <div class="item">
+                  <span class="val-tag">5.9K</span>
+                  <div class="item-art">
+                    <svg width="36" height="36" viewBox="0 0 36 36" fill="none"><path d="M8 22a10 10 0 0120 0" stroke="#3fb7e0" stroke-width="4" stroke-linecap="round"/><rect x="6" y="19" width="6" height="10" rx="3" fill="#335fff"/><rect x="24" y="19" width="6" height="10" rx="3" fill="#335fff"/></svg>
+                  </div>
+                  <div class="item-name">Pulse Audio</div>
+                </div>
+                <div class="item empty"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="diff-bar">
+            <div class="diff-main">+2,600 Value gain (+17.6%)</div>
+            <div class="diff-meta">RAP diff: +2,600 &middot; 1 projected warning on Amber Helm</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="card-box">
+          <div class="card-head">
+            <b>Hover preview &middot; Azure Visor</b>
+            <span class="pill-mini g">Rising</span>
+          </div>
+          <div class="preview-stats">
+            <div class="ps"><small>Value</small><b>11,500</b></div>
+            <div class="ps"><small>RAP</small><b>10,200</b></div>
+            <div class="ps"><small>Demand</small><b>High</b></div>
+            <div class="ps"><small>Cash eq.</small><b>~$40.25</b></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-label"><span>30-day resale price history</span><span>8.9K - 11.5K R$</span></div>
+            <svg width="100%" height="62" viewBox="0 0 380 62" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#335fff" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#335fff" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M4 48 L50 44 L96 46 L142 36 L188 39 L235 26 L282 22 L328 16 L374 8 L374 62 L4 62 Z" fill="url(#g)"/>
+              <path d="M4 48 L50 44 L96 46 L142 36 L188 39 L235 26 L282 22 L328 16 L374 8" fill="none" stroke="#335fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="374" cy="8" r="3.5" fill="#3fc679"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <div class="card-head">
+            <b>Wishlist &amp; Price Alerts</b>
+            <span class="pill-mini">Synced</span>
+          </div>
+          <div class="wish-row">
+            <div class="wish-name"><b>Azure Visor</b><span>Target: 10,500 R$</span></div>
+            <div class="wish-price"><b>10,200 R$</b><span style="color:#3fc679">Target hit</span></div>
+          </div>
+          <div class="wish-row">
+            <div class="wish-name"><b>Cobalt Scarf</b><span>Target: 3,000 R$</span></div>
+            <div class="wish-price"><b>3,450 R$</b><span>Watching</span></div>
+          </div>
+          <div class="wish-row">
+            <div class="wish-name"><b>Starlight Shades</b><span>Target: 6,500 R$</span></div>
+            <div class="wish-price"><b>7,100 R$</b><span>Watching</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

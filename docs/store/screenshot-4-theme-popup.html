@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RBXstacked · Liquid Glass Themes & Extension Popup</title>
+  <style>
+    :root {
+      --bg: #121315;
+      --surface: #191b1d;
+      --card: #232527;
+      --card2: #2b2d30;
+      --line: #393b3d;
+      --sub: #bdbebe;
+      --blue: #335fff;
+      --green: #00b06f;
+      --purple: #8b5cf6;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 1280px;
+      height: 800px;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 74% 18%, rgba(139, 92, 246, .22) 0, transparent 46%),
+        radial-gradient(circle at 20% 84%, rgba(51, 95, 255, .18) 0, transparent 46%),
+        var(--bg);
+      color: #f4f4f5;
+      font: 14px "Builder Sans", "Segoe UI", Arial, sans-serif;
+    }
+    .canvas {
+      width: 100%;
+      height: 100%;
+      padding: 40px 52px;
+      display: grid;
+      grid-template-columns: 330px 1fr 370px;
+      gap: 28px;
+      align-items: center;
+    }
+    .copy { display: flex; flex-direction: column; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
+    .eyebrow {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--purple);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 6px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 38px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -.3px;
+    }
+    .lead { margin: 0; color: var(--sub); font-size: 15px; line-height: 1.55; }
+    .points {
+      list-style: none;
+      margin: 4px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .points li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #e8e9eb;
+    }
+    .check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(139, 92, 246, .20);
+      border: 1px solid rgba(139, 92, 246, .55);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .foot-pill {
+      margin-top: 6px;
+      align-self: flex-start;
+      background: #1d1f22;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+    }
+
+    /* Middle: Appearance + Glass preview */
+    .options-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .opt-title { display: flex; justify-content: space-between; align-items: baseline; }
+    .opt-title b { font-size: 16px; }
+    .opt-title span { font-size: 11px; color: var(--sub); }
+    .box {
+      background: var(--card);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .box h2 { font-size: 13px; margin: 0 0 8px; }
+    .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg span {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: #e4e5e7;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .seg span.on { border-color: #fff; background: #2d2f32; color: #fff; }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 38px;
+      align-items: center;
+      gap: 10px;
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .track {
+      height: 5px;
+      background: #3a3d41;
+      border-radius: 3px;
+      position: relative;
+    }
+    .track i {
+      display: block;
+      height: 100%;
+      background: var(--blue);
+      border-radius: 3px;
+    }
+    .track b {
+      position: absolute;
+      top: 50%;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #fff;
+      transform: translate(-50%, -50%);
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .pr {
+      height: 44px;
+      border-radius: 6px;
+      border: 2px solid transparent;
+      padding: 5px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, .75);
+      display: flex;
+      align-items: flex-end;
+    }
+    .pr.on { border-color: #fff; }
+
+    /* Live glass preview stage */
+    .glass-stage {
+      position: relative;
+      height: 214px;
+      border-radius: 10px;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 30% 10%, #0f9b8e 0, transparent 50%),
+        radial-gradient(ellipse at 75% 35%, #2563eb 0, transparent 50%),
+        radial-gradient(ellipse at 50% 95%, #7e22ce 0, transparent 55%),
+        #060b16;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border: 1px solid rgba(255, 255, 255, .14);
+    }
+    .glass {
+      background: rgba(18, 19, 22, .52);
+      background-image: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0) 60%);
+      backdrop-filter: blur(16px) saturate(180%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), inset 0 0 0 1px rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .g-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 7px 12px;
+    }
+    .g-nav span { color: #d4d6da; font-weight: 600; }
+    .g-btn {
+      display: inline-block;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 5px;
+      margin-top: 6px;
+    }
+    .g-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; flex: 1; }
+
+    /* Right: Extension popup matching popup.css */
+    .popup {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, .55);
+      font-size: 13px;
+    }
+    .p-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .p-brand { display: flex; gap: 9px; align-items: center; }
+    .p-brand b { font-size: 15px; font-weight: 700; margin-right: 6px; }
+    .p-brand small { color: var(--sub); font-size: 11px; }
+    .p-links { font-size: 12px; color: var(--sub); display: flex; gap: 10px; }
+    .p-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--line);
+      padding: 0 6px;
+    }
+    .p-tabs span {
+      flex: 1;
+      text-align: center;
+      color: var(--sub);
+      padding: 10px 2px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 2px solid transparent;
+    }
+    .p-tabs span.on { color: #fff; border-bottom-color: #fff; }
+    .p-main { padding: 10px 12px 12px; }
+    .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .c3 { background: var(--card); border-radius: 6px; padding: 9px 10px; }
+    .c3 small { display: block; color: var(--sub); font-size: 11px; }
+    .c3 b { font-size: 15px; font-weight: 700; }
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 92px;
+      padding: 12px 10px 6px;
+      background: var(--card);
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+    .chart div {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      gap: 4px;
+    }
+    .chart i { display: block; width: 100%; border-radius: 2px; background: var(--blue); }
+    .chart span { font-size: 10px; color: var(--sub); }
+
+    .p-sec { font-size: 12px; font-weight: 700; color: var(--sub); margin: 12px 2px 6px; }
+    .p-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      position: relative;
+      margin-bottom: 4px;
+      overflow: hidden;
+    }
+    .p-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, .05);
+      border-radius: 6px;
+    }
+    .p-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .p-info { flex: 1; min-width: 0; position: relative; }
+    .p-info b { display: block; font-size: 13px; }
+    .p-info span { font-size: 11px; color: var(--sub); }
+    .p-time { position: relative; font-size: 12px; font-weight: 700; color: #e4e5e7; }
+
+    .f-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px;
+      border-radius: 6px;
+      background: var(--card);
+    }
+    .f-av {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #2f3b5c;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .f-dot {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #3fc679;
+      border: 2px solid var(--card);
+    }
+    .p-btn {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .p-foot {
+      padding: 9px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--sub);
+      border-top: 1px solid var(--line);
+    }
+    .kbd {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 0 5px;
+      font-size: 10px;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="copy">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+          <rect width="128" height="128" rx="28" fill="#191b1d" stroke="#393b3d" stroke-width="4"/>
+          <rect x="30" y="34" width="66" height="20" rx="8" fill="#335fff"/>
+          <rect x="30" y="57" width="66" height="20" rx="8" fill="#5c6068"/>
+          <rect x="30" y="80" width="66" height="20" rx="8" fill="#43474e"/>
+          <circle cx="94" cy="34" r="20" fill="#00b06f"/>
+          <path d="M84 34.5l6.5 6.5 13-13.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        RBXstacked
+      </div>
+      <span class="eyebrow">Themes &amp; Playtime</span>
+      <h1>Make Roblox look and feel yours</h1>
+      <p class="lead">Switch to Liquid glass or AMOLED black, upload your own image, GIF or video background, and track friends and playtime locally.</p>
+      <ul class="points">
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Liquid glass, AMOLED &amp; custom accents</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Preset gradients or local image / video</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Friends, 7-day playtime &amp; toggles in popup</li>
+      </ul>
+      <div class="foot-pill">Stored locally &middot; zero tracking</div>
+    </div>
+
+    <div class="options-card">
+      <div class="opt-title">
+        <b>Appearance</b>
+        <span>Applies instantly to open tabs</span>
+      </div>
+
+      <div class="box">
+        <h2>Theme</h2>
+        <div class="seg">
+          <span>Roblox default</span>
+          <span>AMOLED black</span>
+          <span class="on">Liquid glass</span>
+        </div>
+        <div class="slider-row">
+          <span>Opacity</span>
+          <div class="track"><i style="width:55%"></i><b style="left:55%"></b></div>
+          <span style="text-align:right">55%</span>
+        </div>
+        <div class="slider-row">
+          <span>Glass blur</span>
+          <div class="track"><i style="width:40%"></i><b style="left:40%"></b></div>
+          <span style="text-align:right">16px</span>
+        </div>
+      </div>
+
+      <div class="box">
+        <h2>Background</h2>
+        <div class="seg">
+          <span>None</span>
+          <span class="on">Presets</span>
+          <span>My own file</span>
+        </div>
+        <div class="presets">
+          <div class="pr" style="background:radial-gradient(circle at 20% 20%,#6d28d9 0,transparent 45%),radial-gradient(circle at 80% 75%,#be185d 0,transparent 45%),#0f0a1f">Purple</div>
+          <div class="pr" style="background:linear-gradient(160deg,#0f2027,#203a43 50%,#2c5364)">Ocean</div>
+          <div class="pr" style="background:linear-gradient(160deg,#2b1055,#7c2a6b 45%,#d1495b 75%,#f6a04d)">Sunset</div>
+          <div class="pr on" style="background:radial-gradient(ellipse at 30% 10%,#0f9b8e 0,transparent 50%),radial-gradient(ellipse at 75% 35%,#2563eb 0,transparent 50%),radial-gradient(ellipse at 50% 95%,#7e22ce 0,transparent 55%),#060b16">Aurora</div>
+        </div>
+      </div>
+
+      <div class="glass-stage">
+        <div class="glass g-nav">
+          <span>Home &middot; Discover &middot; Marketplace</span>
+          <span style="color:#7ea0ff">Live Preview</span>
+        </div>
+        <div class="glass">
+          <div style="font-size:13px;font-weight:700">Server list</div>
+          <div style="font-size:11px;color:#cfd3d8;margin-top:2px">12/20 players &middot; ping 24 ms &middot; fps 60</div>
+          <span class="g-btn">Join</span>
+        </div>
+        <div class="g-tiles">
+          <div class="glass"></div>
+          <div class="glass"></div>
+          <div class="glass"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="popup">
+      <div class="p-top">
+        <div class="p-brand">
+          <svg width="26" height="26" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+            <rect width="128" height="128" rx="28" fill="#191b1d" stroke="#393b3d" stroke-width="4"/>
+            <rect x="30" y="34" width="66" height="20" rx="8" fill="#335fff"/>
+            <rect x="30" y="57" width="66" height="20" rx="8" fill="#5c6068"/>
+            <rect x="30" y="80" width="66" height="20" rx="8" fill="#43474e"/>
+            <circle cx="94" cy="34" r="20" fill="#00b06f"/>
+            <path d="M84 34.5l6.5 6.5 13-13.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div><b>RBXstacked</b><small>v1.14.0</small></div>
+        </div>
+        <div class="p-links"><span>Features</span><span>Open</span></div>
+      </div>
+      <div class="p-tabs">
+        <span>Friends</span>
+        <span class="on">Playtime</span>
+        <span>Wishlist</span>
+        <span>Settings</span>
+      </div>
+      <div class="p-main">
+        <div class="cards3">
+          <div class="c3"><small>Today</small><b>1h 45m</b></div>
+          <div class="c3"><small>This week</small><b>11h 20m</b></div>
+          <div class="c3"><small>Total</small><b>168h</b></div>
+        </div>
+        <div class="chart">
+          <div><i style="height:24px"></i><span>Mon</span></div>
+          <div><i style="height:40px"></i><span>Tue</span></div>
+          <div><i style="height:18px"></i><span>Wed</span></div>
+          <div><i style="height:48px"></i><span>Thu</span></div>
+          <div><i style="height:32px"></i><span>Fri</span></div>
+          <div><i style="height:58px"></i><span>Sat</span></div>
+          <div><i style="height:44px"></i><span>Sun</span></div>
+        </div>
+
+        <div class="p-sec">Top games this week</div>
+        <div class="p-item">
+          <div class="p-bar" style="width:100%"></div>
+          <div class="p-ico" style="background:linear-gradient(135deg,#1b3668,#335fff)">SO</div>
+          <div class="p-info"><b>Skyline Obby</b><span>12 sessions</span></div>
+          <span class="p-time">4h 15m</span>
+        </div>
+        <div class="p-item">
+          <div class="p-bar" style="width:72%"></div>
+          <div class="p-ico" style="background:linear-gradient(135deg,#0f4c3a,#00b06f)">DC</div>
+          <div class="p-info"><b>Drift Canyon</b><span>8 sessions</span></div>
+          <span class="p-time">3h 05m</span>
+        </div>
+        <div class="p-item">
+          <div class="p-bar" style="width:48%"></div>
+          <div class="p-ico" style="background:linear-gradient(135deg,#4c1d95,#8b5cf6)">CD</div>
+          <div class="p-info"><b>Castle Defense</b><span>5 sessions</span></div>
+          <span class="p-time">2h 10m</span>
+        </div>
+
+        <div class="p-sec">Friend in game</div>
+        <div class="f-row">
+          <div class="f-av">NC<span class="f-dot"></span></div>
+          <div class="p-info"><b>NovaCraft</b><span>Playing Skyline Obby</span></div>
+          <span class="p-btn">Join</span>
+        </div>
+      </div>
+      <div class="p-foot">Press <span class="kbd">Ctrl</span>+<span class="kbd">K</span> on Roblox for quick search</div>
+    </div>
+  </div>
+</body>
+</html>
