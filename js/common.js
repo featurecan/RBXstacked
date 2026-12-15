@@ -210,6 +210,102 @@ async function rbxThumbs(type, ids, size = "150x150") {
   return map;
 }
 
+// Oyun baslatma: once MAIN dunyada Roblox.GameLauncher, olmazsa roblox:// derin baglantisi
+function rbxJoinGame(placeId, jobId) {
+  const pid = Number(placeId);
+  if (!pid) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const url = `roblox://experiences/start?placeId=${pid}${jobId ? `&gameInstanceId=${encodeURIComponent(jobId)}` : ""}`;
+    const fallback = () => {
+      location.href = url;
+      resolve(false);
+    };
+    try {
+      const msg = { type: "rbxs-join", placeId: pid };
+      if (jobId) msg.jobId = jobId;
+      chrome.runtime.sendMessage(msg, (res) => {
+        if (chrome.runtime.lastError || !res?.ok) fallback();
+        else resolve(true);
+      });
+    } catch {
+      fallback();
+    }
+  });
+}
+
+// Favori oyunlar (games.roblox.com v2) + 5 dk onbellek (bellek + chrome.storage.local)
+const RBX_FAV_TTL = 5 * 60e3;
+const rbxFavMem = new Map();
+const rbxFavInFlight = new Map();
+
+function rbxFavoritesUrl(userId, limit = 50) {
+  return `https://games.roblox.com/v2/users/${userId}/favorite/games?accessFilter=2&limit=${limit}&sortOrder=Desc`;
+}
+
+function rbxParseFavorites(res) {
+  const out = [];
+  const seen = new Set();
+  for (const g of res?.data || []) {
+    const placeId = Number(g?.rootPlace?.id);
+    const universeId = Number(g?.id);
+    if (!placeId || !universeId || seen.has(placeId)) continue;
+    seen.add(placeId);
+    out.push({
+      universeId,
+      placeId,
+      name: String(g.name || g.rootPlace?.name || rbxT("Unknown game")),
+      creator: g.creator?.name ? String(g.creator.name) : "",
+      visits: Number(g.placeVisits) || 0,
+    });
+  }
+  return out;
+}
+
+async function rbxFavoriteGames({ userId, ttl = RBX_FAV_TTL, force = false } = {}) {
+  const uid = userId !== undefined ? userId : await rbxMyId();
+  if (!uid) return { status: "logged_out", items: [] };
+
+  const now = Date.now();
+  if (!force) {
+    const mem = rbxFavMem.get(uid);
+    if (mem && now - mem.t < ttl) return { status: mem.items.length ? "ok" : "empty", items: mem.items, cached: true };
+    try {
+      const stored = await chrome.storage?.local?.get?.("favGamesCache");
+      const c = stored?.favGamesCache;
+      if (c && c.userId === uid && Array.isArray(c.items) && now - c.t < ttl) {
+        rbxFavMem.set(uid, { t: c.t, items: c.items });
+        return { status: c.items.length ? "ok" : "empty", items: c.items, cached: true };
+      }
+    } catch {}
+    if (rbxFavInFlight.has(uid)) return rbxFavInFlight.get(uid);
+  }
+
+  const run = (async () => {
+    try {
+      const res = await rbxGet(rbxFavoritesUrl(uid));
+      const items = rbxParseFavorites(res);
+      if (items.length) {
+        const icons = await rbxThumbs("Game", items.map((g) => g.universeId), "50x50");
+        for (const g of items) g.icon = icons.get(g.universeId) || "";
+      }
+      const entry = { userId: uid, t: Date.now(), items };
+      rbxFavMem.set(uid, { t: entry.t, items });
+      try {
+        await chrome.storage?.local?.set?.({ favGamesCache: entry });
+      } catch {}
+      return { status: items.length ? "ok" : "empty", items, cached: false };
+    } catch (e) {
+      if (String(e?.message) === "HTTP 401") return { status: "logged_out", items: [] };
+      return { status: "error", items: [], error: e?.message || String(e) };
+    } finally {
+      if (rbxFavInFlight.get(uid) === run) rbxFavInFlight.delete(uid);
+    }
+  })();
+
+  if (!force) rbxFavInFlight.set(uid, run);
+  return run;
+}
+
 // Rolimons deger listesi (background 30 dk cache'ler). item = [isim, kisaltma, rap, deger, varsayilan, talep, trend, projected, hyped, rare]
 let rbxRoliP = null;
 function rbxRolimons() {
@@ -373,12 +469,23 @@ function rbxModal(title) {
   return modal;
 }
 
-// Liste satiri: { img, title, sub, value, href, onClick }; img anahtari yoksa resim kutusu cizilmez
+// Liste satiri: { img, title, sub, value, href, onClick, action }; img anahtari yoksa resim kutusu cizilmez
 function rbxListItem(o) {
-  const { img, title, sub, value, href, onClick } = o;
-  const el = document.createElement(href ? "a" : "div");
+  const { img, title, sub, value, href, onClick, action } = o;
+  const el = document.createElement(href && !action ? "a" : "div");
   el.className = "rbxs-li";
-  if (href) el.href = href;
+  if (href) {
+    if (action) {
+      el.dataset.href = href;
+      if (!onClick) {
+        el.onclick = (e) => {
+          if (e.target.closest?.("button")) return;
+          if (e.ctrlKey || e.metaKey) window.open(href);
+          else location.href = href;
+        };
+      }
+    } else el.href = href;
+  }
   if (onClick) el.onclick = onClick;
   if ("img" in o) {
     const im = document.createElement("img");
@@ -401,6 +508,18 @@ function rbxListItem(o) {
     v.className = "v";
     v.textContent = value;
     el.append(v);
+  }
+  if (action) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "rbxs-btn";
+    btn.textContent = action.label;
+    btn.onclick = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      action.onClick?.(btn, e);
+    };
+    el.append(btn);
   }
   return el;
 }

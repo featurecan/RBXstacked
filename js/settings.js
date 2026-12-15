@@ -33,6 +33,7 @@ const RBX_DEFAULTS = {
   outfits: true,
   avatarTools: true,
   quickSearch: true,
+  favoriteGames: true,
   lang: "auto", // auto | en | tr
   debugMode: false, // yutulan hatalari konsola yaz
   friendInterval: 30, // arkadas durumu kontrolu (sn)

@@ -119,6 +119,44 @@ const loadFriends = async () => {
   }
 };
 
+// --- Favori oyunlar ---
+const loadFavs = async (force = false) => {
+  const box = $("#favs");
+  const [sync, loc] = await Promise.all([chrome.storage.sync.get(null), chrome.storage.local.get("disabledFlags")]);
+  const s = rbxApplyFlags({ ...RBX_DEFAULTS, ...sync }, loc?.disabledFlags);
+  if (!s.favoriteGames) return muted(box, rbxT("Favorite games quick launch is off (turn it on in Settings)."));
+
+  muted(box, rbxT("Loading..."));
+  const res = await rbxFavoriteGames({ force });
+  if (res.status === "logged_out") return muted(box, rbxT("You're not logged in to Roblox."));
+  if (res.status === "error") return muted(box, rbxT("Couldn't load favorite games.") + (res.error ? ` (${res.error})` : ""));
+
+  box.replaceChildren();
+  const head = el("div", "row");
+  head.style.borderBottom = "none";
+  head.append(el("span", null, rbxT("{n} favorites", { n: res.items.length })));
+  const refresh = el("button", "btn ghost", "↻");
+  refresh.title = rbxT("Refresh list");
+  refresh.onclick = () => loadFavs(true);
+  head.append(refresh);
+  box.append(head);
+
+  if (res.status === "empty") return box.append(el("div", "muted", rbxT("No favorite games yet.")));
+
+  for (const g of res.items) {
+    const r = el("div", "item");
+    const img = el("img", "sq");
+    if (g.icon) img.src = g.icon;
+    const info = el("div", "info");
+    info.append(el("b", null, g.name), el("span", null, g.creator ? rbxT("By {name}", { name: g.creator }) : rbxT("Favorite game")));
+    info.onclick = () => openTab(`https://www.roblox.com/games/${g.placeId}`);
+    const join = el("button", "btn", rbxT("Join"));
+    join.onclick = () => openTab(`https://www.roblox.com/games/${g.placeId}#rbxs-join=${g.placeId}`);
+    r.append(img, info, join);
+    box.append(r);
+  }
+};
+
 // --- Oynama suresi ---
 const loadTime = async () => {
   const box = $("#time");
@@ -233,7 +271,7 @@ const loadWish = async () => {
 
 // --- Ayarlar ---
 const GROUPS = [
-  ["Games and servers", { pagedServers: "Paged server list", gameStats: "Game stats", hideGames: "Hide games" }],
+  ["Games and servers", { pagedServers: "Paged server list", gameStats: "Game stats", hideGames: "Hide games", favoriteGames: "Favorite games quick launch" }],
   ["Profile and social", { profileInfo: "Profile stats", profileBadges: "Profile badges", friendNotify: "Notify when a friend joins a game", notifyAllFriends: "For all friends (first 200)", playtime: "Playtime tracking" }],
   ["Market and trading", {
     tradeValues: "Trade values (Rolimons)",
@@ -300,6 +338,7 @@ const loadSettings = async () => {
         s[key] = !s[key];
         t.classList.toggle("on", s[key]);
         set(key, s[key]);
+        if (key === "favoriteGames") loaded.favs = false;
       };
       r.append(el("span", null, rbxT(label)), t);
       if (key === "robuxCash") {
@@ -372,5 +411,5 @@ const loadSettings = async () => {
   box.append(el("div", "muted", rbxT("Most settings apply instantly; if not, reload the page.")));
 };
 
-const TABS = { friends: loadFriends, time: loadTime, wish: loadWish, settings: loadSettings };
+const TABS = { friends: loadFriends, favs: loadFavs, time: loadTime, wish: loadWish, settings: loadSettings };
 showTab(TABS[localStorage.getItem("rbxs-tab")] ? localStorage.getItem("rbxs-tab") : "friends");

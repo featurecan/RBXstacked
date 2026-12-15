@@ -19,9 +19,9 @@ button { font-family: inherit; }
 
 .tabs { display: flex; border-bottom: 1px solid var(--line); padding: 0 6px; }
 .tabs button {
-  flex: 1; background: none; border: none; color: var(--sub);
-  padding: 10px 2px 9px; cursor: pointer; font-size: 12px; font-weight: 600;
-  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  flex: 1 0 auto; background: none; border: none; color: var(--sub);
+  padding: 10px 4px 9px; cursor: pointer; font-size: 12px; font-weight: 600;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
 }
 .tabs button:hover { color: #fff; }
 .tabs button.on { color: #fff; border-bottom-color: #fff; }
