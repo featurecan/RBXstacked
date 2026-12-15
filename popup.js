@@ -244,6 +244,7 @@ const GROUPS = [
     showOwned: "Mark items you own",
     itemInfo: "Item sales/date info",
     robuxCash: "Show Robux → cash",
+    robuxSummary: "Robux summary",
   }],
   ["Avatar", { avatarStack: "Avatar stacking", outfits: "Unlimited outfit saving", avatarTools: "Avatar editor tools" }],
   ["Interface", {

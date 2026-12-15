@@ -77,6 +77,7 @@ Roblox'un herhangi bir sayfasında **Ctrl+K** ile oyun, kullanıcı ve sayfa ara
 - Sahip olduğun item'lar katalogda işaretli
 - Item sayfasında satış ve tarih bilgisi
 - Robux fiyatlarının yanında yaklaşık nakit karşılığı
+- İşlemler sayfasında gün, hafta, ay ve yıl için kazanılan ve harcanan Robux özeti
 
 ### Avatar ve arayüz
 

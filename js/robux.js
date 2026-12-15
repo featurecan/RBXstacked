@@ -1,21 +1,17 @@
 // Yuksek robux hassasiyeti + robux->nakit cevirisi
+function rbxCash(r, s = rbxGetSettings()) {
+  const rate = (s.cashRate || "499-500").split("-").map(Number);
+  const perRobux = (rate[0] || 0) / 100 / (rate[1] || 1); // dolar per robux
+  const cur = s.cashCurrency || "USD";
+  const v = r * perRobux * (cur === "USD" ? 1 : s.cashFx || 1);
+  try {
+    return v.toLocaleString(rbxLocale(), { style: "currency", currency: cur, maximumFractionDigits: 2 });
+  } catch {
+    return (v < 0 ? "-$" : "$") + Math.abs(r * perRobux).toFixed(2);
+  }
+}
+
 (() => {
-  const fmtRate = () => {
-    const rate = rbxGetSettings().cashRate.split("-").map(Number);
-    return rate[0] / 100 / rate[1]; // dolar per robux
-  };
-
-  const cash = (r) => {
-    const s = rbxGetSettings();
-    const cur = s.cashCurrency || "USD";
-    const v = r * fmtRate() * (cur === "USD" ? 1 : s.cashFx || 1);
-    try {
-      return v.toLocaleString(rbxLocale(), { style: "currency", currency: cur, maximumFractionDigits: 2 });
-    } catch {
-      return "$" + (r * fmtRate()).toFixed(2);
-    }
-  };
-
   // 1) Navbar robux tam sayi
   const preciseRobux = async () => {
     if (!rbxGetSettings().higherRobux) return;
@@ -45,10 +41,11 @@
       el.parentElement.dataset.rbxCash = "1";
       const span = document.createElement("span");
       span.style.cssText = "opacity:.6;font-size:.8em;margin-left:4px";
-      span.textContent = `(${cash(num)})`;
+      span.textContent = `(${rbxCash(num)})`;
       el.after(span);
     }
   };
+  if (typeof document === "undefined") return;
   let scanTimer;
   new MutationObserver(() => {
     clearTimeout(scanTimer);

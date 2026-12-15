@@ -47,6 +47,7 @@
         "js/ads.js",
         "js/sidebar.js",
         "js/robux.js",
+        "js/robuxsummary.js",
         "js/search.js",
         "js/owned.js",
         "js/iteminfo.js",
