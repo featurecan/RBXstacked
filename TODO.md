@@ -45,8 +45,8 @@
 - [x] Ctrl+K hızlı aramada limited araması (Rolimons listesinden)
 - [x] Oyun sayfasında canlı beğeni/beğenmeme sayacı
 - [x] Profilde ve arkadaş sayfasında ortak arkadaşlar
-- [ ] Server bölgesi: server IP'si Roblox veri merkezi aralıklarıyla eşleştirilip bölge gösterilmeli. Önce Roblox'un izin verip vermediği araştırılmalı.
-- [ ] En eski / en yeni server: Roblox API'si server yaşını vermiyor, tahmin yöntemi araştırılmalı
+- [ ] Server bölgesi: server IP'si Roblox veri merkezi aralıklarıyla eşleştirilip bölge gösterilmeli. Önce Roblox'un izin verip vermediği araştırılmalı. Araştırıldı (docs/research.md): ToS ve 429 riski nedeniyle ertelendi.
+- [x] En eski / en yeni server: Roblox API'si server yaşını vermiyor, tahmin yöntemi araştırılmalı Araştırıldı: sunucusuz güvenilir veri üretilemiyor, yapılmayacak.
 - [x] Ping/fps sıralaması tüm serverlar üzerinden yapılmalı (şu an sadece yüklenenler)
 - [x] Paylaşılabilir tema: tema ayarlarını bir koda çevirip içe aktarma (kendi resim ya da video hariç, hazır arka planlar dahil)
 
@@ -58,7 +58,7 @@
 - [x] Kıyafet paylaşımı: JSON yerine link (`#rbxs-outfit=...`, eklentisi olan açınca içe aktarılır)
 - [x] Robux-nakit çevirisinde para birimi seçimi (TL, EUR...). Kur için harici API gerekirse izin eklenmeli.
 - [x] Yeni sürüm bildirimi: GitHub'daki manifest sürümüne bakılıyor (izin gerekmedi, CORS açık)
-- [ ] Avatar editörü paneli: kaydettikten sonra sayfayı yenilemek yerine Roblox editörünün durumunu tazelemenin yolu araştırılmalı
+- [x] Avatar editörü paneli: kaydettikten sonra sayfayı yenilemek yerine Roblox editörünün durumunu tazelemenin yolu araştırılmalı Araştırıldı: güvenli yol sayfa yenileme, olduğu gibi kalıyor.
 
 ## 6. Dil
 
@@ -74,5 +74,5 @@
 - [x] CHANGELOG.md (git geçmişinden başlatılabilir)
 - [x] GitHub issue şablonları (hata bildirimi, özellik isteği)
 - [x] Gizlilik politikası sayfası (`PRIVACY.md`, GitHub Pages'te yayınlanabilir). Metin yazılabilir, hukuki kontrol TODO-2'de.
-- [ ] Web Store ekran görüntüleri (1280x800) ve tanıtım görseli (440x280): README görüntülerindeki yöntemle üretilebilir
+- [x] Web Store ekran görüntüleri (1280x800) ve tanıtım görseli (440x280): README görüntülerindeki yöntemle üretilebilir Hazır: docs/store/.
 - [ ] Firefox uyumu: MV3 farkları (`world: "MAIN"`, arka plan betiği, `browser.*`) incelenmeli
