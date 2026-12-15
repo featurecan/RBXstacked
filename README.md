@@ -4,13 +4,15 @@
 
 A free browser extension for Roblox. Paged server list, trade values, profile badges, a liquid glass theme, your 3D avatar walking around the page, and lots of small features that make Roblox easier to use.
 
-Works in Chrome, Brave, Edge and other Chromium-based browsers. Available in English and Turkish.
+Works in Chrome, Brave, Edge, other Chromium-based browsers, and Firefox (140+). Available in English and Turkish.
 
 ![Profile page: badges, stats, glass theme and background](docs/profile.png)
 
 ## Install
 
-The extension isn't on the Chrome Web Store yet, so it's installed manually:
+The extension isn't on the Chrome Web Store or Firefox Add-ons yet, so it's installed manually:
+
+### Chrome, Brave, Edge
 
 1. On this page, use **Code → Download ZIP** and extract it to a folder.
 2. Open the extensions page: `chrome://extensions` (Brave: `brave://extensions`, Edge: `edge://extensions`).
@@ -18,6 +20,14 @@ The extension isn't on the Chrome Web Store yet, so it's installed manually:
 4. Click **Load unpacked** and pick the extracted folder (the one with `manifest.json` in it).
 
 To update, extract the new version into the same folder and press the reload (↻) button on the extensions page. The popup tells you when a new version is out.
+
+### Firefox (140+)
+
+1. Download and extract the ZIP as above (or download `RBXstacked-firefox-<version>.zip` from Releases).
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on...** and pick `manifest.json` inside the extracted folder (or the Firefox `.zip` file).
+
+Temporary add-ons stay loaded until Firefox is closed.
 
 ## Features
 
@@ -112,7 +122,7 @@ Which friend is in which game (join them in one click), your favorite games with
 ```
 npm run check                      # syntax check for all scripts
 npm test                           # tests
-npm run pack -- 1.14.0             # bump version, check, test, build RAR & ZIP
+npm run pack -- 1.14.0             # bump version, check, test, build RAR & ZIPs
 npm run pack -- 1.14.0 --release   # same, plus create a GitHub release from CHANGELOG.md
 ```
 

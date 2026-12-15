@@ -2,15 +2,17 @@
 
 [English](README.md) · **Türkçe**
 
-Roblox için ücretsiz bir Chrome eklentisi. Sayfalı server listesi, profil rozetleri, cam (liquid glass) tema, sayfada gezen 3D avatarın ve Roblox'u daha rahat kullanmak için bir sürü küçük özellik.
+Roblox için ücretsiz bir tarayıcı eklentisi. Sayfalı server listesi, profil rozetleri, cam (liquid glass) tema, sayfada gezen 3D avatarın ve Roblox'u daha rahat kullanmak için bir sürü küçük özellik.
 
-Chrome, Brave, Edge ve diğer Chromium tabanlı tarayıcılarda çalışır.
+Chrome, Brave, Edge, diğer Chromium tabanlı tarayıcılar ve Firefox (140+) ile çalışır.
 
 ![Profil sayfası: rozetler, istatistikler, cam tema ve arka plan](docs/profile.png)
 
 ## Kurulum
 
-Eklenti henüz Chrome Web Store'da yok, elle yükleniyor:
+Eklenti henüz Chrome Web Store ya da Firefox Add-ons'ta yok, elle yükleniyor:
+
+### Chrome, Brave, Edge
 
 1. Bu sayfada **Code → Download ZIP** ile indir ve bir klasöre çıkar.
 2. Tarayıcıda eklentiler sayfasını aç: `chrome://extensions` (Brave: `brave://extensions`, Edge: `edge://extensions`).
@@ -18,6 +20,14 @@ Eklenti henüz Chrome Web Store'da yok, elle yükleniyor:
 4. **Paketlenmemiş öğe yükle** butonuna bas ve çıkardığın klasörü seç (içinde `manifest.json` olan klasör).
 
 Güncellemek için yeni sürümü aynı klasöre çıkarıp eklentiler sayfasında eklentinin yenile (↻) butonuna basman yeterli.
+
+### Firefox (140+)
+
+1. Yukarıdaki gibi ZIP'i indirip bir klasöre çıkar (ya da Releases sayfasından `RBXstacked-firefox-<sürüm>.zip` dosyasını indir).
+2. `about:debugging#/runtime/this-firefox` adresini aç.
+3. **Geçici eklenti yükle...** (**Load Temporary Add-on...**) butonuna bas ve çıkardığın klasördeki `manifest.json` dosyasını (ya da Firefox `.zip` dosyasını) seç.
+
+Geçici eklentiler Firefox kapatılana kadar açık kalır.
 
 ## Özellikler
 
@@ -112,7 +122,7 @@ Hangi arkadaşının hangi oyunda olduğu (tek tıkla yanına katıl), favori oy
 ```
 npm run check                      # tüm betiklerin sözdizimi
 npm test                           # testler
-npm run pack -- 1.14.0             # sürümü artır, kontrol et, test et, RAR ve ZIP üret
+npm run pack -- 1.14.0             # sürümü artır, kontrol et, test et, RAR ve ZIP'leri üret
 npm run pack -- 1.14.0 --release   # aynı işlemler + CHANGELOG.md ile GitHub release oluştur
 ```
 

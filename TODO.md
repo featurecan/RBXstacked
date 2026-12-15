@@ -75,4 +75,4 @@
 - [x] GitHub issue şablonları (hata bildirimi, özellik isteği)
 - [x] Gizlilik politikası sayfası (`PRIVACY.md`, GitHub Pages'te yayınlanabilir). Metin yazılabilir, hukuki kontrol TODO-2'de.
 - [x] Web Store ekran görüntüleri (1280x800) ve tanıtım görseli (440x280): README görüntülerindeki yöntemle üretilebilir Hazır: docs/store/.
-- [ ] Firefox uyumu: MV3 farkları (`world: "MAIN"`, arka plan betiği, `browser.*`) incelenmeli
+- [x] Firefox uyumu: MV3 farkları (`world: "MAIN"`, arka plan betiği, `browser.*`) incelenmeli Uygulandı (Firefox'ta test edilmedi).
