@@ -1,5 +1,5 @@
 // Arka plan: ID kopyala menusu, server katilim, Rolimons cache, oynama suresi, arkadas ve fiyat bildirimleri
-importScripts("js/settings.js", "js/i18n.js");
+if (typeof RBX_DEFAULTS === "undefined" && typeof importScripts === "function") importScripts("js/settings.js", "js/i18n.js");
 // Dil ayari (arka planda localStorage yok)
 chrome.storage.sync.get("lang", (s) => (rbxLangSet = s.lang || "auto"));
 chrome.storage.onChanged.addListener((ch, area) => area === "sync" && ch.lang && (rbxLangSet = ch.lang.newValue || "auto"));
@@ -16,12 +16,15 @@ const setup = () => chrome.alarms.create("rbxs-tick", { periodInMinutes: TICK_MI
 
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === "install") chrome.tabs.create({ url: chrome.runtime.getURL("welcome.html") });
-  chrome.contextMenus.create({
-    id: "rbxs-copyid",
-    title: chrome.i18n.getMessage("copyId") || "Copy ID",
-    contexts: ["link"],
-    targetUrlPatterns: ["*://*.roblox.com/*"],
-  });
+  chrome.contextMenus.create(
+    {
+      id: "rbxs-copyid",
+      title: chrome.i18n.getMessage("copyId") || "Copy ID",
+      contexts: ["link"],
+      targetUrlPatterns: ["*://*.roblox.com/*"],
+    },
+    () => chrome.runtime.lastError
+  );
   setup();
   wishInit().catch(() => {});
   checkUpdate().catch(() => {});
@@ -41,7 +44,18 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!m) return;
   chrome.scripting.executeScript({
     target: { tabId: tab.id },
-    func: (id) => navigator.clipboard.writeText(id),
+    func: (id) =>
+      navigator.clipboard.writeText(id).catch(() => {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = id;
+          ta.style.cssText = "position:fixed;opacity:0";
+          document.body.append(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        } catch {}
+      }),
     args: [m[1]],
   });
 });
@@ -105,7 +119,9 @@ const rolimons = async () => {
 // --- Bildirimler: id icinde acilacak link tasinir ---
 // Acik Roblox sekmelerine de haber ver: sayfadaki avatar konusma balonuyla soyler
 const notify = (title, message, url, kind = "info") => {
-  chrome.notifications.create(`rbxs|${Date.now()}|${url || ""}`, { type: "basic", iconUrl: "icon128.png", title, message, priority: 1 });
+  const opts = { type: "basic", iconUrl: "icon128.png", title, message };
+  if (!chrome.runtime.getURL("").startsWith("moz-extension:")) opts.priority = 1;
+  chrome.notifications.create(`rbxs|${Date.now()}|${url || ""}`, opts);
   chrome.tabs
     .query({ url: "*://*.roblox.com/*" })
     .then((tabs) => tabs.forEach((t) => chrome.tabs.sendMessage(t.id, { type: "rbxs-event", kind, title, message, url }).catch(() => {})))

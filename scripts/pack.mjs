@@ -1,5 +1,5 @@
 // Kullanim: npm run pack [-- 1.13.0] [--release]
-// Surumu (verilirse) artirir, kontrol + test calistirir, ust klasore RBXstacked-<surum>.rar/.zip uretir ve eski surum arsivlerini siler.
+// Surumu (verilirse) artirir, kontrol + test calistirir, ust klasore RBXstacked-<surum>.rar/.zip ve RBXstacked-firefox-<surum>.zip uretir ve eski surum arsivlerini siler.
 // --release verilirse CHANGELOG.md icindeki ilgili surum notlariyla GitHub release olusturur.
 import { readFileSync, writeFileSync, readdirSync, rmSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
@@ -42,17 +42,21 @@ const WINRAR = "C:\\Program Files\\WinRAR\\WinRAR.exe";
 if (!existsSync(RAR)) throw new Error("WinRAR bulunamadi: " + RAR);
 if (!existsSync(WINRAR)) throw new Error("WinRAR bulunamadi: " + WINRAR);
 for (const f of readdirSync(out)) {
-  if (/^RBXstacked-\d+\.\d+\.\d+\.(rar|zip)$/.test(f)) rmSync(join(out, f));
+  if (/^RBXstacked(?:-firefox)?-\d+\.\d+\.\d+\.(rar|zip)$/.test(f)) rmSync(join(out, f));
 }
 const rarTarget = join(out, `RBXstacked-${version}.rar`);
 const zipTarget = join(out, `RBXstacked-${version}.zip`);
+const firefoxTarget = join(out, `RBXstacked-firefox-${version}.zip`);
 const skip = [".git", "docs", "css", "tests", "scripts", ".github", "node_modules"].flatMap((d) => [`-x*\\${d}\\*`, `-x*\\${d}`]);
-const commonArgs = ["a", "-r", "-ep1", "-idq", "-apRBXstacked", ...skip, "-x*\\package.json"];
+const baseArgs = ["a", "-r", "-ep1", "-idq", ...skip, "-x*\\package.json"];
+const commonArgs = [...baseArgs, "-apRBXstacked"];
 execFileSync(RAR, [...commonArgs, rarTarget, join(root, "*")], { stdio: "inherit" });
 execFileSync(WINRAR, [...commonArgs, "-afzip", zipTarget, join(root, "*")], { stdio: "inherit" });
+execFileSync(WINRAR, [...baseArgs, "-afzip", firefoxTarget, join(root, "*")], { stdio: "inherit" });
 console.log("Hazir: " + rarTarget);
 console.log("Hazir: " + zipTarget);
+console.log("Hazir: " + firefoxTarget);
 
 if (release) {
-  execFileSync("gh", ["release", "create", `v${version}`, zipTarget, "--notes", notes], { stdio: "inherit" });
+  execFileSync("gh", ["release", "create", `v${version}`, zipTarget, firefoxTarget, "--notes", notes], { stdio: "inherit" });
 }
