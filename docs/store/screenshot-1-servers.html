@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>RBXstacked · Server List & Game Stats</title>
+  <style>
+    :root {
+      --bg: #121315;
+      --surface: #191b1d;
+      --card: #232527;
+      --card2: #2b2d30;
+      --line: #393b3d;
+      --sub: #bdbebe;
+      --blue: #335fff;
+      --green: #00b06f;
+      --amber: #f5a623;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 1280px;
+      height: 800px;
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 82% 16%, rgba(51, 95, 255, .20) 0, transparent 46%),
+        radial-gradient(circle at 14% 88%, rgba(0, 176, 111, .12) 0, transparent 44%),
+        var(--bg);
+      color: #f4f4f5;
+      font: 15px "Builder Sans", "Segoe UI", Arial, sans-serif;
+    }
+    .canvas {
+      width: 100%;
+      height: 100%;
+      padding: 46px 56px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .copy { display: flex; flex-direction: column; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 800; }
+    .eyebrow {
+      display: inline-block;
+      align-self: flex-start;
+      background: var(--blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 6px;
+      letter-spacing: .3px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 40px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -.3px;
+    }
+    .lead {
+      margin: 0;
+      color: var(--sub);
+      font-size: 16px;
+      line-height: 1.55;
+    }
+    .points {
+      list-style: none;
+      margin: 6px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .points li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #e8e9eb;
+    }
+    .check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(51, 95, 255, .18);
+      border: 1px solid rgba(51, 95, 255, .5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .foot-pill {
+      margin-top: 8px;
+      align-self: flex-start;
+      background: #1d1f22;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--sub);
+    }
+
+    /* Mock browser frame */
+    .stage {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, .55);
+    }
+    .nav {
+      height: 46px;
+      background: #141618;
+      border-bottom: 1px solid var(--line);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .nav-links { display: flex; gap: 18px; color: var(--sub); font-weight: 600; }
+    .nav-links .on { color: #fff; }
+    .nav-search {
+      width: 230px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--sub);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kbd {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 10px;
+      color: #ddd;
+    }
+    .page { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Game summary card */
+    .game-top {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .game-thumb {
+      width: 112px;
+      height: 76px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1b3668, #335fff 60%, #00b06f);
+      border: 1px solid rgba(255,255,255,.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .game-info { flex: 1; min-width: 0; }
+    .game-title { font-size: 20px; font-weight: 800; line-height: 1.15; }
+    .game-by { font-size: 12px; color: var(--sub); margin: 3px 0 10px; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stat-chip {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .stat-chip b { color: #fff; font-weight: 700; }
+    .stat-chip span { color: var(--sub); }
+    .stat-chip.good b { color: #3fc679; }
+
+    /* Server list panel */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .p-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .p-title { display: flex; align-items: baseline; gap: 10px; }
+    .p-title b { font-size: 16px; }
+    .p-title span { font-size: 12px; color: var(--sub); }
+    .p-controls { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 6px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn.g { background: var(--green); }
+    .btn.n { background: #3a3d41; color: #f4f4f5; }
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #e4e5e7;
+      margin-left: 2px;
+    }
+    .chk-box {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      background: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: #fff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .srv-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #2e3033;
+    }
+    .srv-row:last-child { border-bottom: none; }
+    .srv-meta { flex: 1; }
+    .srv-top { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+    .ping-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: #3fc679;
+      background: rgba(0, 176, 111, .14);
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+    .bar {
+      height: 5px;
+      background: #393b3d;
+      border-radius: 3px;
+      margin: 7px 0 6px;
+      max-width: 280px;
+      overflow: hidden;
+    }
+    .bar i { display: block; height: 100%; border-radius: 3px; background: #3fc679; }
+    .bar i.warn { background: var(--amber); }
+    .srv-sub { font-size: 12px; color: var(--sub); }
+    .srv-actions { display: flex; gap: 8px; align-items: center; }
+
+    .p-foot {
+      padding: 11px 16px;
+      background: #1e2022;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--sub);
+    }
+    .pager { display: flex; align-items: center; gap: 8px; }
+    .pager .btn.n { padding: 5px 11px; }
+  </style>
+</head>
+<body>
+  <div class="canvas">
+    <div class="copy">
+      <div class="brand">
+        <svg width="34" height="34" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+          <rect width="128" height="128" rx="28" fill="#191b1d" stroke="#393b3d" stroke-width="4"/>
+          <rect x="30" y="34" width="66" height="20" rx="8" fill="#335fff"/>
+          <rect x="30" y="57" width="66" height="20" rx="8" fill="#5c6068"/>
+          <rect x="30" y="80" width="66" height="20" rx="8" fill="#43474e"/>
+          <circle cx="94" cy="34" r="20" fill="#00b06f"/>
+          <path d="M84 34.5l6.5 6.5 13-13.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        RBXstacked
+      </div>
+      <span class="eyebrow">Servers &amp; Live Stats</span>
+      <h1>Find the right server in one click</h1>
+      <p class="lead">Replace endless server scrolling with a fast paged list, live sorting across up to 500 servers, and instant game stats.</p>
+      <ul class="points">
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Sort by lowest ping, FPS, fullest or emptiest</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Random join, last server &amp; shareable server links</li>
+        <li><span class="check"><svg width="12" height="12" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Live like ratio, exact visits &amp; active players</li>
+      </ul>
+      <div class="foot-pill">All features free &middot; no ads &middot; no account required</div>
+    </div>
+
+    <div class="stage">
+      <div class="nav">
+        <div class="nav-links">
+          <span>Home</span>
+          <span class="on">Discover</span>
+          <span>Marketplace</span>
+          <span>Create</span>
+        </div>
+        <div class="nav-search">
+          <span>Quick search...</span>
+          <span class="kbd">Ctrl + K</span>
+        </div>
+      </div>
+
+      <div class="page">
+        <div class="game-top">
+          <div class="game-thumb">
+            <svg width="56" height="44" viewBox="0 0 56 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="4" y="26" width="14" height="12" rx="3" fill="rgba(255,255,255,.28)"/>
+              <rect x="21" y="16" width="14" height="22" rx="3" fill="rgba(255,255,255,.45)"/>
+              <rect x="38" y="6" width="14" height="32" rx="3" fill="rgba(255,255,255,.85)"/>
+            </svg>
+          </div>
+          <div class="game-info">
+            <div class="game-title">Skyline Obby</div>
+            <div class="game-by">By VoxelWorks Studio &middot; Platformer</div>
+            <div class="stats-row">
+              <span class="stat-chip good"><b>94.2%</b><span>likes (184K / 11K)</span></span>
+              <span class="stat-chip"><b>12,480</b><span>playing</span></span>
+              <span class="stat-chip"><b>18,420,910</b><span>visits</span></span>
+              <span class="stat-chip"><b>2h ago</b><span>updated</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="p-head">
+            <div class="p-title">
+              <b>Server list</b>
+              <span>480 servers scanned</span>
+            </div>
+            <div class="p-controls">
+              <span class="btn g">Random join</span>
+              <span class="btn n">Last server</span>
+              <span class="chk">
+                <span class="chk-box"><svg width="10" height="10" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                Hide full
+              </span>
+              <span class="sel">Lowest ping &#9662;</span>
+            </div>
+          </div>
+
+          <div class="srv-row">
+            <div class="srv-meta">
+              <div class="srv-top"><span>14/20 players</span><span class="ping-tag">Best ping</span></div>
+              <div class="bar"><i style="width:70%"></i></div>
+              <div class="srv-sub">ping 24 ms &middot; fps 60</div>
+            </div>
+            <div class="srv-actions">
+              <span class="btn n">Link</span>
+              <span class="btn">Join</span>
+            </div>
+          </div>
+
+          <div class="srv-row">
+            <div class="srv-meta">
+              <div class="srv-top"><span>18/20 players</span></div>
+              <div class="bar"><i class="warn" style="width:90%"></i></div>
+              <div class="srv-sub">ping 28 ms &middot; fps 60</div>
+            </div>
+            <div class="srv-actions">
+              <span class="btn n">Link</span>
+              <span class="btn">Join</span>
+            </div>
+          </div>
+
+          <div class="srv-row">
+            <div class="srv-meta">
+              <div class="srv-top"><span>9/20 players</span></div>
+              <div class="bar"><i style="width:45%"></i></div>
+              <div class="srv-sub">ping 31 ms &middot; fps 60</div>
+            </div>
+            <div class="srv-actions">
+              <span class="btn n">Link</span>
+              <span class="btn">Join</span>
+            </div>
+          </div>
+
+          <div class="srv-row">
+            <div class="srv-meta">
+              <div class="srv-top"><span>5/20 players</span></div>
+              <div class="bar"><i style="width:25%"></i></div>
+              <div class="srv-sub">ping 37 ms &middot; fps 59</div>
+            </div>
+            <div class="srv-actions">
+              <span class="btn n">Link</span>
+              <span class="btn">Join</span>
+            </div>
+          </div>
+
+          <div class="srv-row">
+            <div class="srv-meta">
+              <div class="srv-top"><span>19/20 players</span></div>
+              <div class="bar"><i class="warn" style="width:95%"></i></div>
+              <div class="srv-sub">ping 42 ms &middot; fps 60</div>
+            </div>
+            <div class="srv-actions">
+              <span class="btn n">Link</span>
+              <span class="btn">Join</span>
+            </div>
+          </div>
+
+          <div class="p-foot">
+            <span>Showing 1 - 5 of 412 open servers</span>
+            <div class="pager">
+              <span class="btn n" style="opacity:.45">Prev</span>
+              <span style="color:#fff;font-weight:700">Page 1 / 83</span>
+              <span class="btn n">Next</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
