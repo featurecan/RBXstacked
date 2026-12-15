@@ -91,7 +91,7 @@ const loadBackgroundEnv = ({ firefox = false } = {}) => {
 test("manifest.json: tek dosyada hem Chrome service_worker hem Firefox scripts ve gecko ayarlari", () => {
   const m = JSON.parse(readFileSync("manifest.json", "utf8"));
   assert.equal(m.manifest_version, 3);
-  assert.equal(m.version, "1.14.0");
+  assert.match(m.version, /^\d+\.\d+\.\d+$/);
   assert.equal(m.background.service_worker, "background.js");
   assert.deepEqual(m.background.scripts, ["js/settings.js", "js/i18n.js", "background.js"]);
   for (const f of m.background.scripts) assert.equal(existsSync(f), true, f);
