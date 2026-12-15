@@ -89,6 +89,7 @@ Press **Ctrl+K** on any Roblox page to search games, limiteds, users and pages.
   - Skin color: any color, separately for each body part
 - Unlimited outfit saving, wearing and sharing by link
 - Hide ads, keep the left menu open, minimize chat
+- Hide games on Home, Charts/Discover and Search by title keyword or place/universe ID
 - Exact Robux count, compact badge stats, fast user search
 - Copy IDs from the right-click menu
 - Back up, restore or reset all settings

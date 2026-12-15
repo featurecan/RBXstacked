@@ -95,6 +95,7 @@ const render = () => {
   }
   for (const b of $("presets").children) b.classList.toggle("on", b.dataset.v === s.bgPreset);
   for (const b of $("pets").children) b.classList.toggle("on", !!s[b.dataset.k]);
+  $("hideGames").classList.toggle("on", !!s.hideGames);
   $("glassOpts").classList.toggle("hide", s.theme !== "glass");
   $("presets").classList.toggle("hide", s.bgMode !== "preset");
   $("customOpts").classList.toggle("hide", s.bgMode !== "custom");
@@ -176,6 +177,20 @@ document.title = "RBXstacked · " + rbxT("Appearance");
   };
   $("accent").onchange = () => save({ accent: $("accent").value });
   $("accentReset").onclick = () => save({ accent: "" });
+  const parseHidden = (text) => [...new Set(text.split(/\r?\n/).map((x) => x.trim()).filter(Boolean))];
+  $("hiddenGames").value = (Array.isArray(s.hiddenGames) ? s.hiddenGames : []).join("\n");
+  $("hideGames").onclick = () => save({ hideGames: !s.hideGames });
+  $("hideGamesSave").onclick = () => {
+    const list = parseHidden($("hiddenGames").value);
+    $("hiddenGames").value = list.join("\n");
+    save({ hiddenGames: list });
+    $("hideGamesNote").textContent = list.length ? rbxT("Saved ({n})", { n: list.length }) : rbxT("Saved");
+  };
+  $("hideGamesClear").onclick = () => {
+    $("hiddenGames").value = "";
+    save({ hiddenGames: [] });
+    $("hideGamesNote").textContent = rbxT("Cleared");
+  };
 
   render();
   loadMedia();

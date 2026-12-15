@@ -2,6 +2,7 @@
 
 ## 1.15.0
 - İşlemler sayfasında gün / hafta / ay / yıl için kazanılan ve harcanan Robux özeti (nakit karşılığı ayarıyla uyumlu)
+- Oyun gizleme: Ana Sayfa, Listeler/Keşfet ve Arama'da başlığında seçilen kelimeler geçen veya yer/evren ID'si eklenen oyun kartlarını gizle (Ayarlar sayfasından düzenlenir)
 
 ## 1.14.0
 - İngilizce dil desteği. Kaynak dil artık İngilizce; Türkçe çeviri `js/i18n.js` içinde.

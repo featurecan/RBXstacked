@@ -233,7 +233,7 @@ const loadWish = async () => {
 
 // --- Ayarlar ---
 const GROUPS = [
-  ["Games and servers", { pagedServers: "Paged server list", gameStats: "Game stats" }],
+  ["Games and servers", { pagedServers: "Paged server list", gameStats: "Game stats", hideGames: "Hide games" }],
   ["Profile and social", { profileInfo: "Profile stats", profileBadges: "Profile badges", friendNotify: "Notify when a friend joins a game", notifyAllFriends: "For all friends (first 200)", playtime: "Playtime tracking" }],
   ["Market and trading", {
     tradeValues: "Trade values (Rolimons)",
@@ -347,6 +347,11 @@ const loadSettings = async () => {
         iv.title = rbxT("How often to check");
         iv.onchange = () => set("friendInterval", +iv.value);
         r.insertBefore(iv, t);
+      }
+      if (key === "hideGames") {
+        const listBtn = el("button", "btn ghost", rbxT("Open list"));
+        listBtn.onclick = () => chrome.runtime.openOptionsPage();
+        r.insertBefore(listBtn, t);
       }
       g.append(r);
     }

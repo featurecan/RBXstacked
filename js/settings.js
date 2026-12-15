@@ -3,6 +3,8 @@
 const RBX_DEFAULTS = {
   avatarStack: true,
   hideAds: true,
+  hideGames: true,
+  hiddenGames: [],
   copyId: true,
   higherRobux: true,
   fastSearch: true,

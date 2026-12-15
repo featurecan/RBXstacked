@@ -25,6 +25,8 @@
     .note { color: var(--sub); font-size: 12px; margin-top: 8px; }
     .err { color: #ff6b6b; }
     .box input:not([type]) { background: var(--bg); border: 1px solid var(--line); color: #fff; border-radius: 6px; padding: 7px 10px; font: inherit; }
+    .box textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); color: #fff; border-radius: 6px; padding: 8px 10px; font: inherit; resize: vertical; margin-top: 6px; }
+    .box textarea:focus { outline: none; border-color: #777; }
     .hide { display: none !important; }
     .preview { position: sticky; top: 24px; }
     .stage { position: relative; height: 420px; border-radius: 8px; overflow: hidden; background: #0d0e10; }
@@ -118,6 +120,21 @@
           <button class="btn ghost" id="themeApply" data-i18n>Apply</button>
         </div>
         <p class="note" id="themeNote" data-i18n>The code includes theme, glass color, preset background and accent color. Your own image or video isn't included.</p>
+      </div>
+
+      <div class="box">
+        <h2 data-i18n>Hide games</h2>
+        <div class="row" style="padding-top:0;border-bottom:none">
+          <span data-i18n>Hide matching game tiles</span>
+          <div class="toggle" id="hideGames"></div>
+        </div>
+        <textarea id="hiddenGames" rows="5" placeholder="One keyword or place/universe ID per line" data-i18n-placeholder></textarea>
+        <div class="upload">
+          <button class="btn" id="hideGamesSave" data-i18n>Save</button>
+          <button class="btn ghost" id="hideGamesClear" data-i18n>Clear</button>
+          <span class="note" id="hideGamesNote" style="margin-top:0"></span>
+        </div>
+        <p class="note" data-i18n>Hides game tiles on Home, Charts/Discover and Search when the title contains a keyword (case-insensitive) or matches a place/universe ID. Leave empty to disable.</p>
       </div>
 
       <div class="box">
